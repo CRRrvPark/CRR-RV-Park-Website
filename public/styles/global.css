@@ -325,7 +325,29 @@ footer{background:var(--deep);padding:4rem 3rem 2rem;color:rgba(255,255,255,.45)
 .fbot p{font-size:.72rem;}
 .fbot a{color:rgba(255,255,255,.65);}
 .fbot a:hover{color:rgba(255,255,255,.95);}
+.fbot .privacy-choices{background:none;border:none;padding:0;margin:0;font:inherit;font-size:inherit;color:rgba(255,255,255,.4);cursor:pointer;text-decoration:none;}
+.fbot .privacy-choices:hover{color:rgba(255,255,255,.95);}
 .fbadge{background:rgba(212,168,83,.08);border:1px solid rgba(212,168,83,.18);color:var(--gold);font-size:.68rem;padding:.28rem .75rem;border-radius:2px;letter-spacing:.08em;}
+
+/* ---- COOKIE / PRIVACY CHOICES BANNER ---- */
+.cookie-banner{position:fixed;left:0;right:0;bottom:0;z-index:200;background:var(--deep);border-top:1px solid rgba(212,168,83,.28);padding:1rem 1.35rem 1.15rem;color:rgba(255,255,255,.82);box-shadow:0 -8px 28px rgba(0,0,0,.28);}
+.cookie-banner[hidden]{display:none!important;}
+.cookie-banner-inner{max-width:1100px;margin:0 auto;display:flex;gap:1.35rem;align-items:center;justify-content:space-between;}
+.cookie-banner-title{font-family:var(--serif);font-size:1.15rem;font-weight:400;color:var(--gold);letter-spacing:.01em;margin-bottom:.35rem;}
+.cookie-banner-copy p{font-size:.82rem;line-height:1.55;color:rgba(255,255,255,.78);}
+.cookie-banner-copy a{color:var(--gold);text-decoration:underline;text-underline-offset:2px;}
+.cookie-gpc-note{margin-top:.45rem;font-size:.78rem;color:rgba(255,255,255,.62);}
+.cookie-banner-actions{display:flex;gap:.55rem;flex:none;flex-wrap:wrap;justify-content:flex-end;}
+.cookie-btn{font-family:var(--sans);font-size:.75rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;border-radius:3px;padding:.58rem 1.15rem;cursor:pointer;transition:background .2s,color .2s,border-color .2s;}
+.cookie-btn.accept{background:var(--rust);color:#fff;border:none;}
+.cookie-btn.accept:hover{background:var(--rust-dark);}
+.cookie-btn.decline,.cookie-btn.dismiss{background:transparent;color:var(--gold);border:1.5px solid var(--gold);}
+.cookie-btn.decline:hover,.cookie-btn.dismiss:hover{background:var(--gold);color:var(--dark);}
+@media(max-width:720px){
+  .cookie-banner-inner{flex-direction:column;align-items:stretch;gap:.9rem;}
+  .cookie-banner-actions{justify-content:stretch;}
+  .cookie-btn{flex:1;}
+}
 
 /* ---- COLLAPSIBLE SECTIONS ---- */
 .ag-section{margin-bottom:2.25rem;border-bottom:1px solid rgba(0,0,0,.07);padding-bottom:2.25rem;}

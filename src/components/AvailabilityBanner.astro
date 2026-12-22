@@ -18,10 +18,8 @@ import { EXTENDED_STAYS } from '@lib/availability';
 
 const ES = EXTENDED_STAYS;
 
-const headline = `${ES.sitesAvailableNow} extended-stay sites available now`;
-const detail = ES.additionalSites > 0
-  ? ` — ${ES.additionalSites} more open ${ES.additionalSitesDate}, and they're already booking.`
-  : ` — ${ES.monthlyRate}/month through ${ES.seasonEndLabel}.`;
+const headline = ES.bannerHeadline;
+const detail = ES.bannerDetail;
 ---
 {ES.applicationsOpen && (
   <div class="announce-bar">

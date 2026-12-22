@@ -17,8 +17,13 @@
  * in the right DOM location. This component doesn't render anything
  * itself apart from the selected slot.
  *
- * Omitted on admin pages for the same reason Clarity is — admins
- * don't need to show up in Ads audience data or skew analytics.
+ * Consent Mode v2 defaults are set by ConsentBanner.astro in <head>
+ * before this script runs (ad_storage / analytics_storage denied until
+ * the guest accepts, or immediately denied when GPC is present).
+ *
+ * Omitted on admin pages for the same reason Clarity is — AdminBase
+ * never includes this component, so staff sessions stay out of Ads
+ * audience data.
  */
 
 export interface Props {

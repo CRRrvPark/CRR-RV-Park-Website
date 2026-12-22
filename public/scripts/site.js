@@ -93,6 +93,15 @@
     });
   });
 
+  /* ---- Broken Firefly sign-in URLs → working reserve URL ---- */
+  (function () {
+    var broken = 'signin/' + ['AQAAAAAA', '9T9Yop9j'].join('');
+    var working = 'https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK';
+    document.querySelectorAll('a[href*="' + broken + '"]').forEach(function (a) {
+      a.setAttribute('href', working);
+    });
+  })();
+
   /* ---- COLLAPSIBLE SECTION toggles ---- */
   document.querySelectorAll('.ag-toggle').forEach(btn => {
     btn.addEventListener('click', () => {

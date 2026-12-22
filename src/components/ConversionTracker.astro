@@ -50,7 +50,7 @@
         });
 
         // Google tag command queue (GT-WK2MKWNQ / AW-17941007642).
-        // Do not send emails or other PII.
+        // Never send name, email, phone, DOB, or other PII.
         (function (name, gtagParams) {
           function gtag() { window.dataLayer.push(arguments); }
           gtag('event', name, gtagParams);
@@ -59,6 +59,16 @@
           form_name: meta.form_name,
           lead_type: meta.lead_type,
         });
+
+        var analyticsOk = true;
+        try {
+          if (typeof window.crrHasAnalyticsConsent === 'function') {
+            analyticsOk = window.crrHasAnalyticsConsent();
+          } else if (window.CRR_CONSENT && window.CRR_CONSENT.analytics === false) {
+            analyticsOk = false;
+          }
+        } catch (err) { analyticsOk = false; }
+        if (!analyticsOk) return;
 
         var payload = JSON.stringify({
           event: event,

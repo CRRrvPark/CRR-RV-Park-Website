@@ -7,6 +7,11 @@
  * collapsible mobile menu, and keyboard shortcuts without a full page
  * reload. Auth enforcement still happens per-page via AuthGuard because
  * the sidebar only shows AFTER a successful login.
+ *
+ * Intentionally omits Microsoft Clarity, Google Tag Manager, ConsentBanner,
+ * and ConversionTracker. Staff sessions must not appear in guest analytics
+ * or Ads audiences. /admin/login is a separate HeadMeta-only page and also
+ * does not load those scripts.
  */
 
 import HeadMeta from '@components/HeadMeta.astro';

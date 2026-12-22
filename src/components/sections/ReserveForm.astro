@@ -16,16 +16,16 @@ const formName = blockText(blocks, 'form_name', 'contact');
         <h2 class="st">{headline}{headlineItalic && <><br /><em>{headlineItalic}</em></>}</h2>
         {body && <p class="section-body" set:html={body}></p>}
       </div>
-      <form class="res-form reveal rd2" id="contact-form" name={formName} action="/__forms.html" method="POST" data-netlify="true" data-netlify-honeypot="bot-field">
+      <form class="res-form reveal rd2" id="contact-form" name={formName} action="/__forms.html" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" data-clarity-mask="true">
         <input type="hidden" name="form-name" value={formName} />
         <p style="display:none;"><label>Don't fill this out: <input name="bot-field" /></label></p>
         <h3>Send us a message</h3>
         <div class="fr">
-          <div class="fg"><label for="contact_first_name">First Name</label><input id="contact_first_name" type="text" name="first_name" maxlength="60" required /></div>
-          <div class="fg"><label for="contact_last_name">Last Name</label><input id="contact_last_name" type="text" name="last_name" maxlength="60" required /></div>
+          <div class="fg"><label for="contact_first_name">First Name</label><input id="contact_first_name" type="text" name="first_name" maxlength="60" required data-clarity-mask="true" /></div>
+          <div class="fg"><label for="contact_last_name">Last Name</label><input id="contact_last_name" type="text" name="last_name" maxlength="60" required data-clarity-mask="true" /></div>
         </div>
-        <div class="fg"><label for="contact_email">Email</label><input id="contact_email" type="email" name="email" maxlength="120" required /></div>
-        <div class="fg"><label for="contact_phone">Phone</label><input id="contact_phone" type="tel" name="phone" maxlength="25" /></div>
+        <div class="fg"><label for="contact_email">Email</label><input id="contact_email" type="email" name="email" maxlength="120" required data-clarity-mask="true" /></div>
+        <div class="fg"><label for="contact_phone">Phone</label><input id="contact_phone" type="tel" name="phone" maxlength="25" data-clarity-mask="true" /></div>
         <div class="fr">
           <div class="fg"><label for="contact_arrival">Arrival Date</label><input id="contact_arrival" type="date" name="arrival_date" /></div>
           <div class="fg"><label for="contact_departure">Departure Date</label><input id="contact_departure" type="date" name="departure_date" /></div>

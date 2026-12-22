@@ -59,7 +59,7 @@ const schemas = [
 
 <h2>Privacy Policy</h2>
 
-<p><strong>Last Updated: April 7, 2026</strong></p>
+<p><strong>Last Updated: December 22, 2026</strong></p>
 
 <p>Crooked River Ranch Club and Maintenance Association, doing business as Crooked River Ranch RV Park, is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your information when you visit our website or make a reservation with us.</p>
 
@@ -71,9 +71,37 @@ const schemas = [
 
 <p><strong>Reservation Information.</strong> When you book through Firefly Reservations, our booking system, we may collect your name, email, phone number, RV details, arrival and departure dates, and special requests. Note that Firefly is a third-party service and handles payment processing separately.</p>
 
-<p><strong>Website Information.</strong> When you browse our website, we automatically collect certain technical information like your IP address, browser type, pages visited, and the time spent on each page. This helps us understand how visitors use our site and improve your experience.</p>
+<p><strong>Monthly application information.</strong> If you apply for a winter extended stay, we collect the details on that form (including date of birth, address history, and landlord contacts) so we can review the application. That information is sent to our office. It is not sent to Microsoft Clarity, Google Tag Manager, or Google Ads.</p>
 
-<p><strong>Cookies.</strong> Our website does not set its own cookies. However, Firefly Reservations (our booking partner) may use cookies to maintain your session and remember your preferences during the booking process.</p>
+<p><strong>Website Information.</strong> When you browse our website, we and our analytics partners may collect certain technical information such as your IP address, browser type, pages visited, and the time spent on each page. This helps us understand how visitors use our site, measure bookings, and improve your experience. Advertising cookies are used only if you accept them.</p>
+
+<h2>Cookies and similar technologies</h2>
+
+<p>This website <strong>does set cookies and similar technologies</strong> when you allow analytics or advertising, and some tools may set cookies for security or performance. You can accept, decline, or change that choice at any time with the cookie banner or the <strong>Privacy Choices</strong> link in the footer. If your browser sends a Global Privacy Control (GPC) signal, we treat it as a request to turn analytics and advertising cookies off.</p>
+
+<p>We never send your name, email, phone number, or date of birth to Microsoft Clarity, Google Tag Manager, or Google Ads. Guest forms that collect personal details are masked in session replay.</p>
+
+<p><strong>Essential / first-party.</strong> Pages need basic storage to remember your cookie preference (<code>crr-privacy-consent</code> in localStorage) and to run the site. A first-party analytics endpoint at <code>/api/analytics/track</code> records anonymous conversion events (for example, that someone clicked a booking link or submitted a form) — event name, page path, referrer host, and optional UTM tags only. It does not receive your name, email, or phone. That endpoint runs only if you accept analytics cookies.</p>
+
+<p><strong>Microsoft Clarity</strong> (project <code>w90s0eo24y</code>). Clarity is a session-replay and heatmap tool. If you accept analytics cookies, Clarity may set cookies and record how you move around public pages (clicks, scrolls, pages viewed). We load Clarity only after you accept, and we call Clarity’s Consent API v2 with your choice. Clarity is <strong>not loaded on <code>/admin/*</code></strong> staff pages. Form fields that collect personal information are marked so Clarity cannot read them.</p>
+
+<p><strong>Google Tag Manager</strong> (container <code>GTM-P6VT2RXS</code>) <strong>and Google Ads</strong> (conversion ID <code>AW-17941007642</code>). GTM loads on public pages with Google Consent Mode v2 set to <em>denied</em> until you accept. If you accept advertising cookies, GTM may load Google Ads conversion tracking, which uses cookies to measure whether a booking click or form submit came from an ad. If you decline, or if GPC is on, advertising storage stays denied.</p>
+
+<p><strong>Netlify RUM.</strong> Our host, Netlify, may collect Real User Monitoring (RUM) performance data (page load timing, region, and similar) so we can keep the site fast. This is a platform performance probe, not an advertising cookie. It does not receive the contents of guest forms.</p>
+
+<p><strong>Firefly Reservations.</strong> The booking buttons on this site send you to Firefly’s reservation pages. Firefly may set its own cookies to keep your booking session. Those cookies are Firefly’s, not ours — review Firefly’s privacy policy when you reserve.</p>
+
+<p><strong>Google Fonts.</strong> Our website uses Google Fonts to display typefaces. When you load our site, your browser may request fonts from Google’s servers. That request can include your IP address and user agent. Google may collect this according to their privacy policy.</p>
+
+<h2>How to opt out or manage preferences</h2>
+
+<ul>
+<li><strong>On this site:</strong> Use the cookie banner, or click <strong>Privacy Choices</strong> in the footer, to accept analytics and advertising cookies or keep essential-only.</li>
+<li><strong>Global Privacy Control:</strong> If your browser or extension sends GPC, we keep analytics and advertising cookies off. Privacy Choices will confirm that.</li>
+<li><strong>Your browser:</strong> You can also block or delete cookies in your browser settings. Blocking all cookies may affect the Firefly booking flow.</li>
+<li><strong>Microsoft Clarity opt-out:</strong> Microsoft provides a <a href="https://clarity.microsoft.com/guest-opt-out" rel="noopener noreferrer" target="_blank">Clarity guest opt-out</a> in addition to our site control.</li>
+<li><strong>Google Ads:</strong> Google’s <a href="https://adssettings.google.com/" rel="noopener noreferrer" target="_blank">ad settings</a> let you manage personalized ads across Google properties.</li>
+</ul>
 
 <h2>How We Use Your Information</h2>
 
@@ -84,7 +112,8 @@ const schemas = [
 <li>Send you confirmation emails and updates about your stay</li>
 <li>Respond to your inquiries and provide customer support</li>
 <li>Improve our website and services</li>
-<li>Understand visitor behavior and website usage patterns</li>
+<li>Understand visitor behavior and website usage patterns (only with your analytics consent, or as described for essential first-party events you have allowed)</li>
+<li>Measure advertising performance when you have accepted advertising cookies</li>
 <li>Comply with legal obligations</li>
 </ul>
 
@@ -94,7 +123,9 @@ const schemas = [
 
 <p><strong>Firefly Reservations.</strong> All bookings are processed through Firefly Reservations, a third-party reservation system. When you book through our site, your reservation data is shared with Firefly to complete your booking. Firefly collects payment information (credit card details) securely. You should review Firefly's privacy policy for details on how they handle your data. Firefly may use cookies and similar technologies to enhance your booking experience.</p>
 
-<p><strong>Google Fonts.</strong> Our website uses Google Fonts to display typefaces. When you load our site, your browser makes a request to Google's servers to fetch the fonts. This request may include your IP address and user agent information. Google may collect this data according to their privacy policy. This is a standard web practice and does not involve sharing your personal information with Google.</p>
+<p><strong>Microsoft, Google, and Netlify.</strong> As described in “Cookies and similar technologies,” we use Microsoft Clarity, Google Tag Manager / Google Ads, and Netlify RUM on public pages. Staff admin pages do not load Clarity or GTM.</p>
+
+<p><strong>Google Fonts.</strong> Covered above. This is a font-delivery request, not advertising.</p>
 
 <h2>Data Security</h2>
 

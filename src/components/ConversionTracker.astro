@@ -69,6 +69,11 @@
           }
         } catch (err) { analyticsOk = false; }
         if (!analyticsOk) return;
+        // Deploy previews share production analytics IDs — skip the
+        // first-party beacon so preview clicks don't pollute the dashboard.
+        try {
+          if (/\.netlify\.app$/i.test(window.location.hostname)) return;
+        } catch (err) {}
 
         var payload = JSON.stringify({
           event: event,

@@ -16,10 +16,13 @@ import GoogleMap, { type Pin } from '@components/GoogleMap.astro';
 import { getTrails, DIFFICULTY_LABELS, formatDistance, formatElevation } from '@lib/area-guide';
 import { resolvePlacePhotoSrc } from '@lib/place-photo';
 import { isRouteHidden } from '@lib/site-visibility';
+import { applyPublicCache } from '@lib/site';
 
 if (await isRouteHidden(Astro.url.pathname)) {
   return new Response('Not Found', { status: 404 });
 }
+
+applyPublicCache(Astro.response.headers, 120);
 
 const trails = await getTrails();
 const onProperty = trails.filter((t) => t.is_on_property);

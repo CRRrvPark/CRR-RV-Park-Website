@@ -16,7 +16,8 @@ import react from '@astrojs/react';
 // pull their content from Supabase at request time, so we let the Netlify
 // edge cache handle them (see netlify.toml Cache-Control headers).
 export default defineConfig({
-  site: 'https://www.crookedriverranchrv.com',
+  site: 'https://crookedriverranchrv.com',
+  trailingSlash: 'never',
   output: 'server',
   adapter: netlify(),
   integrations: [react()],

@@ -3,49 +3,39 @@
  * HeadMeta — renders all <head> tags that every public page needs.
  * Each page provides its own title/description/OG image via props.
  *
- * This component is the single source of truth for:
- *   - SEO meta tags
- *   - OpenGraph + Twitter cards
- *   - Canonical URL
- *   - Font preload (Cormorant Garamond + DM Sans)
- *   - Hero image preload (per-page)
- *   - Microsoft Clarity analytics (deferred)
- *
- * DO NOT deviate from the font-loading pattern — it's tuned for LCP.
+ * Fonts are self-hosted (see global.css @font-face). Hero preload uses
+ * separate mobile/desktop media queries so phones do not fetch the
+ * desktop WebP.
  */
+
+import { absUrl, canonicalize } from '@lib/site';
 
 export interface Props {
   title: string;
   description: string;
-  ogImage?: string;           // Absolute URL; defaults to /images/hero.jpg
-  canonical: string;           // Absolute URL for this page
-  heroImagePreload?: string;   // Path like "/images/hero.webp" for LCP preload
-  robots?: string;             // Override (e.g., "noindex, nofollow" for admin)
+  ogImage?: string;
+  canonical: string;
+  heroImagePreload?: string;
+  robots?: string;
 }
 
 const {
   title,
   description,
-  ogImage = 'https://www.crookedriverranchrv.com/images/hero.jpg',
+  ogImage = absUrl('/images/hero.jpg'),
   canonical,
   heroImagePreload,
   robots = 'index, follow',
 } = Astro.props;
 
-const fontHref = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap';
+const canonicalUrl = canonicalize(canonical);
+const ogImageUrl = ogImage.startsWith('http')
+  ? ogImage.replace('https://www.crookedriverranchrv.com', 'https://crookedriverranchrv.com')
+  : absUrl(ogImage);
 
-// Cache-bust query for /styles/global.css. The stylesheet is served by
-// Netlify with a 7-day immutable-style cache (see netlify.toml), which is
-// great for perf but means CSS changes take up to 7 days to reach repeat
-// visitors unless we change the URL. BUMP this number whenever global.css
-// changes in a way visitors need to see immediately (typography tweaks,
-// bug fixes, new section styles). Hashed bundle filenames would be a
-// cleaner solution but global.css lives in `public/` where Vite doesn't
-// hash it — moving it to `src/styles/` + import is a future tidy-up.
-const CSS_VERSION = 5;
+// Cache-bust query for /styles/global.css.
+const CSS_VERSION = 8;
 
-// Derive the Supabase hostname for DNS/preconnect hints. We do this at
-// build time so it's always correct per environment (dev / staging / prod).
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL
   ?? (typeof process !== 'undefined' ? process.env.PUBLIC_SUPABASE_URL : undefined);
 let supabaseOrigin: string | null = null;
@@ -57,64 +47,67 @@ try { if (supabaseUrl) supabaseOrigin = new URL(supabaseUrl).origin; } catch {}
 <title>{title}</title>
 <meta name="description" content={description}>
 <meta name="robots" content={robots}>
+<meta name="theme-color" content="#140C04">
+<meta name="geo.region" content="US-OR">
+<meta name="geo.placename" content="Terrebonne">
 
 <meta property="og:title" content={title}>
 <meta property="og:description" content={description}>
-<meta property="og:image" content={ogImage}>
-<meta property="og:url" content={canonical}>
+<meta property="og:image" content={ogImageUrl}>
+<meta property="og:url" content={canonicalUrl}>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Crooked River Ranch RV Park">
+<meta property="og:locale" content="en_US">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content={title}>
 <meta name="twitter:description" content={description}>
-<meta name="twitter:image" content={ogImage}>
+<meta name="twitter:image" content={ogImageUrl}>
 
-<link rel="canonical" href={canonical}>
+<link rel="canonical" href={canonicalUrl}>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/favicon-48x48.png" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/brand/crr-logo-light.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="/site.webmanifest">
+
+<link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/cormorant-garamond-300-normal.woff2" crossorigin>
 {supabaseOrigin && (
   <>
-    {/* Supabase storage serves the synced WorkDrive images; preconnect so
-        the TCP + TLS handshake starts before the first <img> request.
-        Clarity preconnect is intentionally skipped — it loads deferred
-        on window-load. */}
     <link rel="dns-prefetch" href={supabaseOrigin} />
     <link rel="preconnect" href={supabaseOrigin} crossorigin />
   </>
 )}
 
 {heroImagePreload && (() => {
-  // Derive the mobile variant so small screens preload the 36 KB
-  // hero-mobile.webp instead of the 200 KB desktop webp. Convention
-  // matches PuckRenderer.astro's hero `<picture>` tag: for any image at
-  // `/images/<name>.webp` there's a `/images/<name>-mobile.webp` sibling
-  // generated by the media sync. If the admin swaps the hero, the same
-  // naming holds.
-  //
-  // The browser uses the first matching imagesrcset entry whose media
-  // viewport passes, then fetches that URL as the preload. When the
-  // hero <picture> tag later resolves on the page, the `<source>` for
-  // mobile.webp hits the already-cached preload — no double-download.
   const isWebp = heroImagePreload.endsWith('.webp');
   const base = heroImagePreload.replace(/\.(webp|jpe?g|png|avif)$/i, '');
   const mobileHref = `${base}-mobile.webp`;
+  const desktopHref = isWebp ? heroImagePreload : `${base}.webp`;
+  const type = 'image/webp';
   return (
-    <link
-      rel="preload"
-      as="image"
-      href={heroImagePreload}
-      imagesrcset={`${mobileHref} 768w, ${heroImagePreload} 1600w`}
-      imagesizes="100vw"
-      type={isWebp ? 'image/webp' : undefined}
-      fetchpriority="high"
-    />
+    <>
+      <link
+        rel="preload"
+        as="image"
+        href={mobileHref}
+        type={type}
+        media="(max-width: 768px)"
+        fetchpriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href={desktopHref}
+        type={type}
+        media="(min-width: 769px)"
+        fetchpriority="high"
+      />
+    </>
   );
 })()}
-
-<link rel="preload" as="style" href={fontHref}>
-<link rel="stylesheet" href={fontHref} media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href={fontHref}></noscript>
 
 <link rel="stylesheet" href={`/styles/global.css?v=${CSS_VERSION}`}>

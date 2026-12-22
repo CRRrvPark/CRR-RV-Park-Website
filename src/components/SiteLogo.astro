@@ -1,0 +1,27 @@
+---
+/**
+ * Official Crooked River Ranch mark (faithful vector of the manager's
+ * CRRLOGO art) plus an RV Park qualifier so this reads as the park
+ * inside the Ranch — not a restyle of the hat, sun, or wordmark.
+ */
+export interface Props {
+  variant?: 'nav' | 'footer';
+}
+
+const { variant = 'nav' } = Astro.props;
+---
+<a href="/" class={`site-logo site-logo-${variant}`}>
+  <img
+    class="site-logo-mark"
+    src="/brand/crr-logo-light.svg"
+    alt=""
+    width="683"
+    height="578"
+    decoding="async"
+  />
+  <span class="site-logo-text">
+    <span class="site-logo-name">RV Park</span>
+    <span class="site-logo-sub">Terrebonne, Oregon</span>
+  </span>
+  <span class="sr-only">Crooked River Ranch RV Park home</span>
+</a>

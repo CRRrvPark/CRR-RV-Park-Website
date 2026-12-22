@@ -213,7 +213,7 @@ export const GET: APIRoute = async ({ url }) => {
       : '';
   if (!placeId && !nameMatch) return new Response('invalid photo reference', { status: 400 });
 
-  const maxWidth = Math.max(64, Math.min(2400, Number(url.searchParams.get('w') || '1200') | 0));
+  const maxWidth = Math.max(64, Math.min(1000, Number(url.searchParams.get('w') || '800') | 0));
   const requestedIndex = Number(url.searchParams.get('index') || '0') | 0;
   const index = Math.max(0, Math.min(9, requestedIndex));
   const wantsJson = url.searchParams.get('format') === 'json';

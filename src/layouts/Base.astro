@@ -20,7 +20,9 @@ import GoogleTagManager from '@components/GoogleTagManager.astro';
 import ConsentBanner from '@components/ConsentBanner.astro';
 import Lightbox from '@components/Lightbox.astro';
 import AvailabilityBanner from '@components/AvailabilityBanner.astro';
+import FireflyHandoff from '@components/FireflyHandoff.astro';
 import { EXTENDED_STAYS } from '@lib/availability';
+import { canonicalize, enhanceSchemas, isProductionDeploy } from '@lib/site';
 
 export interface Props {
   title: string;
@@ -45,6 +47,11 @@ const {
   noAnalytics = false,
   robots,
 } = Astro.props;
+
+const canonicalUrl = canonicalize(canonical);
+const productionAnalytics = isProductionDeploy();
+const loadTrackers = !noAnalytics && productionAnalytics;
+const enhanced = enhanceSchemas(schemas);
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -52,35 +59,27 @@ const {
   <HeadMeta
     title={title}
     description={description}
-    canonical={canonical}
+    canonical={canonicalUrl}
     ogImage={ogImage}
     heroImagePreload={heroImagePreload}
     robots={robots}
   />
-  {schemas.length > 0 && <JsonLd schemas={schemas} />}
+  {enhanced.length > 0 && <JsonLd schemas={enhanced} />}
   {/* Consent Mode v2 defaults MUST precede GTM so tags see denied storage
      until the guest accepts (or GPC already opted them out). */}
   {!noAnalytics && <ConsentBanner slot="head" />}
-  {/* Google Tag Manager — loads as high in <head> as possible per Google's
-     recommendation so early events fire with GTM already initialised.
-     Gated by `noAnalytics` for parity with Clarity: admin pages use
-     AdminBase (this layout never wraps /admin/*), so neither tracker
-     loads there. */}
-  {!noAnalytics && <GoogleTagManager enabled={true} slot="script" />}
-  {!noAnalytics && <ClarityScript />}
+  {/* GTM loads after window load (see GoogleTagManager.astro) so it is not
+     on the critical path for LCP. Omitted on deploy previews so preview
+     traffic does not pollute production analytics. */}
+  {loadTrackers && <GoogleTagManager enabled={true} slot="script" />}
+  {loadTrackers && <ClarityScript />}
 </head>
 <body class:list={[EXTENDED_STAYS.applicationsOpen && 'has-announce']}>
-  {/* Google Tag Manager noscript fallback — must be the first element
-     inside <body> per Google's install docs. */}
-  {!noAnalytics && <GoogleTagManager enabled={true} slot="noscript" />}
+  {loadTrackers && <GoogleTagManager enabled={true} slot="noscript" />}
   <!--
     Auth-hash fallback: if a user arrives on a public page with
-    `#type=invite` or `#type=recovery` in the URL hash (e.g., they clicked
-    a link whose `redirect_to` defaulted to Site URL instead of /admin/login —
-    common when the link was generated from the Supabase dashboard), redirect
+    `#type=invite` or `#type=recovery` in the URL hash, redirect
     to /admin/login so the LoginForm's set-password mode can consume the tokens.
-
-    Runs inline before React or Supabase has a chance to touch the hash.
   -->
   <script is:inline>
     (function () {
@@ -102,5 +101,6 @@ const {
   <Lightbox />
   {!noAnalytics && <ConsentBanner slot="body" />}
   {!noAnalytics && <ConversionTracker />}
+  <FireflyHandoff />
 </body>
 </html>

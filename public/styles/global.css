@@ -5,9 +5,11 @@
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 :root{
-  --rust:#C4622D;--rust-dark:#9A4A20;--gold:#D4A853;
+  /* Darker rust so button/text contrast meets WCAG AA on cream/white
+     (#C4622D was 4.09:1). Orange sun in the Ranch logo is unchanged. */
+  --rust:#8F3410;--rust-dark:#6F270C;--gold:#D4A853;
   --deep:#140C04;--dark:#1E1008;
-  --cream:#F5EFE6;--sand:#EDE5D8;--text:#2C1810;--muted:#665040;
+  --cream:#F5EFE6;--sand:#EDE5D8;--text:#2C1810;--muted:#5C4030;
   --serif:'Cormorant Garamond',Georgia,serif;
   --sans:'DM Sans',-apple-system,sans-serif;
   /* Height of the site-wide availability bar (AvailabilityBanner.astro).
@@ -16,8 +18,18 @@
      why .announce-more is hidden on narrow screens instead of wrapping. */
   --announce-h:40px;
 }
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300;font-display:swap;src:url('/fonts/cormorant-garamond-300-normal.woff2') format('woff2');}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/cormorant-garamond-400-normal.woff2') format('woff2');}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:300;font-display:swap;src:url('/fonts/cormorant-garamond-300-italic.woff2') format('woff2');}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url('/fonts/cormorant-garamond-400-italic.woff2') format('woff2');}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:300;font-display:swap;src:url('/fonts/dm-sans-300-normal.woff2') format('woff2');}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/dm-sans-400-normal.woff2') format('woff2');}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/dm-sans-500-normal.woff2') format('woff2');}
+@font-face{font-family:'DM Sans';font-style:italic;font-weight:400;font-display:swap;src:url('/fonts/dm-sans-400-italic.woff2') format('woff2');}
+
 html{scroll-behavior:smooth;}
 body{font-family:var(--sans);color:var(--text);background:var(--cream);overflow-x:hidden;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 
 /* ---- AVAILABILITY BAR ---- */
 /* Rendered above the nav by Base.astro whenever EXTENDED_STAYS.applicationsOpen
@@ -39,20 +51,27 @@ body.has-announce nav#mainNav{top:var(--announce-h);}
 }
 
 /* ---- NAV ---- */
-nav#mainNav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 2rem;height:68px;display:flex;align-items:center;justify-content:space-between;transition:background .3s,box-shadow .3s;}
+nav#mainNav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 1.5rem;height:72px;display:flex;align-items:center;justify-content:space-between;gap:1rem;transition:background .3s,box-shadow .3s;}
 /* Dark-to-transparent gradient behind the nav. Guarantees readable white
    nav text on pages without a dark hero image (e.g., /events, /trails list,
    /admin pages). Hidden once .scrolled kicks in a solid background, but
    still softens the nav→content edge below the bar. */
 nav#mainNav::before{content:'';position:absolute;top:0;left:0;right:0;height:110px;background:linear-gradient(to bottom,rgba(0,0,0,.6),rgba(0,0,0,0));pointer-events:none;z-index:-1;}
 nav#mainNav.scrolled{background:rgba(20,12,4,.97);box-shadow:0 1px 0 rgba(255,255,255,.07);}
+.site-logo{display:flex;align-items:center;gap:.75rem;text-decoration:none;color:#fff;min-width:0;}
+.site-logo-mark{height:56px;width:auto;flex:none;display:block;}
+.site-logo-text{display:flex;flex-direction:column;line-height:1.2;min-width:0;}
+.site-logo-name{font-family:var(--sans);font-size:.78rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;color:#fff;}
+.site-logo-sub{display:block;font-size:.58rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);opacity:.95;}
 .nav-logo{font-family:var(--serif);font-size:1.15rem;font-weight:400;color:#fff;text-decoration:none;letter-spacing:.01em;line-height:1.2;}
 .nav-logo span{display:block;font-size:.68rem;font-weight:300;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);opacity:.9;}
-.nav-links{display:flex;align-items:center;gap:1.1rem;}
-.nav-links a{color:rgba(255,255,255,.78);text-decoration:none;font-size:.875rem;font-weight:400;letter-spacing:.04em;transition:color .2s;}
+.nav-links{display:flex;align-items:center;gap:1.1rem;flex:1;justify-content:flex-end;}
+.nav-links a{color:rgba(255,255,255,.78);text-decoration:none;font-size:.875rem;font-weight:400;letter-spacing:.04em;transition:color .2s;min-height:44px;display:inline-flex;align-items:center;}
 .nav-links a:hover,.nav-links a.active{color:#fff;}
-.nav-cta{background:transparent;color:var(--gold)!important;padding:.45rem 1.15rem;border-radius:3px;font-weight:500!important;border:1.5px solid var(--gold);transition:background .2s,color .2s,border-color .2s!important;letter-spacing:.06em;}
+.nav-tools{display:flex;align-items:center;gap:.55rem;flex:none;}
+.nav-cta{background:transparent;color:var(--gold)!important;padding:.55rem 1.15rem;border-radius:3px;font-weight:500!important;border:1.5px solid var(--gold);transition:background .2s,color .2s,border-color .2s!important;letter-spacing:.06em;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;}
 .nav-cta:hover{background:var(--gold);color:var(--dark)!important;border-color:var(--gold);}
+.nav-links a.nav-cta-in-menu{display:none;}
 /* "Available Now" flag on the Extended Stays link (Nav + Footer). Gold pill
    modeled on .fbadge. Between 981–1150px the label is visually collapsed to a
    dot so the single-row nav can't wrap into the Reservations CTA — the text
@@ -68,16 +87,26 @@ nav#mainNav.scrolled{background:rgba(20,12,4,.97);box-shadow:0 1px 0 rgba(255,25
 .nav-dd-menu a{display:block;padding:.5rem 1.1rem;white-space:nowrap;font-size:.8rem;}
 .nav-dd-menu a:hover{background:rgba(255,255,255,.06);}
 .nav-dd:hover .nav-dd-menu{display:block;}
-.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
-.hamburger span{display:block;width:22px;height:1.5px;background:#fff;}
+.hamburger{display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;padding:0;width:44px;height:44px;background:none;border:0;border-radius:3px;}
+.hamburger span{display:block;width:22px;height:2px;background:#fff;}
+.hamburger:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
 @media(max-width:980px){
-  .nav-links{display:none;position:fixed;top:68px;left:0;right:0;background:rgba(20,12,4,.98);flex-direction:column;align-items:center;padding:2rem;gap:1.5rem;}
+  .nav-links{display:none;position:fixed;top:72px;left:0;right:0;background:rgba(20,12,4,.98);flex-direction:column;align-items:center;padding:1.5rem 2rem 2.5rem;gap:0;max-height:calc(100vh - 72px);overflow-y:auto;}
   .nav-links.open{display:flex;}
+  .nav-links a{width:100%;justify-content:center;min-height:48px;font-size:1rem;}
   .hamburger{display:flex;}
+  .nav-cta-bar{padding:.5rem .9rem;font-size:.8rem;}
+  .nav-links a.nav-cta-in-menu{display:inline-flex;margin-top:.75rem;}
+  .nav-dd{width:100%;}
   .nav-dd-menu{position:static;transform:none;display:block;background:none;border:none;box-shadow:none;padding:0;min-width:0;text-align:center;}
   .nav-dd>a::after{display:none;}
-  .nav-dd-menu a{padding:.35rem 0;}
-  body.has-announce .nav-links{top:calc(68px + var(--announce-h));}
+  .nav-dd-menu a{padding:.35rem 0;min-height:40px;font-size:.9rem;}
+  body.has-announce .nav-links{top:calc(72px + var(--announce-h));}
+  .site-logo-mark{height:48px;}
+  .site-logo-name{font-size:.7rem;}
+}
+@media(max-width:420px){
+  .site-logo-sub{display:none;}
 }
 
 /* ---- HERO (shared pattern) ---- */
@@ -87,8 +116,7 @@ nav#mainNav.scrolled{background:rgba(20,12,4,.97);box-shadow:0 1px 0 rgba(255,25
 .hero-bg picture{position:absolute;inset:0;display:block;width:100%;height:100%;}
 .hero-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 60%;}
 .hero-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,4,2,.4) 0%,rgba(8,4,2,.15) 45%,rgba(8,4,2,.72) 100%);}
-.hero-content{position:relative;z-index:2;padding:0 3rem 5.5rem;max-width:880px;animation:hIn .75s ease both;}
-@keyframes hIn{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:none;}}
+.hero-content{position:relative;z-index:2;padding:0 3rem 5.5rem;max-width:880px;}
 .hero-eyebrow{font-size:.72rem;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem;display:flex;align-items:center;gap:.7rem;}
 .hero-eyebrow::before{content:'';display:block;width:34px;height:1px;background:var(--gold);}
 h1.hero-hl{font-family:var(--serif);font-size:clamp(2.8rem,6.5vw,5.2rem);font-weight:300;line-height:1.04;color:#fff;margin-bottom:1.5rem;letter-spacing:-.01em;}
@@ -97,10 +125,11 @@ h1.hero-hl em{font-style:italic;color:var(--gold);}
 .hero-ctas{display:flex;gap:.9rem;flex-wrap:wrap;}
 
 /* ---- BUTTONS ---- */
-.btn-p{background:var(--rust);color:#fff;text-decoration:none;padding:.82rem 1.9rem;border-radius:3px;font-size:.88rem;font-weight:500;letter-spacing:.04em;transition:background .2s,transform .15s;display:inline-block;}
+.btn-p{background:var(--rust);color:#fff;text-decoration:none;padding:.82rem 1.9rem;border-radius:3px;font-size:.88rem;font-weight:500;letter-spacing:.04em;transition:background .2s,transform .15s;display:inline-flex;align-items:center;justify-content:center;min-height:44px;}
 .btn-p:hover{background:var(--rust-dark);transform:translateY(-1px);}
-.btn-g{border:1px solid rgba(255,255,255,.32);color:rgba(255,255,255,.82);text-decoration:none;padding:.82rem 1.9rem;border-radius:3px;font-size:.88rem;font-weight:400;letter-spacing:.04em;transition:border-color .2s,color .2s;display:inline-block;}
+.btn-g{border:1px solid rgba(255,255,255,.32);color:rgba(255,255,255,.82);text-decoration:none;padding:.82rem 1.9rem;border-radius:3px;font-size:.88rem;font-weight:400;letter-spacing:.04em;transition:border-color .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;min-height:44px;}
 .btn-g:hover{border-color:rgba(255,255,255,.65);color:#fff;}
+.hero-book-meta{margin-top:1rem;color:rgba(255,255,255,.88);font-size:.9rem;letter-spacing:.02em;font-weight:400;}
 
 /* ---- SECTION CTAs ---- */
 .section-cta{margin-top:2.25rem;display:inline-block;}
@@ -330,23 +359,26 @@ footer{background:var(--deep);padding:4rem 3rem 2rem;color:rgba(255,255,255,.45)
 .fbadge{background:rgba(212,168,83,.08);border:1px solid rgba(212,168,83,.18);color:var(--gold);font-size:.68rem;padding:.28rem .75rem;border-radius:2px;letter-spacing:.08em;}
 
 /* ---- COOKIE / PRIVACY CHOICES BANNER ---- */
-.cookie-banner{position:fixed;left:0;right:0;bottom:0;z-index:200;background:var(--deep);border-top:1px solid rgba(212,168,83,.28);padding:1rem 1.35rem 1.15rem;color:rgba(255,255,255,.82);box-shadow:0 -8px 28px rgba(0,0,0,.28);}
+.cookie-banner{position:fixed;left:0;right:0;bottom:0;z-index:200;background:var(--deep);border-top:1px solid rgba(212,168,83,.28);padding:.55rem 1rem;color:rgba(255,255,255,.82);box-shadow:0 -6px 20px rgba(0,0,0,.22);max-height:none;}
 .cookie-banner[hidden]{display:none!important;}
-.cookie-banner-inner{max-width:1100px;margin:0 auto;display:flex;gap:1.35rem;align-items:center;justify-content:space-between;}
-.cookie-banner-title{font-family:var(--serif);font-size:1.15rem;font-weight:400;color:var(--gold);letter-spacing:.01em;margin-bottom:.35rem;}
-.cookie-banner-copy p{font-size:.82rem;line-height:1.55;color:rgba(255,255,255,.78);}
+.cookie-banner-inner{max-width:1100px;margin:0 auto;display:flex;gap:.85rem;align-items:center;justify-content:space-between;}
+.cookie-banner-title{font-family:var(--sans);font-size:.72rem;font-weight:500;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.15rem;}
+.cookie-banner-copy p{font-size:.75rem;line-height:1.4;color:rgba(255,255,255,.78);}
 .cookie-banner-copy a{color:var(--gold);text-decoration:underline;text-underline-offset:2px;}
-.cookie-gpc-note{margin-top:.45rem;font-size:.78rem;color:rgba(255,255,255,.62);}
-.cookie-banner-actions{display:flex;gap:.55rem;flex:none;flex-wrap:wrap;justify-content:flex-end;}
-.cookie-btn{font-family:var(--sans);font-size:.75rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;border-radius:3px;padding:.58rem 1.15rem;cursor:pointer;transition:background .2s,color .2s,border-color .2s;}
+.cookie-gpc-note{margin-top:.25rem;font-size:.72rem;color:rgba(255,255,255,.62);}
+.cookie-banner-actions{display:flex;gap:.45rem;flex:none;flex-wrap:nowrap;justify-content:flex-end;}
+.cookie-btn{font-family:var(--sans);font-size:.72rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;border-radius:3px;padding:0 .95rem;min-height:44px;cursor:pointer;transition:background .2s,color .2s,border-color .2s;}
 .cookie-btn.accept{background:var(--rust);color:#fff;border:none;}
 .cookie-btn.accept:hover{background:var(--rust-dark);}
 .cookie-btn.decline,.cookie-btn.dismiss{background:transparent;color:var(--gold);border:1.5px solid var(--gold);}
 .cookie-btn.decline:hover,.cookie-btn.dismiss:hover{background:var(--gold);color:var(--dark);}
 @media(max-width:720px){
-  .cookie-banner-inner{flex-direction:column;align-items:stretch;gap:.9rem;}
-  .cookie-banner-actions{justify-content:stretch;}
-  .cookie-btn{flex:1;}
+  .cookie-banner{padding:.5rem .75rem calc(.5rem + env(safe-area-inset-bottom,0px));}
+  .cookie-banner-inner{flex-direction:row;align-items:center;gap:.65rem;flex-wrap:wrap;}
+  .cookie-banner-copy{flex:1 1 180px;min-width:0;}
+  .cookie-banner-copy p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .cookie-banner-actions{flex:1 1 auto;justify-content:flex-end;}
+  .cookie-btn{flex:1;min-width:7.5rem;}
 }
 
 /* ---- COLLAPSIBLE SECTIONS ---- */
@@ -435,5 +467,43 @@ footer{background:var(--deep);padding:4rem 3rem 2rem;color:rgba(255,255,255,.45)
   box-shadow:0 0 0 3px var(--gold, #D4A853);
 }
 .ti-link:hover{
-  color:var(--rust, #C4622D);
+  color:var(--rust);
+}
+
+/* ---- FOOTER LOGO ---- */
+footer .site-logo{margin-bottom:.45rem;align-items:flex-start;}
+footer .site-logo-mark{height:72px;}
+footer .site-logo-name{font-size:.85rem;}
+
+/* ---- FAQ ---- */
+.park-faq{padding:5.5rem 3rem;background:var(--sand);}
+.park-faq-list{margin-top:2rem;max-width:760px;border-top:1px solid rgba(0,0,0,.08);}
+.park-faq-item{border-bottom:1px solid rgba(0,0,0,.08);}
+.park-faq-item summary{cursor:pointer;list-style:none;padding:1.05rem 0;font-weight:500;color:var(--dark);font-size:1rem;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.park-faq-item summary::-webkit-details-marker{display:none;}
+.park-faq-item summary::after{content:'+';color:var(--rust);font-size:1.2rem;font-weight:400;flex:none;}
+.park-faq-item[open] summary::after{content:'–';}
+.park-faq-item p{padding:0 0 1.15rem;color:var(--muted);font-size:.95rem;line-height:1.7;}
+.park-faq-item a{color:var(--rust);font-weight:500;text-decoration:none;}
+.park-faq-item a:hover{text-decoration:underline;}
+
+/* ---- FIREFLY HANDOFF ---- */
+.firefly-handoff{position:fixed;inset:0;z-index:400;background:rgba(20,12,4,.72);display:flex;align-items:center;justify-content:center;padding:1.5rem;}
+.firefly-handoff[hidden]{display:none!important;}
+.firefly-handoff-card{background:var(--deep);border:1px solid rgba(212,168,83,.35);border-radius:4px;padding:2.25rem 2rem;max-width:420px;text-align:center;color:#fff;}
+.firefly-handoff-card img{width:88px;height:auto;margin:0 auto 1rem;display:block;}
+.firefly-handoff-kicker{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.55rem;}
+.firefly-handoff-title{font-family:var(--serif);font-size:1.65rem;font-weight:300;margin-bottom:.55rem;}
+.firefly-handoff-copy{font-size:.9rem;line-height:1.6;color:rgba(255,255,255,.72);}
+
+/* ---- PHOTO PRESENTATION ---- */
+.sv,.ex-vis,.am-card,.site-card{overflow:hidden;}
+.sv img,.ex-vis img,.hero-bg img{transform:scale(1.001);}
+.ex-card,.site-card,.am-card,.lp-card{border-radius:6px;}
+
+@media(max-width:580px){
+  .hero-content{padding:0 1.25rem 6.5rem;}
+  .hero-ctas{width:100%;}
+  .hero-ctas .btn-p,.hero-ctas .btn-g{flex:1;text-align:center;}
+  .park-faq{padding:4rem 1.5rem;}
 }

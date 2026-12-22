@@ -9,13 +9,16 @@ const subtitle = blockHtml(blocks, 'subtitle', 'A subtitle paragraph.');
 const ctaPrimaryLabel = blockText(blocks, 'cta_primary_label', 'Reserve Your Site');
 const ctaPrimaryUrl = blockUrl(blocks, 'cta_primary_url', '#');
 const ctaSecondaryLabel = blockText(blocks, 'cta_secondary_label', 'Learn more');
-const ctaSecondaryUrl = blockUrl(blocks, 'cta_secondary_url', '#');
-const bg = blockImage(blocks, 'background_image', { url: '/images/hero.jpg', alt: 'Crooked River Ranch RV Park' });
+const ctaSecondaryUrl = blockUrl(blocks, 'cta_secondary_url', '#setting');
+const bg = blockImage(blocks, 'background_image', { url: '/images/hero.jpg', alt: 'Full hookup RV sites on the Crooked River canyon rim at Crooked River Ranch RV Park in Terrebonne, Oregon' });
+const webp = webpFor(bg.url);
+const mobileWebp = webp.replace(/\.webp$/i, '-mobile.webp');
 ---
 <section class={full ? 'page-hero full' : 'page-hero'}>
   <div class="hero-bg">
     <picture>
-      <source srcset={webpFor(bg.url)} type="image/webp" />
+      <source media="(max-width:768px)" srcset={mobileWebp} type="image/webp" />
+      <source srcset={webp} type="image/webp" />
       <img src={bg.url} alt={bg.alt} width={bg.width} height={bg.height} fetchpriority="high" />
     </picture>
   </div>
@@ -25,7 +28,7 @@ const bg = blockImage(blocks, 'background_image', { url: '/images/hero.jpg', alt
     <h1 class="hero-hl">{line1}<br /><em>{line2}</em></h1>
     <p class="hero-sub" set:html={subtitle}></p>
     <div class="hero-ctas">
-      {ctaPrimaryLabel && <a href={ctaPrimaryUrl} target="_blank" rel="noopener noreferrer" class="btn-p">{ctaPrimaryLabel}</a>}
+      {ctaPrimaryLabel && <a href={ctaPrimaryUrl} class="btn-p">{ctaPrimaryLabel}</a>}
       {ctaSecondaryLabel && <a href={ctaSecondaryUrl} class="btn-g">{ctaSecondaryLabel}</a>}
     </div>
   </div>

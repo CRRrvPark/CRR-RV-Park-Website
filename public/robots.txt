@@ -1,3 +1,8 @@
 User-agent: *
 Allow: /
-Sitemap: https://www.crookedriverranchrv.com/sitemap.xml
+
+Disallow: /admin
+Disallow: /api
+
+Sitemap: https://crookedriverranchrv.com/sitemap.xml
+LLM-Content: https://crookedriverranchrv.com/llms.txt

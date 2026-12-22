@@ -1,0 +1,46 @@
+# Crooked River Ranch RV Park
+
+> Canyon-rim RV park in Terrebonne, Oregon (Central Oregon). Full hookups, pull-throughs to 65 feet, golf course adjacent, open 365 days. About 15 minutes from Smith Rock State Park, near Redmond, Bend, and Sisters.
+
+Website: https://crookedriverranchrv.com/
+Reservations (Firefly): https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK
+Phone: 541-923-1441 (office Monday–Friday, 9:00 AM – 3:00 PM; park open every day)
+Address: 14875 SW Hays Lane, Terrebonne, OR 97760
+Check-in: 2:00 PM. Check-out: 12:00 PM.
+
+This is the RV park, operated in the Crooked River Ranch community. The HOA community site is https://www.crookedriverranch.com/ . The adjacent 18-hole golf course is independently managed at https://www.crookedriverranchgc.com/ (pro shop 541-923-6343).
+
+## Pages
+
+- [Home](https://crookedriverranchrv.com/): Overview, site types, amenities snapshot, reviews already published on the site.
+- [Reservations](https://crookedriverranchrv.com/book-now): How to book on Firefly, current published rates, site types, directions, office inquiry form.
+- [Extended stays](https://crookedriverranchrv.com/extended-stays): Winter monthly full-hookup sites. Apply online.
+- [Amenities](https://crookedriverranchrv.com/amenities): Park amenities (pool, bathhouse, dog area, Wi-Fi, EV charging, and others listed on that page).
+- [Park map](https://crookedriverranchrv.com/park-map): Interactive map of RV sites.
+- [Golf stays](https://crookedriverranchrv.com/golf-stays) and [Golf course](https://crookedriverranchrv.com/golf-course): Staying next to the canyon course; tee times are not sold by the RV park office.
+- [Group sites](https://crookedriverranchrv.com/group-sites): Groups of 10 or more — call the office.
+- [Area guide](https://crookedriverranchrv.com/area-guide): Smith Rock, Redmond, Bend, Sisters, trails, and nearby activities.
+- [Trails](https://crookedriverranchrv.com/trails), [Things to do](https://crookedriverranchrv.com/things-to-do), [Dining](https://crookedriverranchrv.com/dining), [Events](https://crookedriverranchrv.com/events)
+- [Park policies](https://crookedriverranchrv.com/park-policies): Check-in, fires, pets, quiet hours, dump station, deposits.
+- [Privacy](https://crookedriverranchrv.com/privacy) and [Terms](https://crookedriverranchrv.com/terms)
+
+## Facts already published on the site (do not invent others)
+
+- Open 365 days a year on the Crooked River Gorge rim in Terrebonne, Oregon.
+- Full hookup from $62/night, water & electric from $57/night, tent/dry camp from $36/night. $6 reservation fee. Rates exclude tax. Good Sam, military/first responder, and Harvest Hosts: 10% off nightly rates.
+- Monthly winter full hookup $850/month through April 30; property-owner monthly $800. Apply on /extended-stays.
+- Pull-throughs to 65 feet. Pets welcome, maximum two per site, 6-foot leash, not left outside unattended.
+- Quiet hours 10:00 PM – 7:00 AM. Generators not allowed. No wood or charcoal fires; propane or electric BBQs; propane fire pits with flames not exceeding 4 inches.
+- EV charging $15/night at 30/50 amp pedestals (guest brings adapter). Complimentary Wi-Fi for registered guests.
+- Smith Rock State Park does not permit RV camping; this park is the closest full-hookup option, about 15 minutes away.
+- Park guests receive discounted green fees at the adjacent course; golf operations are independent of the RV park office.
+
+## Conflicts to flag rather than guess
+
+- Site count: some schema still says 113 sites; several guest pages say 109. Do not pick one.
+- Cancellation: /park-policies describes a non-refundable deposit, 72-hour notice, and 10 days on holiday weekends. An older FAQ schema on that page describes a full refund minus $6 at 7+ days. /terms defers to Firefly. Use Firefly’s terms at booking time until the manager reconciles the copy.
+- Whether the published nightly and monthly rates remain the 2027 rates is not confirmed in the public copy.
+
+## Optional
+
+- [Park FAQ on the home page](https://crookedriverranchrv.com/#faq)

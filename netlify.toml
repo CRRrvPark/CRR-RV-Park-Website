@@ -72,6 +72,16 @@
     Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/brand/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
@@ -197,6 +207,19 @@
   to = "https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK"
   status = 302
   force = true
+
+# /contact was never a page; send leftover links to the inquiry form.
+[[redirects]]
+  from = "/contact"
+  to = "/book-now#contact-form"
+  status = 301
+
+# Collapse trailing slashes to the canonical extensionless URL (www already
+# 301s to the bare domain at the DNS/Netlify domain level).
+[[redirects]]
+  from = "/*/"
+  to = "/:splat"
+  status = 301
 
 [[redirects]]
   from = "/availability/*"

@@ -1,27 +1,54 @@
 ---
 /**
- * Dynamic public page route. Renders any user-created page from the database.
+ * Dynamic public page route. Renders CMS pages (book-now, amenities,
+ * golf-stays, golf-course, group-sites, area-guide, and any later
+ * published slugs that don't have their own .astro file).
  *
- * Astro's static pre-rendered files (index.astro, book-now.astro, etc.) take
- * precedence over this dynamic route, so existing hand-coded pages are
- * unaffected. New pages created via the admin's "+ New Page" button are
- * served by this route.
- *
- * Route resolution at request time:
- *   1. Look up `pages` row by slug
- *   2. 404 if not found OR is_draft=true (drafts only visible to admin preview)
- *   3. Render via PageRenderer using the page's stored sections + content
- *
- * Note on prerender: this route is dynamic (SSR) so newly-created pages
- * appear without a rebuild. For static deploy targets, you'd use a
- * getStaticPaths() that pulls from the DB and re-runs on each build.
+ * Prerendered at build so TTFB matches the home page. Admin publish
+ * already triggers a Netlify rebuild, so newly saved copy is live after
+ * that build. New slugs appear on the next publish/rebuild.
  */
 
 import Base from '@layouts/Base.astro';
 import PageRenderer from '@components/PageRenderer.astro';
+import ParkFaq from '@components/ParkFaq.astro';
 import { serverClient } from '@lib/supabase';
+import {
+  canonicalize,
+  isFileRoutedSlug,
+  MARKETING_SLUGS,
+} from '@lib/site';
+import { faqPageSchema } from '@lib/faq';
 
-export const prerender = false;
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const slugs = new Set<string>(MARKETING_SLUGS);
+  const hasUrl = Boolean(
+    import.meta.env.PUBLIC_SUPABASE_URL ??
+      (typeof process !== 'undefined' ? process.env.PUBLIC_SUPABASE_URL : undefined),
+  );
+  const hasKey = Boolean(
+    (import.meta.env as any).SUPABASE_SERVICE_ROLE_KEY ??
+      (typeof process !== 'undefined' ? process.env.SUPABASE_SERVICE_ROLE_KEY : undefined),
+  );
+  if (!hasUrl || !hasKey) {
+    // Local/dev without secrets: don't emit 404 shells for CMS routes.
+    return [];
+  }
+  try {
+    const sb = serverClient();
+    const { data } = await sb.from('pages').select('slug').eq('is_draft', false);
+    for (const row of data ?? []) {
+      if (row?.slug && !isFileRoutedSlug(row.slug) && row.slug !== 'index') {
+        slugs.add(row.slug);
+      }
+    }
+  } catch (err) {
+    console.warn('[/[slug].astro] getStaticPaths DB lookup failed:', err);
+  }
+  return [...slugs].map((slug) => ({ params: { slug } }));
+}
 
 const { slug } = Astro.params;
 
@@ -51,26 +78,32 @@ if (hasUrl && hasKey && slug) {
   }
 }
 
-// 404 if page doesn't exist OR is a draft (drafts not visible publicly)
 if (!page || page.is_draft) {
   return new Response(null, { status: 404, statusText: 'Not Found' });
 }
 
+const canonical = canonicalize(page.canonical_url ?? `/${page.slug}`);
 const schemas = Array.isArray(page.schemas) ? page.schemas as Record<string, unknown>[] : [];
+if (page.slug === 'book-now') {
+  schemas.push(faqPageSchema(canonical));
+}
+
+const strongerDescription = page.slug === 'book-now' && page.meta_description
+  ? page.meta_description
+  : (page.meta_description ?? '');
 ---
 <Base
   title={page.title}
-  description={page.meta_description ?? ''}
-  canonical={page.canonical_url ?? `https://www.crookedriverranchrv.com/${page.slug}`}
+  description={strongerDescription}
+  canonical={canonical}
   ogImage={page.og_image ?? undefined}
   heroImagePreload={page.hero_preload ?? undefined}
   schemas={schemas}
 >
   <PageRenderer pageSlug={page.slug}>
-    <!-- Empty fallback: a custom page with zero sections renders an empty page.
-         Editors should add at least one section before publishing. -->
     <section style="padding:6rem 0;text-align:center;color:var(--muted);">
       <p>This page has no content yet.</p>
     </section>
   </PageRenderer>
+  {page.slug === 'book-now' && <ParkFaq />}
 </Base>

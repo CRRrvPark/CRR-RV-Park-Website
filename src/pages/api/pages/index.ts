@@ -20,6 +20,7 @@ const RESERVED_SLUGS = new Set([
   'login', 'logout', 'signin', 'signout', 'register', 'signup',
   'public', 'static', 'app', 'dist', 'build',
   'robots.txt', 'sitemap.xml', 'favicon.ico',
+  'booking-confirmed',
 ]);
 
 function validateSlug(slug: string): string | null {

@@ -33,6 +33,8 @@ export interface Props {
   noAnalytics?: boolean;
   /** Set to 'noindex, nofollow' to keep this page out of search engines. */
   robots?: string;
+  /** Optional document Referrer-Policy (e.g. no-referrer on /booking-confirmed). */
+  referrerPolicy?: string;
 }
 
 const {
@@ -44,6 +46,7 @@ const {
   schemas = [],
   noAnalytics = false,
   robots,
+  referrerPolicy,
 } = Astro.props;
 ---
 <!DOCTYPE html>
@@ -56,6 +59,7 @@ const {
     ogImage={ogImage}
     heroImagePreload={heroImagePreload}
     robots={robots}
+    referrerPolicy={referrerPolicy}
   />
   {schemas.length > 0 && <JsonLd schemas={schemas} />}
   {/* Consent Mode v2 defaults MUST precede GTM so tags see denied storage

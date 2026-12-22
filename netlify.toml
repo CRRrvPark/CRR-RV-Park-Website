@@ -107,6 +107,16 @@
     Cache-Control = "no-store, no-cache, must-revalidate, max-age=0"
     X-Robots-Tag = "noindex, nofollow"
 
+# Firefly post-booking thank-you. Never cache; never index. Referrer-Policy
+# no-referrer keeps a query-string name from leaking into later Referer headers
+# if a client ever skipped the 303 strip (defense in depth).
+[[headers]]
+  for = "/booking-confirmed"
+  [headers.values]
+    Cache-Control = "no-store, no-cache, must-revalidate, max-age=0"
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+
 # ---------- Scheduled Functions ----------
 [functions."zoho-drive-sync"]
   schedule = "*/15 * * * *"
@@ -187,6 +197,12 @@
 [[redirects]]
   from = "/events.html"
   to = "/events"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/booking-confirmed.html"
+  to = "/booking-confirmed"
   status = 301
   force = true
 

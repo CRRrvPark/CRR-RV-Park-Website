@@ -1,0 +1,296 @@
+---
+/**
+ * /booking-confirmed — Firefly post-booking thank-you page.
+ *
+ * Firefly redirects here with query params that can include a guest name.
+ * If ANY query string is present, this route returns 303 to the bare path
+ * BEFORE Base/HTML/GTM/Clarity render. Only validated lookupcode / total /
+ * subtotal ride in a short-lived HttpOnly cookie; firstname and lastname
+ * are dropped and never stored or logged.
+ *
+ * Copy is the park's current Firefly success message, kept in COPY below
+ * so office staff can edit wording without touching the redirect logic.
+ */
+export const prerender = false;
+
+import Base from '@layouts/Base.astro';
+import {
+  BOOKING_CONFIRMED_PATH,
+  BOOKING_COOKIE_NAME,
+  cookieClearHeader,
+  cookieSetHeader,
+  deserializeSafeBooking,
+  extractSafeBooking,
+  hasAnyQuery,
+  hasFireableConversion,
+  moneyNumber,
+  noStoreHeaders,
+  serializeSafeBooking,
+  type SafeBooking,
+} from '@lib/booking-confirmed';
+
+const PARK_PHONE = '541-923-1441';
+const PARK_PHONE_HREF = 'tel:5419231441';
+const PARK_EMAIL = 'rvpark@crookedriverranch.com';
+
+const COPY = {
+  title: "You're All Set!",
+  thanks: 'Thank you for your reservation!',
+  lookupPrefix: 'Your reservation lookup code is',
+  emailSoon: 'You will be receiving an email with your reservation information soon.',
+  spam: 'Please check your spam folder in the event you have not received the email in the next 10 minutes.',
+  portal:
+    'Your reservation receipt email will include your reservation lookup code and the link to our guest portal so you can view and manage your reservation at any time.',
+  contact: 'Please call or email us with any questions or concerns',
+  deposits: 'Deposits are non-refundable but reservations can be moved to a different date',
+  home: 'Back to Crooked River Ranch RV Park',
+};
+
+function applyNoStore(headers: Headers) {
+  for (const [key, value] of Object.entries(noStoreHeaders())) {
+    headers.set(key, value);
+  }
+}
+
+const secure = Astro.url.protocol === 'https:';
+applyNoStore(Astro.response.headers);
+
+if (hasAnyQuery(Astro.url)) {
+  const safe = extractSafeBooking(Astro.url.searchParams);
+  const encoded = serializeSafeBooking(safe);
+  const headers = new Headers({
+    Location: BOOKING_CONFIRMED_PATH,
+    ...noStoreHeaders(),
+  });
+  if (encoded) headers.append('Set-Cookie', cookieSetHeader(encoded, secure));
+  return new Response(null, { status: 303, headers });
+}
+
+let booking: SafeBooking = { lookupcode: null, total: null, subtotal: null };
+const rawCookie = Astro.cookies.get(BOOKING_COOKIE_NAME)?.value ?? null;
+const fromCookie = deserializeSafeBooking(rawCookie);
+if (fromCookie) booking = fromCookie;
+Astro.response.headers.append('Set-Cookie', cookieClearHeader(secure));
+
+const lookupcode = booking.lookupcode;
+const totalValue = hasFireableConversion(booking) ? moneyNumber(booking.total) : null;
+const fireConversion = Boolean(lookupcode && totalValue !== null);
+
+const title = "You're All Set! | Crooked River Ranch RV Park";
+const description =
+  'Your reservation at Crooked River Ranch RV Park is confirmed. Check your email for your receipt and guest portal link.';
+const canonical = 'https://www.crookedriverranchrv.com/booking-confirmed';
+---
+<Base
+  title={title}
+  description={description}
+  canonical={canonical}
+  robots="noindex, nofollow"
+  referrerPolicy="no-referrer"
+>
+  <section class="bc-page">
+    <div class="bc-band">
+      <div class="bc-band-inner">
+        <p class="bc-eyebrow">Reservation confirmed</p>
+        <h1 class="bc-hl">{COPY.title}</h1>
+        <p class="bc-thanks">{COPY.thanks}</p>
+      </div>
+    </div>
+
+    <div class="bc-body">
+      <div class="bc-card">
+        {lookupcode && (
+          <p class="bc-code">
+            {COPY.lookupPrefix} <strong>{lookupcode}</strong>
+          </p>
+        )}
+
+        <p>{COPY.emailSoon}</p>
+
+        <p class="bc-spam" role="note">{COPY.spam}</p>
+
+        <p>{COPY.portal}</p>
+
+        <p>
+          {COPY.contact}
+        </p>
+        <p class="bc-contact">
+          <a href={PARK_PHONE_HREF}>{PARK_PHONE}</a>
+          <span aria-hidden="true"> · </span>
+          <a href={`mailto:${PARK_EMAIL}`}>{PARK_EMAIL}</a>
+        </p>
+
+        <p class="bc-deposits">{COPY.deposits}</p>
+
+        <p class="bc-home">
+          <a href="/index.html">{COPY.home}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {fireConversion && lookupcode && totalValue !== null && (
+    <script is:inline define:vars={{ lookupcode, totalValue }}>
+      (function () {
+        var code = lookupcode;
+        var value = totalValue;
+        if (!code || typeof value !== 'number' || !isFinite(value)) return;
+
+        var KEY = 'crr-ff-booking-complete';
+        var MAX = 40;
+
+        function readIds(store) {
+          try {
+            var raw = store.getItem(KEY);
+            if (!raw) return [];
+            var parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed.filter(function (id) { return typeof id === 'string'; }) : [];
+          } catch (e) {
+            return [];
+          }
+        }
+
+        function writeIds(store, ids) {
+          try {
+            store.setItem(KEY, JSON.stringify(ids.slice(-MAX)));
+          } catch (e) { /* private mode */ }
+        }
+
+        function alreadyFired() {
+          try {
+            if (readIds(localStorage).indexOf(code) !== -1) return true;
+          } catch (e) {}
+          try {
+            if (readIds(sessionStorage).indexOf(code) !== -1) return true;
+          } catch (e) {}
+          return false;
+        }
+
+        function remember() {
+          var ids;
+          try {
+            ids = readIds(localStorage);
+            if (ids.indexOf(code) === -1) {
+              ids.push(code);
+              writeIds(localStorage, ids);
+            }
+          } catch (e) {}
+          try {
+            ids = readIds(sessionStorage);
+            if (ids.indexOf(code) === -1) {
+              ids.push(code);
+              writeIds(sessionStorage, ids);
+            }
+          } catch (e) {}
+        }
+
+        if (alreadyFired()) return;
+
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: 'firefly_booking_complete',
+          value: value,
+          currency: 'USD',
+          transaction_id: code
+        });
+        remember();
+      })();
+    </script>
+  )}
+</Base>
+
+<style>
+  .bc-page {
+    padding-top: 68px;
+    min-height: 70vh;
+  }
+  :global(body.has-announce) .bc-page {
+    padding-top: calc(68px + var(--announce-h));
+  }
+  .bc-band {
+    background: var(--deep);
+    color: #fff;
+    padding: 2.4rem 1.25rem 2.1rem;
+  }
+  .bc-band-inner {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .bc-eyebrow {
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: .85rem;
+  }
+  .bc-hl {
+    font-family: var(--serif);
+    font-size: clamp(2.2rem, 8vw, 3.4rem);
+    font-weight: 300;
+    line-height: 1.08;
+    color: #fff;
+    margin-bottom: .7rem;
+  }
+  .bc-thanks {
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: rgba(255,255,255,.88);
+    line-height: 1.5;
+  }
+  .bc-body {
+    padding: 1.5rem 1.15rem 3.5rem;
+  }
+  .bc-card {
+    max-width: 640px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid rgba(44,24,16,.08);
+    border-radius: 6px;
+    padding: 1.35rem 1.2rem 1.5rem;
+    box-shadow: 0 10px 28px rgba(20,12,4,.06);
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  .bc-card p { margin-bottom: 1rem; }
+  .bc-code {
+    color: var(--dark);
+    font-size: 1.05rem;
+  }
+  .bc-code strong {
+    font-weight: 500;
+    color: var(--dark);
+    letter-spacing: .02em;
+  }
+  .bc-spam {
+    background: rgba(212,168,83,.16);
+    border: 1px solid rgba(212,168,83,.55);
+    border-radius: 4px;
+    padding: .9rem 1rem;
+    color: var(--dark);
+    font-weight: 500;
+    font-size: 1.02rem;
+    line-height: 1.55;
+  }
+  .bc-contact {
+    margin-top: -.35rem;
+  }
+  .bc-contact a,
+  .bc-home a {
+    color: var(--rust);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .bc-contact a:hover,
+  .bc-home a:hover { text-decoration: underline; }
+  .bc-deposits {
+    color: var(--dark);
+  }
+  .bc-home { margin-bottom: 0; margin-top: 1.4rem; }
+  @media (min-width: 700px) {
+    .bc-band { padding: 3.2rem 2rem 2.6rem; }
+    .bc-body { padding: 2rem 2rem 4.5rem; }
+    .bc-card { padding: 1.75rem 1.85rem 1.9rem; }
+  }
+</style>

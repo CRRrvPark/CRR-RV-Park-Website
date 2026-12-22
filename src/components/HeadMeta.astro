@@ -21,6 +21,7 @@ export interface Props {
   canonical: string;           // Absolute URL for this page
   heroImagePreload?: string;   // Path like "/images/hero.webp" for LCP preload
   robots?: string;             // Override (e.g., "noindex, nofollow" for admin)
+  referrerPolicy?: string;     // Override document referrer (booking confirmation uses no-referrer)
 }
 
 const {
@@ -30,6 +31,7 @@ const {
   canonical,
   heroImagePreload,
   robots = 'index, follow',
+  referrerPolicy,
 } = Astro.props;
 
 const fontHref = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap';
@@ -57,6 +59,7 @@ try { if (supabaseUrl) supabaseOrigin = new URL(supabaseUrl).origin; } catch {}
 <title>{title}</title>
 <meta name="description" content={description}>
 <meta name="robots" content={robots}>
+{referrerPolicy && <meta name="referrer" content={referrerPolicy}>}
 
 <meta property="og:title" content={title}>
 <meta property="og:description" content={description}>

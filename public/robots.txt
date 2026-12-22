@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /booking-confirmed
 Sitemap: https://www.crookedriverranchrv.com/sitemap.xml

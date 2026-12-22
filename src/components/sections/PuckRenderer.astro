@@ -908,6 +908,7 @@ function zoneHtml(atoms: any[] | null): string {
                   action="/__forms.html"
                   data-netlify="true"
                   data-netlify-honeypot="bot-field"
+                  data-clarity-mask="true"
                 >
                   <input type="hidden" name="form-name" value={fName} />
                   <p style="display:none;"><label>Don't fill this out: <input name="bot-field" /></label></p>
@@ -915,20 +916,20 @@ function zoneHtml(atoms: any[] | null): string {
                   <div class="fr">
                     <div class="fg">
                       <label for={`${idp}_first_name`}>First Name</label>
-                      <input id={`${idp}_first_name`} type="text" name="first_name" maxlength="60" required />
+                      <input id={`${idp}_first_name`} type="text" name="first_name" maxlength="60" required data-clarity-mask="true" />
                     </div>
                     <div class="fg">
                       <label for={`${idp}_last_name`}>Last Name</label>
-                      <input id={`${idp}_last_name`} type="text" name="last_name" maxlength="60" required />
+                      <input id={`${idp}_last_name`} type="text" name="last_name" maxlength="60" required data-clarity-mask="true" />
                     </div>
                   </div>
                   <div class="fg">
                     <label for={`${idp}_email`}>Email</label>
-                    <input id={`${idp}_email`} type="email" name="email" maxlength="120" required />
+                    <input id={`${idp}_email`} type="email" name="email" maxlength="120" required data-clarity-mask="true" />
                   </div>
                   <div class="fg">
                     <label for={`${idp}_phone`}>Phone</label>
-                    <input id={`${idp}_phone`} type="tel" name="phone" maxlength="25" />
+                    <input id={`${idp}_phone`} type="tel" name="phone" maxlength="25" data-clarity-mask="true" />
                   </div>
                   <div class="fr">
                     <div class="fg">

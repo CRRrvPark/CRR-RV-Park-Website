@@ -41,7 +41,7 @@ const sb = createClient(
   { auth: { persistSession: false } }
 );
 
-const FIREFLY_URL = 'https://app.fireflyreservations.com/signin/AQAAAAAA9T9Yop9j';
+const FIREFLY_URL = 'https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK';
 
 // Base prop shape shared by every CtaBannerSection.
 function cta({ id, headline, body, ctaLabel, ctaUrl, darkBackground }) {

@@ -1,19 +1,71 @@
 ---
 /**
- * ClarityScript — Microsoft Clarity analytics, loaded deferred on window 'load'.
+ * ClarityScript — Microsoft Clarity analytics, loaded deferred on window 'load'
+ * and only after the guest grants analytics cookies (or has a stored grant).
  *
  * Must appear identically on every public page. NEVER loads on admin routes
- * (gated by Base layout not including this component for /admin/*).
+ * (gated by AdminBase / login not including this component, and by Base
+ * omitting it when `noAnalytics` is set).
+ *
+ * Consent is applied twice on purpose:
+ *   1. ConsentBanner.astro queues `clarity('consentv2')` + `clarity('consent')`
+ *      before the tag exists (Clarity's command queue).
+ *   2. This file re-applies the same consent immediately after injecting the
+ *      tag so a late-loading script still honors the guest's choice / GPC.
+ *
+ * Form fields that collect PII use `data-clarity-mask="true"` so session
+ * replay never records name, email, phone, or date of birth.
  */
 
 const CLARITY_TAG = 'w90s0eo24y';
 ---
 <script is:inline define:vars={{ CLARITY_TAG }}>
-  window.addEventListener('load', function () {
-    (function (c, l, a, r, i, t, y) {
-      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
-      t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
-      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
-    })(window, document, 'clarity', 'script', CLARITY_TAG);
-  });
+  (function () {
+    var loaded = false;
+
+    function allowed() {
+      try {
+        if (typeof window.crrHasAnalyticsConsent === 'function') {
+          return window.crrHasAnalyticsConsent();
+        }
+      } catch (e) {}
+      return !!(window.CRR_CONSENT && window.CRR_CONSENT.analytics);
+    }
+
+    function applyConsent() {
+      var choice = window.CRR_CONSENT || { analytics: false, ads: false };
+      window.clarity = window.clarity || function () {
+        (window.clarity.q = window.clarity.q || []).push(arguments);
+      };
+      try {
+        window.clarity('consentv2', {
+          ad_Storage: choice.ads ? 'granted' : 'denied',
+          analytics_Storage: choice.analytics ? 'granted' : 'denied'
+        });
+        window.clarity('consent', !!choice.analytics);
+      } catch (e) {}
+    }
+
+    function loadTag() {
+      if (loaded || !allowed()) return;
+      loaded = true;
+      applyConsent();
+      (function (c, l, a, r, i, t, y) {
+        c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+        t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+        y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+      })(window, document, 'clarity', 'script', CLARITY_TAG);
+      applyConsent();
+    }
+
+    function onConsent() {
+      if (allowed()) loadTag();
+      else applyConsent();
+    }
+
+    window.addEventListener('crr-consent', onConsent);
+    window.addEventListener('load', function () {
+      if (allowed()) loadTag();
+    });
+  })();
 </script>

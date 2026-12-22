@@ -1,0 +1,217 @@
+---
+/**
+ * ConsentBanner — Google Consent Mode v2 defaults + guest cookie preference UI.
+ *
+ * Head slot MUST render before GoogleTagManager so `gtag('consent','default')`
+ * is on the page before GTM.js. Body slot is the non-blocking bottom bar plus
+ * the click wiring.
+ *
+ * Choice is stored in localStorage (`crr-privacy-consent`). Global Privacy
+ * Control (`navigator.globalPrivacyControl`) is treated as a hard opt-out of
+ * analytics and advertising cookies. Microsoft Clarity Consent API v2 is
+ * applied from here as well (ClarityScript.astro also re-applies on load).
+ *
+ * Never put name / email / phone / DOB in dataLayer, Clarity, or Ads events.
+ */
+
+export interface Props {
+  slot: 'head' | 'body';
+}
+
+const { slot } = Astro.props;
+---
+
+{slot === 'head' && (
+  <script is:inline>
+    (function () {
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { window.dataLayer.push(arguments); }
+      window.gtag = window.gtag || gtag;
+
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        functionality_storage: 'granted',
+        personalization_storage: 'denied',
+        security_storage: 'granted',
+        wait_for_update: 500
+      });
+
+      var KEY = 'crr-privacy-consent';
+
+      function gpcOn() {
+        try { return navigator.globalPrivacyControl === true; } catch (e) { return false; }
+      }
+
+      function readStored() {
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed.analytics !== 'boolean') return null;
+          return {
+            analytics: !!parsed.analytics,
+            ads: !!parsed.ads,
+            source: parsed.source || 'stored'
+          };
+        } catch (e) { return null; }
+      }
+
+      function persist(choice) {
+        try {
+          localStorage.setItem(KEY, JSON.stringify({
+            v: 1,
+            analytics: !!choice.analytics,
+            ads: !!choice.ads,
+            source: choice.source || 'user',
+            updated: new Date().toISOString()
+          }));
+        } catch (e) { /* private mode / blocked storage */ }
+      }
+
+      function ensureClarityQueue() {
+        window.clarity = window.clarity || function () {
+          (window.clarity.q = window.clarity.q || []).push(arguments);
+        };
+      }
+
+      function applyClarity(choice) {
+        ensureClarityQueue();
+        try {
+          window.clarity('consentv2', {
+            ad_Storage: choice.ads ? 'granted' : 'denied',
+            analytics_Storage: choice.analytics ? 'granted' : 'denied'
+          });
+          window.clarity('consent', !!choice.analytics);
+        } catch (e) { /* Clarity not available yet — queued above */ }
+      }
+
+      function apply(choice) {
+        window.CRR_CONSENT = choice;
+        try {
+          gtag('consent', 'update', {
+            analytics_storage: choice.analytics ? 'granted' : 'denied',
+            ad_storage: choice.ads ? 'granted' : 'denied',
+            ad_user_data: choice.ads ? 'granted' : 'denied',
+            ad_personalization: choice.ads ? 'granted' : 'denied'
+          });
+        } catch (e) {}
+        applyClarity(choice);
+        try {
+          window.dispatchEvent(new CustomEvent('crr-consent', { detail: choice }));
+        } catch (e) {}
+      }
+
+      function hideBanner() {
+        var banner = document.getElementById('crr-cookie-banner');
+        if (!banner) return;
+        banner.hidden = true;
+        banner.setAttribute('aria-hidden', 'true');
+      }
+
+      function showBanner() {
+        var banner = document.getElementById('crr-cookie-banner');
+        if (!banner) return;
+        var on = gpcOn();
+        banner.querySelectorAll('[data-gpc-only]').forEach(function (el) { el.hidden = !on; });
+        banner.querySelectorAll('[data-gpc-hide]').forEach(function (el) { el.hidden = on; });
+        banner.hidden = false;
+        banner.setAttribute('aria-hidden', 'false');
+      }
+
+      window.crrHasAnalyticsConsent = function () {
+        return !!(window.CRR_CONSENT && window.CRR_CONSENT.analytics);
+      };
+
+      window.crrSetConsent = function (analytics, ads) {
+        var choice;
+        if (gpcOn()) {
+          choice = { analytics: false, ads: false, source: 'gpc' };
+        } else {
+          choice = { analytics: !!analytics, ads: !!ads, source: 'user' };
+        }
+        persist(choice);
+        apply(choice);
+        hideBanner();
+        return choice;
+      };
+
+      window.crrOpenPrivacyChoices = function () {
+        showBanner();
+      };
+
+      var initial = gpcOn()
+        ? { analytics: false, ads: false, source: 'gpc' }
+        : readStored();
+      if (initial) {
+        if (initial.source === 'gpc') persist(initial);
+        apply(initial);
+      } else {
+        window.CRR_CONSENT = { analytics: false, ads: false, source: 'default' };
+      }
+      window.CRR_CONSENT_READY = true;
+
+      function wireUi() {
+        var banner = document.getElementById('crr-cookie-banner');
+        if (banner) {
+          if (!readStored() && !gpcOn()) showBanner();
+          banner.addEventListener('click', function (e) {
+            var btn = e.target && e.target.closest ? e.target.closest('[data-consent]') : null;
+            if (!btn) return;
+            var v = btn.getAttribute('data-consent');
+            if (v === 'accept') window.crrSetConsent(true, true);
+            else if (v === 'decline') window.crrSetConsent(false, false);
+            else if (v === 'dismiss') hideBanner();
+          });
+        }
+        document.addEventListener('click', function (e) {
+          var t = e.target && e.target.closest
+            ? e.target.closest('#crr-privacy-choices, [data-privacy-choices]')
+            : null;
+          if (!t) return;
+          e.preventDefault();
+          showBanner();
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', wireUi);
+      } else {
+        wireUi();
+      }
+    })();
+  </script>
+)}
+
+{slot === 'body' && (
+  <div
+    id="crr-cookie-banner"
+    class="cookie-banner"
+    role="dialog"
+    aria-labelledby="crr-cookie-title"
+    aria-describedby="crr-cookie-copy"
+    aria-hidden="true"
+    hidden
+  >
+    <div class="cookie-banner-inner">
+      <div class="cookie-banner-copy">
+        <p id="crr-cookie-title" class="cookie-banner-title">Privacy choices</p>
+        <p id="crr-cookie-copy">
+          We use cookies and similar tools to understand how guests use this site and to measure reservations.
+          We never send your name, email, phone, or date of birth to Microsoft Clarity, Google Tag Manager, or Google Ads.
+          <a href="/privacy">Privacy Policy</a>
+        </p>
+        <p class="cookie-gpc-note" data-gpc-only hidden>
+          Your browser sent a Global Privacy Control signal, so analytics and advertising cookies stay off.
+        </p>
+      </div>
+      <div class="cookie-banner-actions">
+        <button type="button" class="cookie-btn decline" data-consent="decline" data-gpc-hide>Essential only</button>
+        <button type="button" class="cookie-btn accept" data-consent="accept" data-gpc-hide>Accept</button>
+        <button type="button" class="cookie-btn dismiss" data-consent="dismiss" data-gpc-only hidden>OK</button>
+      </div>
+    </div>
+  </div>
+)}

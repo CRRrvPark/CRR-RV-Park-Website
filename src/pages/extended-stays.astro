@@ -21,28 +21,17 @@ import { EXTENDED_STAYS } from '@lib/availability';
 
 const ES = EXTENDED_STAYS;
 
-/** " Another 13 open October 1 and are already booking." — empty when the
- *  second wave has landed (additionalSites: 0). */
-const moreWaveSentence = ES.additionalSites > 0
-  ? ` Another ${ES.additionalSites} open ${ES.additionalSitesDate} and are already booking.`
-  : '';
-const moveInWave = ES.additionalSites > 0
-  ? `, with ${ES.additionalSites} more opening ${ES.additionalSitesDate}`
-  : '';
+const eyebrow = 'Winter Extended Stays · Applications Open';
 
-const eyebrow = `Winter Extended Stays · ${ES.sitesAvailableNow} Sites Available Now`;
+const heroSub = `Monthly RV sites with full hookups at ${ES.monthlyRate}/month through ${ES.seasonEndLabel}. Apply below or call the office to check current availability.`;
 
-const heroSub = `We opened the extended-stay season early — ${ES.sitesAvailableNow} monthly sites are available right now${
-  ES.additionalSites > 0 ? `, and ${ES.additionalSites} more open ${ES.additionalSitesDate}` : ''
-}. Full hookups, ${ES.monthlyRate}/month whenever you arrive, through ${ES.seasonEndLabel}.`;
+const formIntro = `Applications are open for winter monthly stays. Fill out this form and we'll follow up within 1–2 business days with current availability.`;
 
-const formIntro = `${ES.sitesAvailableNow} monthly sites are available right now — the season opened early.${moreWaveSentence} Fill out this form and we'll follow up within 1–2 business days.`;
-
-const ctaHeadline = `${ES.sitesAvailableNow} extended-stay sites open now.`;
-const ctaBody = `${moreWaveSentence.trim() || 'Applications are open.'} Full hookups ${ES.ownerMonthlyRate}–${ES.monthlyRate}/month through ${ES.seasonEndLabel}, whatever date you arrive. Applications are reviewed as they come in.`;
+const ctaHeadline = 'Apply for a winter monthly site.';
+const ctaBody = `Full hookups ${ES.ownerMonthlyRate}–${ES.monthlyRate}/month through ${ES.seasonEndLabel}. Applications are reviewed as they come in.`;
 
 const title = 'Monthly RV Sites Oregon | Winter Extended Stays | CRR';
-const description = `Monthly RV sites at Crooked River Ranch RV Park — ${ES.monthlyRate}/month with full hookups. ${ES.sitesAvailableNow} sites open now, ${ES.additionalSites} more ${ES.additionalSitesDate}. Apply for winter extended stays.`;
+const description = `Monthly RV sites at Crooked River Ranch RV Park — ${ES.monthlyRate}/month with full hookups through ${ES.seasonEndLabel}. Apply for current winter extended-stay availability.`;
 const canonical = 'https://www.crookedriverranchrv.com/extended-stays';
 const ogImage = 'https://www.crookedriverranchrv.com/images/winter_sunset.jpg';
 const heroImagePreload = '/images/winter_sunset.webp';
@@ -52,7 +41,7 @@ const schemas = [
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: 'Monthly RV Sites',
-    description: `Winter monthly RV sites from ${ES.monthlyRate}/month at Crooked River Ranch RV Park. Full hookups on the canyon rim. The extended-stay season opened early — ${ES.sitesAvailableNow} sites are available now and the monthly rate applies to any arrival date through ${ES.seasonEndLabel}.`,
+    description: `Winter monthly RV sites from ${ES.monthlyRate}/month at Crooked River Ranch RV Park. Full hookups on the canyon rim through ${ES.seasonEndLabel}. Apply to check current extended-stay availability.`,
     url: canonical,
     brand: { '@type': 'Organization', name: 'Crooked River Ranch RV Park' },
     offers: {
@@ -83,9 +72,9 @@ const schemas = [
   heroImagePreload={heroImagePreload}
   schemas={schemas}
 >
-  <section class="page-hero full"><div class="hero-bg"><picture><source media="(max-width:768px)" srcset="/images/winter_sunset-mobile.webp" type="image/webp"><source srcset="/images/winter_sunset.webp" type="image/webp"><img src="/images/winter_sunset.jpg" alt="Winter sunset over the Crooked River canyon rim at Crooked River Ranch RV Park" width="1600" height="900" fetchpriority="high" decoding="async"></picture></div><div class="hero-overlay"></div><div class="hero-content"><div class="hero-eyebrow">{eyebrow}</div><h1 class="hero-hl">Winter stays.<br /><em>Apply now.</em></h1><div class="hero-sub">{heroSub}</div><div class="hero-ctas"><a class="btn-p" href="#monthly-form">Apply Now</a><a class="btn-g" href="tel:5419231441">Call the Office</a></div></div></section><section style="padding:6.5rem 3rem"><div class="container"><div class="sl"><div><span class="section-label">Why Extended Stayers Choose CRR</span><h2 class="st">A safe, quiet home base for the season. <em>We do Winter different.</em></h2><div class="section-body"><p>Applications are open and <strong>{ES.sitesAvailableNow} monthly sites are available right now</strong> — we opened the extended-stay season early.{moreWaveSentence} Canyon quiet, full hookups, and the off-season pace full-timers look for — through {ES.seasonEndLabel}.</p></div></div><div class="sv"><picture><source media="(max-width:768px)" srcset="/images/canyon_day-mobile.webp" type="image/webp"><source srcset="/images/canyon_day.webp" type="image/webp"><img src="/images/canyon_day.jpg" alt="Juniper trees along the Crooked River canyon rim on a clear day" loading="lazy" decoding="async" style="width:1400px;height:1050px;max-width:100%" data-lightbox="true"></picture></div></div></div></section><section style="padding:6.5rem 3rem;background:var(--deep);color:#fff"><div class="container"><span class="section-label" style="color:var(--gold);">Monthly Rates</span><h2 class="st" style="color:#fff;">Winter pricing for extended stays.</h2><div class="rate-table-wrap"><table class="rate-table"><thead><tr><th>Site Type</th><th>Nightly</th><th>Weekly</th><th>Monthly</th></tr></thead><tbody><tr><td class="rate-type-cell">Full Hookup</td><td class="rate-price">$62</td><td class="rate-price">$372</td><td class="rate-price">$850</td></tr><tr><td class="rate-type-cell">Water &amp; Electric</td><td class="rate-price">$57</td><td class="rate-price">$342</td><td class="rate-price">—</td></tr><tr><td class="rate-type-cell">Property Owner Monthly</td><td class="rate-price">—</td><td class="rate-price">—</td><td class="rate-price">$800</td></tr></tbody></table></div></div></section><div class="rate-note-box" style="max-width:900px;margin:0 auto;">
-    <p><strong>{ES.monthlyRate}/month applies to any arrival date.</strong> We opened the extended-stay season early, so the monthly rate is no longer tied to October 1. All monthly guests vacate by <strong>{ES.seasonEndLabel}</strong>. Rates exclude tax. $6 reservation fee per booking. Call <a href="tel:5419231441">541-923-1441</a> to discuss multi-month stays or returning-guest availability.</p>
-  </div><section style="padding:6.5rem 3rem"><div class="container"><div class="sl"><div><span class="section-label">What Winter Looks Like Here</span><h2 class="st">Canyon quiet, clear skies, <em>and golf.</em></h2><div class="section-body"><p>Summer brings hikers, day-use visitors, and overflow from nearby attractions. Winter empties out. You get the canyon without the crowd.</p><h3>Clear Skies & Stargazing</h3><p>Central Oregon's elevation and low humidity make winter skies exceptional. Bring binoculars or just sit outside and watch. The Milky Way is visible on clear nights without needing a telescope.</p><h3>Golf Year-Round</h3><p>The course is year-round. It still closes for weather and maintenance — it has to. Snow is rare, and when it comes, it melts fast. When it's open, winter golf here means rounds without the summer crowds, often on the same day you saw the morning frost.</p><h3>Dining & Community</h3><p>Local restaurants and bars in the community stay open year-round. You'll see the same faces week to week—other extended stayers, staff, locals who know the canyon well. It's how friendships form.</p></div></div><div class="sv"><picture><source media="(max-width:768px)" srcset="/images/winter_sunset-mobile.webp" type="image/webp"><source srcset="/images/winter_sunset.webp" type="image/webp"><img src="/images/winter_sunset.jpg" alt="Clear winter sunset over the canyon at Crooked River Ranch" loading="lazy" decoding="async" style="width:1400px;height:1050px;max-width:100%" data-lightbox="true"></picture></div></div></div></section><section style="padding:5rem 3rem;text-align:left"><div style="max-width:900px;margin:0 auto;"><span class="section-label">Applications Open</span><h2 class="st">How to apply for <em>your monthly site.</em></h2><div class="section-body" style="max-width:none;"><p><strong>{ES.sitesAvailableNow} monthly sites are available right now.</strong>{moreWaveSentence} Applications are reviewed as they arrive, so get yours in early.</p><p><strong>Step 1: Apply or Call</strong> — Submit the form below, or call <a href="tel:5419231441">541-923-1441</a> to discuss your dates and site preferences. Let us know if you're returning or new.</p><p><strong>Step 2: Complete Application</strong> — Standard application review includes driver info, emergency contact, insurance proof, and acknowledgment of park rules.</p><p><strong>Step 3: Reserve Your Site</strong> — Once you're approved, we'll offer a site. A deposit is required to secure your booking.</p><p><strong>Step 4: Move In</strong> — Move in now; {ES.sitesAvailableNow} sites are ready today{moveInWave}. Check-in is 2 pm. Check-out is 12 pm.</p></div></div></section><section>
+  <section class="page-hero full"><div class="hero-bg"><picture><source media="(max-width:768px)" srcset="/images/winter_sunset-mobile.webp" type="image/webp"><source srcset="/images/winter_sunset.webp" type="image/webp"><img src="/images/winter_sunset.jpg" alt="Winter sunset over the Crooked River canyon rim at Crooked River Ranch RV Park" width="1600" height="900" fetchpriority="high" decoding="async"></picture></div><div class="hero-overlay"></div><div class="hero-content"><div class="hero-eyebrow">{eyebrow}</div><h1 class="hero-hl">Winter stays.<br /><em>Apply now.</em></h1><div class="hero-sub">{heroSub}</div><div class="hero-ctas"><a class="btn-p" href="#monthly-form">Apply Now</a><a class="btn-g" href="tel:5419231441">Call the Office</a></div></div></section><section style="padding:6.5rem 3rem"><div class="container"><div class="sl"><div><span class="section-label">Why Extended Stayers Choose CRR</span><h2 class="st">A safe, quiet home base for the season. <em>We do Winter different.</em></h2><div class="section-body"><p>Applications are open for winter monthly stays. Canyon quiet, full hookups, and the off-season pace full-timers look for — through {ES.seasonEndLabel}. Apply or call to check current availability.</p></div></div><div class="sv"><picture><source media="(max-width:768px)" srcset="/images/canyon_day-mobile.webp" type="image/webp"><source srcset="/images/canyon_day.webp" type="image/webp"><img src="/images/canyon_day.jpg" alt="Juniper trees along the Crooked River canyon rim on a clear day" loading="lazy" decoding="async" style="width:1400px;height:1050px;max-width:100%" data-lightbox="true"></picture></div></div></div></section><section style="padding:6.5rem 3rem;background:var(--deep);color:#fff"><div class="container"><span class="section-label" style="color:var(--gold);">Monthly Rates</span><h2 class="st" style="color:#fff;">Winter pricing for extended stays.</h2><div class="rate-table-wrap"><table class="rate-table"><thead><tr><th>Site Type</th><th>Nightly</th><th>Weekly</th><th>Monthly</th></tr></thead><tbody><tr><td class="rate-type-cell">Full Hookup</td><td class="rate-price">$62</td><td class="rate-price">$372</td><td class="rate-price">$850</td></tr><tr><td class="rate-type-cell">Water &amp; Electric</td><td class="rate-price">$57</td><td class="rate-price">$342</td><td class="rate-price">—</td></tr><tr><td class="rate-type-cell">Property Owner Monthly</td><td class="rate-price">—</td><td class="rate-price">—</td><td class="rate-price">$800</td></tr></tbody></table></div></div></section><div class="rate-note-box" style="max-width:900px;margin:0 auto;">
+    <p><strong>{ES.monthlyRate}/month with full hookups through {ES.seasonEndLabel}.</strong> All monthly guests vacate by <strong>{ES.seasonEndLabel}</strong>. Rates exclude tax. $6 reservation fee per booking. Call <a href="tel:5419231441">541-923-1441</a> to discuss current availability, multi-month stays, or returning-guest rates.</p>
+  </div><section style="padding:6.5rem 3rem"><div class="container"><div class="sl"><div><span class="section-label">What Winter Looks Like Here</span><h2 class="st">Canyon quiet, clear skies, <em>and golf.</em></h2><div class="section-body"><p>Summer brings hikers, day-use visitors, and overflow from nearby attractions. Winter empties out. You get the canyon without the crowd.</p><h3>Clear Skies & Stargazing</h3><p>Central Oregon's elevation and low humidity make winter skies exceptional. Bring binoculars or just sit outside and watch. The Milky Way is visible on clear nights without needing a telescope.</p><h3>Golf Year-Round</h3><p>The course is year-round. It still closes for weather and maintenance — it has to. Snow is rare, and when it comes, it melts fast. When it's open, winter golf here means rounds without the summer crowds, often on the same day you saw the morning frost.</p><h3>Dining & Community</h3><p>Local restaurants and bars in the community stay open year-round. You'll see the same faces week to week—other extended stayers, staff, locals who know the canyon well. It's how friendships form.</p></div></div><div class="sv"><picture><source media="(max-width:768px)" srcset="/images/winter_sunset-mobile.webp" type="image/webp"><source srcset="/images/winter_sunset.webp" type="image/webp"><img src="/images/winter_sunset.jpg" alt="Clear winter sunset over the canyon at Crooked River Ranch" loading="lazy" decoding="async" style="width:1400px;height:1050px;max-width:100%" data-lightbox="true"></picture></div></div></div></section><section style="padding:5rem 3rem;text-align:left"><div style="max-width:900px;margin:0 auto;"><span class="section-label">Applications Open</span><h2 class="st">How to apply for <em>your monthly site.</em></h2><div class="section-body" style="max-width:none;"><p><strong>Applications are open.</strong> We'll follow up with current extended-stay availability. Applications are reviewed as they arrive.</p><p><strong>Step 1: Apply or Call</strong> — Submit the form below, or call <a href="tel:5419231441">541-923-1441</a> to discuss your dates and site preferences. Let us know if you're returning or new.</p><p><strong>Step 2: Complete Application</strong> — Standard application review includes driver info, emergency contact, insurance proof, and acknowledgment of park rules.</p><p><strong>Step 3: Reserve Your Site</strong> — Once you're approved, we'll offer a site. A deposit is required to secure your booking.</p><p><strong>Step 4: Move In</strong> — Check-in is 2 pm. Check-out is 12 pm.</p></div></div></section><section>
     <div class="container">
       <span class="section-label">Applications Open</span>
       <h2 class="st">Winter monthly stay <em>application.</em></h2>
@@ -96,26 +85,26 @@ const schemas = [
         <ul>
           <li>All RVs must be <strong>no more than 10 years old</strong>. Older RVs may be accepted on a case-by-case basis with an in-person inspection and must be in very good condition.</li>
           <li>All monthly applicants are required to provide <strong>proof of RV insurance</strong> before check-in.</li>
-          <li>Monthly stays run <strong>now through {ES.seasonEndLabel}</strong> — the season opened early, so the monthly rate applies to any arrival date. All monthly guests must vacate by {ES.seasonEndLabel}.</li>
+          <li>Monthly stays run <strong>now through {ES.seasonEndLabel}</strong>. All monthly guests must vacate by {ES.seasonEndLabel}.</li>
           <li>A background check will be conducted as part of the application process.</li>
           <li>Maximum <strong>3 occupants</strong> per RV, <strong>2 pets</strong>, and <strong>2 vehicles</strong>.</li>
         </ul>
       </div>
 
-      <form class="res-form" id="monthly-form" name="monthly-application" action="/__forms.html" method="POST" data-netlify="true" data-netlify-honeypot="bot-field">
+      <form class="res-form" id="monthly-form" name="monthly-application" action="/__forms.html" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" data-clarity-mask="true">
         <input type="hidden" name="form-name" value="monthly-application">
         <input type="hidden" name="subject" value="Monthly extended-stay application">
         <p style="display:none;"><label>Don't fill this out: <input name="bot-field"></label></p>
 
         <h3>Applicant Information</h3>
         <div class="fr">
-          <div class="fg"><label for="monthly_first_name">First Name</label><input id="monthly_first_name" type="text" name="first_name" required></div>
-          <div class="fg"><label for="monthly_last_name">Last Name</label><input id="monthly_last_name" type="text" name="last_name" required></div>
+          <div class="fg"><label for="monthly_first_name">First Name</label><input id="monthly_first_name" type="text" name="first_name" required data-clarity-mask="true"></div>
+          <div class="fg"><label for="monthly_last_name">Last Name</label><input id="monthly_last_name" type="text" name="last_name" required data-clarity-mask="true"></div>
         </div>
-        <div class="fg"><label for="monthly_email">Email</label><input id="monthly_email" type="email" name="email" required></div>
-        <div class="fg"><label for="monthly_phone">Phone</label><input id="monthly_phone" type="tel" name="phone" required></div>
-        <div class="fg"><label for="monthly_address">Mailing Address</label><input id="monthly_address" type="text" name="mailing_address" placeholder="Street, City, State, ZIP" required></div>
-        <div class="fg"><label for="monthly_dob">Date of Birth</label><input id="monthly_dob" type="date" name="date_of_birth" required></div>
+        <div class="fg"><label for="monthly_email">Email</label><input id="monthly_email" type="email" name="email" required data-clarity-mask="true"></div>
+        <div class="fg"><label for="monthly_phone">Phone</label><input id="monthly_phone" type="tel" name="phone" required data-clarity-mask="true"></div>
+        <div class="fg"><label for="monthly_address">Mailing Address</label><input id="monthly_address" type="text" name="mailing_address" placeholder="Street, City, State, ZIP" required data-clarity-mask="true"></div>
+        <div class="fg"><label for="monthly_dob">Date of Birth</label><input id="monthly_dob" type="date" name="date_of_birth" required data-clarity-mask="true"></div>
         <div class="fg">
           <label for="monthly_returning">Have you stayed at CRR before?</label>
           <select id="monthly_returning" name="returning_guest">
@@ -160,9 +149,9 @@ const schemas = [
         </div>
 
         <div class="form-section-label">Occupants (max 3)</div>
-        <div class="fg"><label for="monthly_occupant1">Occupant 1 (Applicant)</label><input id="monthly_occupant1" type="text" name="occupant_1" placeholder="Full name, age, relationship" required></div>
-        <div class="fg"><label for="monthly_occupant2">Occupant 2</label><input id="monthly_occupant2" type="text" name="occupant_2" placeholder="Full name, age, relationship (leave blank if N/A)"></div>
-        <div class="fg"><label for="monthly_occupant3">Occupant 3</label><input id="monthly_occupant3" type="text" name="occupant_3" placeholder="Full name, age, relationship (leave blank if N/A)"></div>
+        <div class="fg"><label for="monthly_occupant1">Occupant 1 (Applicant)</label><input id="monthly_occupant1" type="text" name="occupant_1" placeholder="Full name, age, relationship" required data-clarity-mask="true"></div>
+        <div class="fg"><label for="monthly_occupant2">Occupant 2</label><input id="monthly_occupant2" type="text" name="occupant_2" placeholder="Full name, age, relationship (leave blank if N/A)" data-clarity-mask="true"></div>
+        <div class="fg"><label for="monthly_occupant3">Occupant 3</label><input id="monthly_occupant3" type="text" name="occupant_3" placeholder="Full name, age, relationship (leave blank if N/A)" data-clarity-mask="true"></div>
 
         <div class="form-section-label">Pets (max 2)</div>
         <p style="font-size:.82rem;color:var(--muted);margin-bottom:.85rem;">Leave this section blank if you have no pets.</p>
@@ -237,7 +226,7 @@ const schemas = [
 
         <div class="history-block">
           <h4>Most Recent Residence (required)</h4>
-          <div class="fg"><label for="monthly_hist1_addr">Address or Park Name</label><input id="monthly_hist1_addr" type="text" name="history_1_address" placeholder="e.g. Sunset RV Park, Bend, OR or 123 Main St, Portland, OR" required></div>
+          <div class="fg"><label for="monthly_hist1_addr">Address or Park Name</label><input id="monthly_hist1_addr" type="text" name="history_1_address" placeholder="e.g. Sunset RV Park, Bend, OR or 123 Main St, Portland, OR" required data-clarity-mask="true"></div>
           <div class="fr">
             <div class="fg"><label for="monthly_hist1_dates">Dates (from – to)</label><input id="monthly_hist1_dates" type="text" name="history_1_dates" placeholder="e.g. Jan 2024 – Present" required></div>
             <div class="fg"><label for="monthly_hist1_type">Type</label>
@@ -252,16 +241,16 @@ const schemas = [
             </div>
           </div>
           <div class="fg"><label for="monthly_hist1_reason">Reason for Leaving</label><input id="monthly_hist1_reason" type="text" name="history_1_reason" placeholder="e.g. Seasonal closure, sold home, relocating for work, etc." required></div>
-          <div class="fg"><label for="monthly_hist1_contact">Landlord / Manager Name</label><input id="monthly_hist1_contact" type="text" name="history_1_contact_name" placeholder="Name (enter N/A if you owned the property)"></div>
+          <div class="fg"><label for="monthly_hist1_contact">Landlord / Manager Name</label><input id="monthly_hist1_contact" type="text" name="history_1_contact_name" placeholder="Name (enter N/A if you owned the property)" data-clarity-mask="true"></div>
           <div class="fr">
-            <div class="fg"><label for="monthly_hist1_phone">Landlord Phone</label><input id="monthly_hist1_phone" type="tel" name="history_1_contact_phone" placeholder="Phone number"></div>
-            <div class="fg"><label for="monthly_hist1_email">Landlord Email</label><input id="monthly_hist1_email" type="email" name="history_1_contact_email" placeholder="Email (if known)"></div>
+            <div class="fg"><label for="monthly_hist1_phone">Landlord Phone</label><input id="monthly_hist1_phone" type="tel" name="history_1_contact_phone" placeholder="Phone number" data-clarity-mask="true"></div>
+            <div class="fg"><label for="monthly_hist1_email">Landlord Email</label><input id="monthly_hist1_email" type="email" name="history_1_contact_email" placeholder="Email (if known)" data-clarity-mask="true"></div>
           </div>
         </div>
 
         <div class="history-block">
           <h4>Previous Residence</h4>
-          <div class="fg"><label for="monthly_hist2_addr">Address or Park Name</label><input id="monthly_hist2_addr" type="text" name="history_2_address" placeholder="e.g. Mountain View Apartments, Redmond, OR"></div>
+          <div class="fg"><label for="monthly_hist2_addr">Address or Park Name</label><input id="monthly_hist2_addr" type="text" name="history_2_address" placeholder="e.g. Mountain View Apartments, Redmond, OR" data-clarity-mask="true"></div>
           <div class="fr">
             <div class="fg"><label for="monthly_hist2_dates">Dates (from – to)</label><input id="monthly_hist2_dates" type="text" name="history_2_dates" placeholder="e.g. Mar 2022 – Dec 2023"></div>
             <div class="fg"><label for="monthly_hist2_type">Type</label>
@@ -276,16 +265,16 @@ const schemas = [
             </div>
           </div>
           <div class="fg"><label for="monthly_hist2_reason">Reason for Leaving</label><input id="monthly_hist2_reason" type="text" name="history_2_reason" placeholder="e.g. End of lease, moved closer to family, etc."></div>
-          <div class="fg"><label for="monthly_hist2_contact">Landlord / Manager Name</label><input id="monthly_hist2_contact" type="text" name="history_2_contact_name" placeholder="Name (enter N/A if you owned the property)"></div>
+          <div class="fg"><label for="monthly_hist2_contact">Landlord / Manager Name</label><input id="monthly_hist2_contact" type="text" name="history_2_contact_name" placeholder="Name (enter N/A if you owned the property)" data-clarity-mask="true"></div>
           <div class="fr">
-            <div class="fg"><label for="monthly_hist2_phone">Landlord Phone</label><input id="monthly_hist2_phone" type="tel" name="history_2_contact_phone" placeholder="Phone number"></div>
-            <div class="fg"><label for="monthly_hist2_email">Landlord Email</label><input id="monthly_hist2_email" type="email" name="history_2_contact_email" placeholder="Email (if known)"></div>
+            <div class="fg"><label for="monthly_hist2_phone">Landlord Phone</label><input id="monthly_hist2_phone" type="tel" name="history_2_contact_phone" placeholder="Phone number" data-clarity-mask="true"></div>
+            <div class="fg"><label for="monthly_hist2_email">Landlord Email</label><input id="monthly_hist2_email" type="email" name="history_2_contact_email" placeholder="Email (if known)" data-clarity-mask="true"></div>
           </div>
         </div>
 
         <div class="history-block">
           <h4>Additional Residence</h4>
-          <div class="fg"><label for="monthly_hist3_addr">Address or Park Name</label><input id="monthly_hist3_addr" type="text" name="history_3_address" placeholder="Park name or street address, city, state"></div>
+          <div class="fg"><label for="monthly_hist3_addr">Address or Park Name</label><input id="monthly_hist3_addr" type="text" name="history_3_address" placeholder="Park name or street address, city, state" data-clarity-mask="true"></div>
           <div class="fr">
             <div class="fg"><label for="monthly_hist3_dates">Dates (from – to)</label><input id="monthly_hist3_dates" type="text" name="history_3_dates" placeholder="e.g. Jun 2020 – Feb 2022"></div>
             <div class="fg"><label for="monthly_hist3_type">Type</label>
@@ -300,10 +289,10 @@ const schemas = [
             </div>
           </div>
           <div class="fg"><label for="monthly_hist3_reason">Reason for Leaving</label><input id="monthly_hist3_reason" type="text" name="history_3_reason" placeholder="Reason for leaving"></div>
-          <div class="fg"><label for="monthly_hist3_contact">Landlord / Manager Name</label><input id="monthly_hist3_contact" type="text" name="history_3_contact_name" placeholder="Name (enter N/A if you owned the property)"></div>
+          <div class="fg"><label for="monthly_hist3_contact">Landlord / Manager Name</label><input id="monthly_hist3_contact" type="text" name="history_3_contact_name" placeholder="Name (enter N/A if you owned the property)" data-clarity-mask="true"></div>
           <div class="fr">
-            <div class="fg"><label for="monthly_hist3_phone">Landlord Phone</label><input id="monthly_hist3_phone" type="tel" name="history_3_contact_phone" placeholder="Phone number"></div>
-            <div class="fg"><label for="monthly_hist3_email">Landlord Email</label><input id="monthly_hist3_email" type="email" name="history_3_contact_email" placeholder="Email (if known)"></div>
+            <div class="fg"><label for="monthly_hist3_phone">Landlord Phone</label><input id="monthly_hist3_phone" type="tel" name="history_3_contact_phone" placeholder="Phone number" data-clarity-mask="true"></div>
+            <div class="fg"><label for="monthly_hist3_email">Landlord Email</label><input id="monthly_hist3_email" type="email" name="history_3_contact_email" placeholder="Email (if known)" data-clarity-mask="true"></div>
           </div>
         </div>
 

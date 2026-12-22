@@ -12,13 +12,10 @@
  * touching, and no dashboard/DB edit is involved — this content is owned by
  * code on purpose.
  *
- * Season note (2026/27): the extended-stay season opened EARLY. The $850
- * monthly rate applies to any arrival date, not just from October 1. A
- * second wave of 13 sites opens October 1 and is already taking bookings.
- *
- * When those 13 sites come online, set:
- *   sitesAvailableNow: 18   (or the real remaining count)
- *   additionalSites: 0      → every "N more open <date>" sentence drops out
+ * Season note (2026/27): live inventory counts and "second wave opens on
+ * <date>" copy go stale the moment a site fills. Public copy is evergreen —
+ * invite guests to apply or call for current availability, and keep the
+ * monthly rate + season-end date as the only numbers we advertise.
  *
  * Setting `applicationsOpen: false` removes the announcement bar and the
  * nav/footer flags site-wide, and reverts the nav to the top of the viewport.
@@ -26,11 +23,6 @@
 export const EXTENDED_STAYS = {
   /** Master switch for the banner + nav/footer flags. */
   applicationsOpen: true,
-  /** Monthly sites bookable right now. */
-  sitesAvailableNow: 5,
-  /** Second wave opening on `additionalSitesDate`. Set to 0 to hide. */
-  additionalSites: 13,
-  additionalSitesDate: 'October 1',
   /** Full-hookup monthly rate. Applies to ANY arrival date this season. */
   monthlyRate: '$850',
   /** Discounted monthly rate for Crooked River Ranch property owners. */
@@ -41,4 +33,12 @@ export const EXTENDED_STAYS = {
    *  number baked into every page's nav goes stale the moment one site fills
    *  and would require a deploy to correct. */
   flagLabel: 'Available Now',
+  /** Site-wide announcement bar (AvailabilityBanner.astro). Keep short —
+   *  the bar is a fixed 40px and hides `.announce-more` on narrow screens. */
+  bannerHeadline: 'Extended-stay sites available this winter',
+  bannerDetail: " — apply for current monthly availability.",
 } as const;
+
+/** Canonical Firefly property reservation URL. Never use the /signin/AQ… slug. */
+export const FIREFLY_RESERVE_URL =
+  'https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK';

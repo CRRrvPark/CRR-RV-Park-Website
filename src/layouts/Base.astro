@@ -17,6 +17,7 @@ import JsonLd from '@components/JsonLd.astro';
 import ClarityScript from '@components/ClarityScript.astro';
 import ConversionTracker from '@components/ConversionTracker.astro';
 import GoogleTagManager from '@components/GoogleTagManager.astro';
+import ConsentBanner from '@components/ConsentBanner.astro';
 import Lightbox from '@components/Lightbox.astro';
 import AvailabilityBanner from '@components/AvailabilityBanner.astro';
 import { EXTENDED_STAYS } from '@lib/availability';
@@ -57,10 +58,14 @@ const {
     robots={robots}
   />
   {schemas.length > 0 && <JsonLd schemas={schemas} />}
+  {/* Consent Mode v2 defaults MUST precede GTM so tags see denied storage
+     until the guest accepts (or GPC already opted them out). */}
+  {!noAnalytics && <ConsentBanner slot="head" />}
   {/* Google Tag Manager — loads as high in <head> as possible per Google's
      recommendation so early events fire with GTM already initialised.
-     Gated by `noAnalytics` for parity with Clarity: admin pages pass
-     `noAnalytics={true}` and neither tracker loads there. */}
+     Gated by `noAnalytics` for parity with Clarity: admin pages use
+     AdminBase (this layout never wraps /admin/*), so neither tracker
+     loads there. */}
   {!noAnalytics && <GoogleTagManager enabled={true} slot="script" />}
   {!noAnalytics && <ClarityScript />}
 </head>
@@ -95,6 +100,7 @@ const {
   <slot />
   <Footer />
   <Lightbox />
+  {!noAnalytics && <ConsentBanner slot="body" />}
   {!noAnalytics && <ConversionTracker />}
 </body>
 </html>

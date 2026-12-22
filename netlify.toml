@@ -39,6 +39,11 @@
   # re-adding the whitelist exemption.
   SECRETS_SCAN_OMIT_PATHS = "NETLIFY-DEPLOY.md,HANDOFF-TO-NEXT-SESSION.md,CHECKIN.md,SETUP.md,README.md,RUNBOOK.md,SPEC-PHASE-1.md"
 
+# Pretty URLs would 301 /book-now → /book-now/, which fights Astro
+# trailingSlash: 'never' and produced a 301 loop on SSR /park-map.
+[build.processing.html]
+  pretty_urls = false
+
 [functions]
   # The Astro Netlify adapter (v5+) emits SSR functions into .netlify/v1/functions/
   # using the new Functions v2 format. Point the directory here so Netlify CLI
@@ -214,11 +219,9 @@
   to = "/book-now#contact-form"
   status = 301
 
-# Collapse trailing slashes to the canonical extensionless URL (www already
-# 301s to the bare domain at the DNS/Netlify domain level).
 [[redirects]]
-  from = "/*/"
-  to = "/:splat"
+  from = "/contact/"
+  to = "/book-now#contact-form"
   status = 301
 
 [[redirects]]

@@ -13,6 +13,8 @@ export const BOOKING_CONFIRMED_PATH = '/booking-confirmed';
 export const BOOKING_COOKIE_NAME = 'crr_ff_booking';
 export const BOOKING_COOKIE_PATH = '/booking-confirmed';
 export const BOOKING_COOKIE_MAX_AGE = 120;
+/** Marker query so Netlify will not copy the inbound Firefly query onto Location. */
+export const STRIP_SENTINEL = '_crr';
 
 export const LOOKUP_MAX_LEN = 64;
 export const MONEY_MAX_LEN = 12;
@@ -29,7 +31,24 @@ export type SafeBooking = {
 };
 
 export function hasAnyQuery(url: URL): boolean {
-  return url.search.length > 0;
+  return [...url.searchParams.keys()].length > 0;
+}
+
+/**
+ * True when the request still has Firefly (or other) query params that must
+ * be stripped. A lone `_crr=1` sentinel is the post-strip landing URL:
+ * Netlify re-appends the original query onto a Location with no `?`, which
+ * would otherwise 303-loop and keep names in the URL.
+ */
+export function shouldStripQuery(url: URL): boolean {
+  const keys = [...url.searchParams.keys()];
+  if (keys.length === 0) return false;
+  if (keys.length === 1 && keys[0] === STRIP_SENTINEL) return false;
+  return true;
+}
+
+export function strippedLocation(origin: string): string {
+  return `${origin}${BOOKING_CONFIRMED_PATH}?${STRIP_SENTINEL}=1`;
 }
 
 export function parseLookupCode(raw: string | null | undefined): string | null {

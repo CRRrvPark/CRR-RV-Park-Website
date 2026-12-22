@@ -8,6 +8,8 @@ import {
   parseLookupCode,
   parseMoney,
   serializeSafeBooking,
+  shouldStripQuery,
+  strippedLocation,
 } from './booking-confirmed.ts';
 
 describe('booking-confirmed sanitizer', () => {
@@ -83,5 +85,18 @@ describe('booking-confirmed sanitizer', () => {
       true
     );
     assert.equal(hasAnyQuery(new URL('https://example.com/booking-confirmed?utm_source=x')), true);
+  });
+
+  it('does not 303-loop on the Netlify strip sentinel, and Location already has a query', () => {
+    assert.equal(shouldStripQuery(new URL('https://example.com/booking-confirmed')), false);
+    assert.equal(shouldStripQuery(new URL('https://example.com/booking-confirmed?_crr=1')), false);
+    assert.equal(
+      shouldStripQuery(new URL('https://example.com/booking-confirmed?firstname=TestFirst&_crr=1')),
+      true
+    );
+    const loc = strippedLocation('https://example.com');
+    assert.equal(loc.includes('?'), true);
+    assert.equal(loc.includes('firstname'), false);
+    assert.equal(loc, 'https://example.com/booking-confirmed?_crr=1');
   });
 });

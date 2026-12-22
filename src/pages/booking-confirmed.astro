@@ -3,10 +3,12 @@
  * /booking-confirmed — Firefly post-booking thank-you page.
  *
  * Firefly redirects here with query params that can include a guest name.
- * If ANY query string is present, this route returns 303 to the bare path
- * BEFORE Base/HTML/GTM/Clarity render. Only validated lookupcode / total /
- * subtotal ride in a short-lived HttpOnly cookie; firstname and lastname
- * are dropped and never stored or logged.
+ * If ANY guest query string is present, this route returns 303 BEFORE
+ * Base/HTML/GTM/Clarity render. Location is an absolute URL with `_crr=1`
+ * so Netlify does not copy firstname/lastname onto the redirect. A head
+ * script then replaceStates the address bar to the bare path. Only
+ * validated lookupcode / total / subtotal ride in a short-lived HttpOnly
+ * cookie; firstname and lastname are dropped and never stored or logged.
  *
  * Copy is the park's current Firefly success message, kept in COPY below
  * so office staff can edit wording without touching the redirect logic.
@@ -15,13 +17,13 @@ export const prerender = false;
 
 import Base from '@layouts/Base.astro';
 import {
-  BOOKING_CONFIRMED_PATH,
   BOOKING_COOKIE_NAME,
   cookieClearHeader,
   cookieSetHeader,
   deserializeSafeBooking,
   extractSafeBooking,
-  hasAnyQuery,
+  shouldStripQuery,
+  strippedLocation,
   hasFireableConversion,
   moneyNumber,
   noStoreHeaders,
@@ -55,11 +57,14 @@ function applyNoStore(headers: Headers) {
 const secure = Astro.url.protocol === 'https:';
 applyNoStore(Astro.response.headers);
 
-if (hasAnyQuery(Astro.url)) {
+if (shouldStripQuery(Astro.url)) {
   const safe = extractSafeBooking(Astro.url.searchParams);
   const encoded = serializeSafeBooking(safe);
   const headers = new Headers({
-    Location: BOOKING_CONFIRMED_PATH,
+    // Absolute URL *with* a query so Netlify does not copy the inbound
+    // firstname/lastname onto Location (relative / no-query Locations get
+    // the original search string appended and 303-loop).
+    Location: strippedLocation(Astro.url.origin),
     ...noStoreHeaders(),
   });
   if (encoded) headers.append('Set-Cookie', cookieSetHeader(encoded, secure));
@@ -87,6 +92,7 @@ const canonical = 'https://www.crookedriverranchrv.com/booking-confirmed';
   canonical={canonical}
   robots="noindex, nofollow"
   referrerPolicy="no-referrer"
+  stripSentinelSearch={true}
 >
   <section class="bc-page">
     <div class="bc-band">

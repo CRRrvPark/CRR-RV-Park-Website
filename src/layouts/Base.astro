@@ -35,6 +35,8 @@ export interface Props {
   robots?: string;
   /** Optional document Referrer-Policy (e.g. no-referrer on /booking-confirmed). */
   referrerPolicy?: string;
+  /** Drop the post-strip `_crr=1` sentinel from the address bar before GTM. */
+  stripSentinelSearch?: boolean;
 }
 
 const {
@@ -47,6 +49,7 @@ const {
   noAnalytics = false,
   robots,
   referrerPolicy,
+  stripSentinelSearch = false,
 } = Astro.props;
 ---
 <!DOCTYPE html>
@@ -60,6 +63,7 @@ const {
     heroImagePreload={heroImagePreload}
     robots={robots}
     referrerPolicy={referrerPolicy}
+    stripSentinelSearch={stripSentinelSearch}
   />
   {schemas.length > 0 && <JsonLd schemas={schemas} />}
   {/* Consent Mode v2 defaults MUST precede GTM so tags see denied storage

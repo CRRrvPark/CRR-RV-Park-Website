@@ -6,6 +6,10 @@
  * Fonts are self-hosted (see global.css @font-face). Hero preload uses
  * separate mobile/desktop media queries so phones do not fetch the
  * desktop WebP.
+ *
+ * Booking confirmation passes referrerPolicy=no-referrer and
+ * stripSentinelSearch so guest names in a Firefly query never reach
+ * tags or the Referer of later requests.
  */
 
 import { absUrl, canonicalize } from '@lib/site';
@@ -17,6 +21,8 @@ export interface Props {
   canonical: string;
   heroImagePreload?: string;
   robots?: string;
+  referrerPolicy?: string;
+  stripSentinelSearch?: boolean;
 }
 
 const {
@@ -26,6 +32,8 @@ const {
   canonical,
   heroImagePreload,
   robots = 'index, follow',
+  referrerPolicy,
+  stripSentinelSearch = false,
 } = Astro.props;
 
 const canonicalUrl = canonicalize(canonical);
@@ -34,7 +42,7 @@ const ogImageUrl = ogImage.startsWith('http')
   : absUrl(ogImage);
 
 // Cache-bust query for /styles/global.css.
-const CSS_VERSION = 8;
+const CSS_VERSION = 9;
 
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL
   ?? (typeof process !== 'undefined' ? process.env.PUBLIC_SUPABASE_URL : undefined);
@@ -50,6 +58,18 @@ try { if (supabaseUrl) supabaseOrigin = new URL(supabaseUrl).origin; } catch {}
 <meta name="theme-color" content="#140C04">
 <meta name="geo.region" content="US-OR">
 <meta name="geo.placename" content="Terrebonne">
+{referrerPolicy && <meta name="referrer" content={referrerPolicy}>}
+{stripSentinelSearch && (
+  <script is:inline>
+    (function () {
+      try {
+        if (location.search === '?_crr=1') {
+          history.replaceState(null, '', location.pathname);
+        }
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
+)}
 
 <meta property="og:title" content={title}>
 <meta property="og:description" content={description}>

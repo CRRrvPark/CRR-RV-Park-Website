@@ -3,6 +3,7 @@ Allow: /
 
 Disallow: /admin
 Disallow: /api
+Disallow: /booking-confirmed
 
 Sitemap: https://crookedriverranchrv.com/sitemap.xml
 LLM-Content: https://crookedriverranchrv.com/llms.txt

@@ -1,0 +1,97 @@
+/**
+ * Guest FAQ — facts already published on the public site.
+ *
+ * Do not add cancellation/refund answers here: park-policies body copy,
+ * the FAQPage schema on /park-policies, and /terms currently disagree.
+ * Leave those texts as they are; the manager decides which is current.
+ *
+ * Nightly / monthly rates are the figures already shown on /book-now and
+ * /extended-stays. Whether they remain correct for 2027 is an open question
+ * for the manager — do not invent a 2027 price list.
+ */
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+  href?: string;
+}
+
+export const PARK_FAQ: FaqItem[] = [
+  {
+    question: 'Where is Crooked River Ranch RV Park?',
+    answer:
+      '14875 SW Hays Lane, Terrebonne, Oregon 97760. The park sits on the Crooked River canyon rim in Central Oregon, about 15 minutes from Smith Rock State Park, near Redmond and a short drive from Bend and Sisters.',
+  },
+  {
+    question: 'How do I reserve a site?',
+    answer:
+      'Book online through Firefly Reservations for live availability and instant confirmation, or call the office at 541-923-1441, Monday–Friday, 9:00 AM – 3:00 PM. The park can help with site selection, groups, and winter monthly applications.',
+    href: '/book-now',
+  },
+  {
+    question: 'What are check-in and check-out times?',
+    answer: 'Check-in is 2:00 PM. Check-out is 12:00 PM (noon).',
+  },
+  {
+    question: 'What are the nightly rates?',
+    answer:
+      'Full hookup sites from $62/night, water & electric from $57/night, and tent or dry camp from $36/night. Rates exclude tax. There is a $6 reservation fee per booking. Good Sam, military/first responder, and Harvest Hosts members each receive 10% off nightly rates.',
+    href: '/book-now',
+  },
+  {
+    question: 'Do you offer monthly winter stays?',
+    answer:
+      'Yes. Monthly full-hookup sites are $850/month through April 30. Crooked River Ranch property owners have a $800 monthly rate. Apply on the Extended Stays page or call the office to check current availability.',
+    href: '/extended-stays',
+  },
+  {
+    question: 'Is the park open in winter?',
+    answer:
+      'Yes. Crooked River Ranch RV Park is open 365 days a year. The office is open Monday–Friday, 9:00 AM – 3:00 PM; the park is staffed and accessible every day.',
+  },
+  {
+    question: 'Are pets allowed?',
+    answer:
+      'Yes. Maximum two pets per site. Pets must be on a leash no longer than 6 feet when outside the RV, may not be left outside unattended, and owners must clean up after them.',
+  },
+  {
+    question: 'How long of an RV can you accommodate?',
+    answer: 'Pull-through sites accommodate rigs up to 65 feet.',
+  },
+  {
+    question: 'Is there a golf course?',
+    answer:
+      'Yes. An 18-hole canyon course sits next to the park — about 200 feet from RV sites to the first tee. Park guests receive discounted green fees. The course is independently managed (crookedriverranchgc.com, pro shop 541-923-6343).',
+    href: '/golf-course',
+  },
+  {
+    question: 'Can I camp at Smith Rock?',
+    answer:
+      'Smith Rock State Park does not permit RV camping. Crooked River Ranch RV Park is the closest full-hookup option, about 15 minutes away.',
+    href: '/area-guide',
+  },
+  {
+    question: 'What about fires, generators, and quiet hours?',
+    answer:
+      'Quiet hours are 10:00 PM to 7:00 AM. Generators are not allowed at any time. No wood or charcoal fires; BBQs must be propane or electric. Propane fire pits are permitted with flames not exceeding 4 inches. These fire rules are year-round.',
+    href: '/park-policies',
+  },
+  {
+    question: 'Do you have Wi-Fi and EV charging?',
+    answer:
+      'Complimentary Wi-Fi is available to registered guests throughout the park. EV charging is a $15/night add-on at 30/50 amp pedestals — bring your own adapter.',
+  },
+];
+
+export function faqPageSchema(pageUrl: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntityOfPage: pageUrl,
+    mainEntity: PARK_FAQ.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  };
+}

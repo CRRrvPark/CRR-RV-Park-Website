@@ -1,0 +1,58 @@
+---
+/**
+ * Same-tab branded step from this site into Firefly Reservations.
+ * Tracking still runs on the click (ConversionTracker, capture phase)
+ * before this overlay; we do not send extra PII.
+ *
+ * Navigation MUST use the anchor's href at navigation time so Google's
+ * cross-domain linker (_gl, set on mousedown/click) is preserved.
+ */
+---
+<div id="crr-firefly-handoff" class="firefly-handoff" hidden aria-hidden="true" role="status">
+  <div class="firefly-handoff-card">
+    <img src="/brand/crr-logo-light.png" alt="" width="96" height="81" />
+    <p class="firefly-handoff-kicker">Crooked River Ranch RV Park</p>
+    <p class="firefly-handoff-title">Continuing to Firefly Reservations</p>
+    <p class="firefly-handoff-copy">Live availability for this park. You’ll finish booking on Firefly’s site.</p>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var overlay = document.getElementById('crr-firefly-handoff');
+    if (!overlay) return;
+
+    function isReserveUrl(href) {
+      if (!href) return false;
+      try {
+        var u = new URL(href, window.location.origin);
+        var host = u.hostname.replace(/^www\./, '');
+        if (host.indexOf('fireflyreservations.com') === -1) return false;
+        return u.pathname.toLowerCase().indexOf('/reserve/') !== -1;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    document.addEventListener('click', function (ev) {
+      if (ev.defaultPrevented) return;
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button === 1) return;
+      var node = ev.target;
+      var link = null;
+      while (node && node !== document) {
+        if (node.tagName === 'A') { link = node; break; }
+        node = node.parentNode;
+      }
+      if (!link) return;
+      if (!isReserveUrl(link.href)) return;
+      ev.preventDefault();
+      overlay.hidden = false;
+      overlay.setAttribute('aria-hidden', 'false');
+      document.documentElement.classList.add('firefly-leaving');
+      window.setTimeout(function () {
+        // Read href now — GTM may have written _gl on mousedown/click.
+        window.location.href = link.href;
+      }, 420);
+    });
+  })();
+</script>

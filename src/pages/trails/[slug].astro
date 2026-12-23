@@ -19,6 +19,7 @@ import {
   formatHazard,
 } from '@lib/area-guide';
 import { resolvePlacePhotoSrc } from '@lib/place-photo';
+import { applyPublicCache } from '@lib/site';
 
 const { slug } = Astro.params;
 if (!slug) return Astro.redirect('/trails', 302);
@@ -30,7 +31,8 @@ if (!trail) {
   return Astro.redirect('/trails?not-found=1', 302);
 }
 
-const heroSrc = resolvePlacePhotoSrc(trail.hero_image_url, 1400);
+applyPublicCache(Astro.response.headers, 120);
+const heroSrc = resolvePlacePhotoSrc(trail.hero_image_url, 1000);
 
 const difficultyColor = {
   easy: '#4A7C59',

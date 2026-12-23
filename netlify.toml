@@ -39,6 +39,12 @@
   # re-adding the whitelist exemption.
   SECRETS_SCAN_OMIT_PATHS = "NETLIFY-DEPLOY.md,HANDOFF-TO-NEXT-SESSION.md,CHECKIN.md,SETUP.md,README.md,RUNBOOK.md,SPEC-PHASE-1.md"
 
+# Pretty URLs 301 /book-now → /book-now/ and looped SSR /park-map against
+# slash-stripping redirects. Off, with Astro trailingSlash: 'ignore', so
+# /park-map and /park-map/ both 200.
+[build.processing.html]
+  pretty_urls = false
+
 [functions]
   # The Astro Netlify adapter (v5+) emits SSR functions into .netlify/v1/functions/
   # using the new Functions v2 format. Point the directory here so Netlify CLI
@@ -68,6 +74,16 @@
 # ---------- Cache policy ----------
 [[headers]]
   for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/brand/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
@@ -213,6 +229,17 @@
   to = "https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK"
   status = 302
   force = true
+
+# /contact was never a page; send leftover links to the inquiry form.
+[[redirects]]
+  from = "/contact"
+  to = "/book-now#contact-form"
+  status = 301
+
+[[redirects]]
+  from = "/contact/"
+  to = "/book-now#contact-form"
+  status = 301
 
 [[redirects]]
   from = "/availability/*"

@@ -38,6 +38,10 @@
           utm_campaign: params.get('utm_campaign') || undefined,
         };
         window.dataLayer = window.dataLayer || [];
+        // One dataLayer object per click. GTM-P6VT2RXS v10 triggers
+        // book_now_click on Event equals "book_now_click" (__e macro).
+        // Do not also gtag('event', ...) — that queued a second event.
+        // Never send name, email, phone, DOB, or other PII.
         window.dataLayer.push({
           event: event,
           event_path: meta.event_path,
@@ -49,17 +53,6 @@
           utm_campaign: meta.utm_campaign,
         });
 
-        // Google tag command queue (GT-WK2MKWNQ / AW-17941007642).
-        // Never send name, email, phone, DOB, or other PII.
-        (function (name, gtagParams) {
-          function gtag() { window.dataLayer.push(arguments); }
-          gtag('event', name, gtagParams);
-        })(event, {
-          form_id: meta.form_id,
-          form_name: meta.form_name,
-          lead_type: meta.lead_type,
-        });
-
         var analyticsOk = true;
         try {
           if (typeof window.crrHasAnalyticsConsent === 'function') {
@@ -69,6 +62,11 @@
           }
         } catch (err) { analyticsOk = false; }
         if (!analyticsOk) return;
+        // Deploy previews share production analytics IDs — skip the
+        // first-party beacon so preview clicks don't pollute the dashboard.
+        try {
+          if (/\.netlify\.app$/i.test(window.location.hostname)) return;
+        } catch (err) {}
 
         var payload = JSON.stringify({
           event: event,

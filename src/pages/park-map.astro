@@ -15,10 +15,13 @@ import { ParkSiteMap } from '@components/react/ParkSiteMap.tsx';
 import ParkMapPolygons from '@components/ParkMapPolygons.astro';
 import { serverClient } from '@lib/supabase';
 import { isRouteHidden } from '@lib/site-visibility';
+import { applyPublicCache, canonicalize, PHONE_DISPLAY, PHONE_TEL } from '@lib/site';
 
 if (await isRouteHidden(Astro.url.pathname)) {
   return new Response('Not Found', { status: 404 });
 }
+
+applyPublicCache(Astro.response.headers, 60);
 
 const sites = await getParkSites();
 
@@ -87,8 +90,8 @@ const clientSites = sites.map((s) => ({
 }));
 
 const title = 'RV Park Site Map | Pick Your Site at Crooked River Ranch';
-const description = 'Interactive map of all 109 RV sites at Crooked River Ranch. Click any site to see dimensions, amp service, rate, and book directly.';
-const canonical = 'https://www.crookedriverranchrv.com/park-map';
+const description = 'Interactive map of all 109 RV sites at Crooked River Ranch in Terrebonne, Oregon. Click any site to see dimensions, amp service, rate, and book directly.';
+const canonical = canonicalize('/park-map');
 ---
 <Base title={title} description={description} canonical={canonical}>
   <section class="page-hero" style="min-height:36vh;">
@@ -119,8 +122,8 @@ const canonical = 'https://www.crookedriverranchrv.com/park-map';
     <div class="container" style="max-width:720px;">
       <h2 class="st">Not sure which site?</h2>
       <p class="section-body" style="margin:1rem 0 2rem;">
-        Call us at <a href="tel:+15419231441" style="color:var(--rust);">541-923-1441</a>
-        and we'll walk you through the options. Or <a href="/contact" style="color:var(--rust);">send us a message</a>
+        Call us at <a href={PHONE_TEL} style="color:var(--rust);">{PHONE_DISPLAY}</a>
+        and we'll walk you through the options. Or <a href="/book-now#contact-form" style="color:var(--rust);">send us a message</a>
         with your rig details.
       </p>
     </div>

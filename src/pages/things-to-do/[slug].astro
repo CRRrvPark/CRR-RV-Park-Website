@@ -12,6 +12,7 @@ import Base from '@layouts/Base.astro';
 import GoogleMap, { type Pin } from '@components/GoogleMap.astro';
 import { getThingBySlug, CATEGORY_LABELS } from '@lib/area-guide';
 import { resolvePlacePhotoSrc } from '@lib/place-photo';
+import { applyPublicCache } from '@lib/site';
 
 const { slug } = Astro.params;
 if (!slug) return Astro.redirect('/things-to-do', 302);
@@ -19,7 +20,8 @@ if (!slug) return Astro.redirect('/things-to-do', 302);
 const thing = await getThingBySlug(slug);
 if (!thing) return Astro.redirect('/things-to-do?not-found=1', 302);
 
-const heroSrc = resolvePlacePhotoSrc(thing.hero_image_url, 1400);
+applyPublicCache(Astro.response.headers, 120);
+const heroSrc = resolvePlacePhotoSrc(thing.hero_image_url, 1000);
 
 const pins: Pin[] =
   thing.lat !== null && thing.lng !== null

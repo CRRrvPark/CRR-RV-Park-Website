@@ -5,30 +5,27 @@
  * Rules (from HANDOFF.md §4.2, §10):
  *   - "Reservations" is a gold-outlined CTA button (.nav-cta) — NEVER "Book Now"
  *   - Golf dropdown contains only: Golf Stays, Golf Course
- *   - Park Map is a top-level link (added 2026-04-23 by owner request — was
- *     previously a #anchor on /book-now.html, now a proper page).
+ *   - Park Map is a top-level link
  *   - Extended Stays carries an "Available Now" flag while
- *     EXTENDED_STAYS.applicationsOpen is true (src/lib/availability.ts). It
- *     collapses to a gold dot between 981–1150px so the single-row nav can't
- *     wrap into the Reservations CTA.
+ *     EXTENDED_STAYS.applicationsOpen is true
  *   - Mobile breakpoint at 980px (hamburger menu)
+ *   - Reservations CTA stays visible on the phone bar (not only inside the menu)
  *
  * Dynamic pages with show_in_main_nav=true are inserted between the
- * static links and the Reservations CTA, ordered by nav_order ascending
+ * static links and the tools cluster, ordered by nav_order ascending
  * (then title alphabetically as a tiebreaker). Drafts never appear.
  */
 
 import { serverClient } from '@lib/supabase';
 import { getHiddenPageSlugs } from '@lib/site-visibility';
 import { EXTENDED_STAYS } from '@lib/availability';
+import SiteLogo from '@components/SiteLogo.astro';
 
 interface NavPage { slug: string; title: string; nav_order: number | null; }
 let dynamicPages: NavPage[] = [];
 
 // /dining only appears in the nav once at least one local_place has a real
-// google_place_id (not a seeded placeholder). Keeps the link hidden until
-// the admin fills in real data so guests don't click into an empty/broken
-// page. Auto-reveals the moment a real place is saved.
+// google_place_id (not a seeded placeholder).
 let showDining = false;
 
 const hiddenSlugs = await getHiddenPageSlugs();
@@ -47,12 +44,9 @@ if (hasUrl && hasKey) {
       .order('nav_order', { ascending: true, nullsFirst: false })
       .order('title', { ascending: true });
     dynamicPages = (data ?? []).filter(p =>
-      // Don't duplicate slugs that are already in the static nav
       !['index', 'golf-stays', 'golf-course', 'group-sites', 'extended-stays', 'amenities', 'area-guide', 'book-now'].includes(p.slug)
     );
 
-    // Probe for at least one real (non-placeholder) published local_place.
-    // Fails silently if the table doesn't exist yet (migrations not run).
     try {
       const { data: dining } = await sb
         .from('local_places')
@@ -70,21 +64,21 @@ if (hasUrl && hasKey) {
 }
 ---
 <nav id="mainNav">
-  <a href="/index.html" class="nav-logo">Crooked River Ranch<span>RV Park · Terrebonne, Oregon</span></a>
+  <SiteLogo variant="nav" />
   <div class="nav-links" id="navLinks">
-    <a href="/index.html">Home</a>
+    <a href="/">Home</a>
     <div class="nav-dd">
-      <a href="/golf-stays.html">Golf</a>
+      <a href="/golf-stays">Golf</a>
       <div class="nav-dd-menu">
-        <a href="/golf-stays.html">Golf Stays</a>
-        <a href="/golf-course.html">Golf Course</a>
+        <a href="/golf-stays">Golf Stays</a>
+        <a href="/golf-course">Golf Course</a>
       </div>
     </div>
-    <a href="/group-sites.html">Group Sites</a>
+    <a href="/group-sites">Group Sites</a>
     <a href="/extended-stays">Extended Stays{EXTENDED_STAYS.applicationsOpen && (
       <span class="nav-flag"><span class="nav-flag-text">{EXTENDED_STAYS.flagLabel}</span></span>
     )}</a>
-    <a href="/amenities.html">Amenities</a>
+    <a href="/amenities">Amenities</a>
     <div class="nav-dd">
       <a href="/area-guide">Area Guide</a>
       <div class="nav-dd-menu">
@@ -99,7 +93,12 @@ if (hasUrl && hasKey) {
       <a href={`/${p.slug}`}>{p.title}</a>
     ))}
     {!hiddenSlugs.has('park-map') && <a href="/park-map">Park Map</a>}
-    <a href="/book-now.html" class="nav-cta">Reservations</a>
+    <a href="/book-now" class="nav-cta nav-cta-in-menu">Reservations</a>
   </div>
-  <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  <div class="nav-tools">
+    <a href="/book-now" class="nav-cta nav-cta-bar">Reservations</a>
+    <button type="button" class="hamburger" id="hamburger" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
 </nav>

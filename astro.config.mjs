@@ -16,7 +16,11 @@ import react from '@astrojs/react';
 // pull their content from Supabase at request time, so we let the Netlify
 // edge cache handle them (see netlify.toml Cache-Control headers).
 export default defineConfig({
-  site: 'https://www.crookedriverranchrv.com',
+  site: 'https://crookedriverranchrv.com',
+  // 'ignore' so SSR routes like /park-map and /park-map/ both 200.
+  // Canonical tags still strip the slash via canonicalize(). Do not pair
+  // this with a Netlify /*/ 301 — that loops against pretty URLs.
+  trailingSlash: 'ignore',
   output: 'server',
   adapter: netlify(),
   integrations: [react()],

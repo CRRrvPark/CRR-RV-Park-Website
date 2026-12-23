@@ -224,19 +224,6 @@
   to = "/book-now#contact-form"
   status = 301
 
-# SSR routes 404 on a trailing slash once pretty URLs are off. Send the
-# slash form to the extensionless URL (do not use a /*/ catch-all — that
-# 301-looped /park-map against Netlify).
-[[redirects]]
-  from = "/park-map/"
-  to = "/park-map"
-  status = 301
-
-[[redirects]]
-  from = "/dining/"
-  to = "/dining"
-  status = 301
-
 [[redirects]]
   from = "/availability/*"
   to = "https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK"

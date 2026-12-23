@@ -39,8 +39,9 @@
   # re-adding the whitelist exemption.
   SECRETS_SCAN_OMIT_PATHS = "NETLIFY-DEPLOY.md,HANDOFF-TO-NEXT-SESSION.md,CHECKIN.md,SETUP.md,README.md,RUNBOOK.md,SPEC-PHASE-1.md"
 
-# Pretty URLs would 301 /book-now → /book-now/, which fights Astro
-# trailingSlash: 'never' and produced a 301 loop on SSR /park-map.
+# Pretty URLs 301 /book-now → /book-now/ and looped SSR /park-map against
+# slash-stripping redirects. Off, with Astro trailingSlash: 'ignore', so
+# /park-map and /park-map/ both 200.
 [build.processing.html]
   pretty_urls = false
 

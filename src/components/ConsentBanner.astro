@@ -104,11 +104,27 @@ const { slot } = Astro.props;
         } catch (e) {}
       }
 
+      function setBannerSpace(open) {
+        try {
+          document.documentElement.classList.toggle('has-cookie-banner', !!open);
+          if (!open) {
+            document.documentElement.style.removeProperty('--cookie-banner-h');
+            return;
+          }
+          var banner = document.getElementById('crr-cookie-banner');
+          var h = banner && !banner.hidden ? Math.ceil(banner.getBoundingClientRect().height) : 0;
+          if (h > 0) {
+            document.documentElement.style.setProperty('--cookie-banner-h', h + 'px');
+          }
+        } catch (e) {}
+      }
+
       function hideBanner() {
         var banner = document.getElementById('crr-cookie-banner');
         if (!banner) return;
         banner.hidden = true;
         banner.setAttribute('aria-hidden', 'true');
+        setBannerSpace(false);
       }
 
       function showBanner() {
@@ -119,6 +135,8 @@ const { slot } = Astro.props;
         banner.querySelectorAll('[data-gpc-hide]').forEach(function (el) { el.hidden = on; });
         banner.hidden = false;
         banner.setAttribute('aria-hidden', 'false');
+        setBannerSpace(true);
+        requestAnimationFrame(function () { setBannerSpace(true); });
       }
 
       window.crrHasAnalyticsConsent = function () {

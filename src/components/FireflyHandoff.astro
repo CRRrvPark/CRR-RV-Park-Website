@@ -3,8 +3,10 @@
  * Same-tab branded step from this site into Firefly Reservations.
  * Tracking still runs on the click (ConversionTracker, capture phase)
  * before this overlay; we do not send extra PII.
+ *
+ * Navigation MUST use the anchor's href at navigation time so Google's
+ * cross-domain linker (_gl, set on mousedown/click) is preserved.
  */
-import { FIREFLY_RESERVE_URL } from '@lib/site';
 ---
 <div id="crr-firefly-handoff" class="firefly-handoff" hidden aria-hidden="true" role="status">
   <div class="firefly-handoff-card">
@@ -15,7 +17,7 @@ import { FIREFLY_RESERVE_URL } from '@lib/site';
   </div>
 </div>
 
-<script is:inline define:vars={{ FIREFLY_RESERVE_URL }}>
+<script is:inline>
   (function () {
     var overlay = document.getElementById('crr-firefly-handoff');
     if (!overlay) return;
@@ -42,15 +44,14 @@ import { FIREFLY_RESERVE_URL } from '@lib/site';
         node = node.parentNode;
       }
       if (!link) return;
-      var href = link.getAttribute('href');
-      if (!isReserveUrl(href)) return;
+      if (!isReserveUrl(link.href)) return;
       ev.preventDefault();
       overlay.hidden = false;
       overlay.setAttribute('aria-hidden', 'false');
       document.documentElement.classList.add('firefly-leaving');
-      var dest = href || FIREFLY_RESERVE_URL;
       window.setTimeout(function () {
-        window.location.href = dest;
+        // Read href now — GTM may have written _gl on mousedown/click.
+        window.location.href = link.href;
       }, 420);
     });
   })();

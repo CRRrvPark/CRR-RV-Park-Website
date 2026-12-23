@@ -22,26 +22,38 @@ export const GEO_LNG = -121.2055;
 
 export { FIREFLY_RESERVE_URL };
 
-/** Official Ranch HOA site — used in sameAs, not as this park's homepage. */
+/** Official Ranch HOA / golf sites — related, not this park (not sameAs). */
 export const HOA_URL = 'https://www.crookedriverranch.com/';
 export const GOLF_COURSE_URL = 'https://www.crookedriverranchgc.com/';
 
-export const PARK_SAME_AS = [HOA_URL, GOLF_COURSE_URL, FIREFLY_RESERVE_URL];
+/** sameAs must be the same entity. Firefly is this park's reservation listing. */
+export const PARK_SAME_AS = [FIREFLY_RESERVE_URL];
 
 export const LOGO_PATH = '/brand/crr-logo.png';
 export const LOGO_LIGHT_PATH = '/brand/crr-logo-light.svg';
 export const MARK_PATH = '/brand/crr-mark.png';
 
-const FILE_ROUTE_SLUGS = new Set([
-  'index',
-  'extended-stays',
-  'park-map',
-  'dining',
-  'events',
-  'park-policies',
-  'privacy',
-  'terms',
-]);
+/**
+ * Top-level slugs that have their own `src/pages` file (or folder). Derived
+ * from the tree so `[slug].astro` cannot prerender a CMS row over /trails,
+ * /things-to-do, /booking-confirmed, etc.
+ */
+const GUEST_PAGE_FILES = import.meta.glob('../pages/**/*.astro');
+
+function deriveFileRouteSlugs(): Set<string> {
+  const slugs = new Set<string>();
+  for (const filePath of Object.keys(GUEST_PAGE_FILES)) {
+    const rel = filePath.replace(/^.*\/pages\//, '').replace(/\.astro$/, '');
+    if (rel.startsWith('admin/') || rel.startsWith('api/')) continue;
+    if (rel === '[slug]' || rel.startsWith('[slug]/')) continue;
+    const top = rel.split('/')[0];
+    if (!top || top.startsWith('[')) continue;
+    slugs.add(top);
+  }
+  return slugs;
+}
+
+const FILE_ROUTE_SLUGS = deriveFileRouteSlugs();
 
 /** Known CMS marketing pages served by src/pages/[slug].astro. */
 export const MARKETING_SLUGS = [
@@ -103,6 +115,8 @@ export function applyPublicCache(
 }
 
 export function isFileRoutedSlug(slug: string): boolean {
+  // Fail closed: an empty glob would otherwise let CMS rows shadow /trails.
+  if (FILE_ROUTE_SLUGS.size === 0) return true;
   return FILE_ROUTE_SLUGS.has(slug);
 }
 
@@ -153,7 +167,7 @@ export function enhanceSchemas(
         url: canonicalize(String(rewritten.url || SITE_ORIGIN)),
         logo: logo && !logoIsHero ? canonicalize(logo) : absUrl(LOGO_PATH),
         telephone: rewritten.telephone || '+1-541-923-1441',
-        sameAs: rewritten.sameAs || PARK_SAME_AS,
+        sameAs: PARK_SAME_AS,
         openingHours: rewritten.openingHours || 'Mo-Su 00:00-24:00',
       };
     }

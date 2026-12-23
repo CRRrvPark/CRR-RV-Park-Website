@@ -360,10 +360,10 @@ footer{background:var(--deep);padding:4rem 3rem 2rem;color:rgba(255,255,255,.45)
 
 /* ---- COOKIE / PRIVACY CHOICES BANNER ---- */
 .cookie-banner{position:fixed;left:0;right:0;bottom:0;z-index:200;background:var(--deep);border-top:1px solid rgba(212,168,83,.28);padding:.55rem 1rem;color:rgba(255,255,255,.82);box-shadow:0 -6px 20px rgba(0,0,0,.22);max-height:none;}
-.cookie-banner[hidden]{display:none!important;}
+.cookie-banner[hidden],.cookie-banner [hidden]{display:none!important;}
 .cookie-banner-inner{max-width:1100px;margin:0 auto;display:flex;gap:.85rem;align-items:center;justify-content:space-between;}
 .cookie-banner-title{font-family:var(--sans);font-size:.72rem;font-weight:500;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.15rem;}
-.cookie-banner-copy p{font-size:.75rem;line-height:1.4;color:rgba(255,255,255,.78);}
+.cookie-banner-copy p{font-size:.75rem;line-height:1.45;color:rgba(255,255,255,.78);}
 .cookie-banner-copy a{color:var(--gold);text-decoration:underline;text-underline-offset:2px;}
 .cookie-gpc-note{margin-top:.25rem;font-size:.72rem;color:rgba(255,255,255,.62);}
 .cookie-banner-actions{display:flex;gap:.45rem;flex:none;flex-wrap:nowrap;justify-content:flex-end;}
@@ -372,13 +372,14 @@ footer{background:var(--deep);padding:4rem 3rem 2rem;color:rgba(255,255,255,.45)
 .cookie-btn.accept:hover{background:var(--rust-dark);}
 .cookie-btn.decline,.cookie-btn.dismiss{background:transparent;color:var(--gold);border:1.5px solid var(--gold);}
 .cookie-btn.decline:hover,.cookie-btn.dismiss:hover{background:var(--gold);color:var(--dark);}
+html.has-cookie-banner .hero-content{padding-bottom:max(5.5rem,calc(var(--cookie-banner-h,9rem) + .75rem));}
 @media(max-width:720px){
-  .cookie-banner{padding:.5rem .75rem calc(.5rem + env(safe-area-inset-bottom,0px));}
-  .cookie-banner-inner{flex-direction:row;align-items:center;gap:.65rem;flex-wrap:wrap;}
-  .cookie-banner-copy{flex:1 1 180px;min-width:0;}
-  .cookie-banner-copy p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-  .cookie-banner-actions{flex:1 1 auto;justify-content:flex-end;}
-  .cookie-btn{flex:1;min-width:7.5rem;}
+  .cookie-banner{padding:.55rem .85rem calc(.55rem + env(safe-area-inset-bottom,0px));}
+  .cookie-banner-inner{flex-direction:column;align-items:stretch;gap:.55rem;}
+  .cookie-banner-copy{min-width:0;}
+  .cookie-banner-actions{width:100%;justify-content:stretch;}
+  .cookie-btn{flex:1;min-width:0;}
+  html.has-cookie-banner .hero-content{padding-bottom:max(4rem,calc(var(--cookie-banner-h,13rem) + .75rem));}
 }
 
 /* ---- COLLAPSIBLE SECTIONS ---- */
@@ -503,6 +504,7 @@ footer .site-logo-name{font-size:.85rem;}
 
 @media(max-width:580px){
   .hero-content{padding:0 1.25rem 6.5rem;}
+  html.has-cookie-banner .hero-content{padding-bottom:max(6.5rem,calc(var(--cookie-banner-h,13rem) + .75rem));}
   .hero-ctas{width:100%;}
   .hero-ctas .btn-p,.hero-ctas .btn-g{flex:1;text-align:center;}
   .park-faq{padding:4rem 1.5rem;}

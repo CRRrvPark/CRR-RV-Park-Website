@@ -42,7 +42,7 @@ const ogImageUrl = ogImage.startsWith('http')
   : absUrl(ogImage);
 
 // Cache-bust query for /styles/global.css.
-const CSS_VERSION = 9;
+const CSS_VERSION = 10;
 
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL
   ?? (typeof process !== 'undefined' ? process.env.PUBLIC_SUPABASE_URL : undefined);

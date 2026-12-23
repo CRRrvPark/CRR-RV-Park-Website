@@ -39,10 +39,17 @@ export async function getStaticPaths() {
   try {
     const sb = serverClient();
     const { data } = await sb.from('pages').select('slug').eq('is_draft', false);
+    const skipped: string[] = [];
     for (const row of data ?? []) {
-      if (row?.slug && !isFileRoutedSlug(row.slug) && row.slug !== 'index') {
-        slugs.add(row.slug);
+      if (!row?.slug || row.slug === 'index') continue;
+      if (isFileRoutedSlug(row.slug)) {
+        skipped.push(row.slug);
+        continue;
       }
+      slugs.add(row.slug);
+    }
+    if (skipped.length) {
+      console.log('[/[slug].astro] skipping file-routed CMS slugs:', skipped.join(', '));
     }
   } catch (err) {
     console.warn('[/[slug].astro] getStaticPaths DB lookup failed:', err);

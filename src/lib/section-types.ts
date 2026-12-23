@@ -153,8 +153,8 @@ export const SECTION_TYPES: SectionType[] = [
       { key: 'headline', block_type: 'plain_text', display_name: 'Headline', default_text: 'Explore' },
       { key: 'headline_italic', block_type: 'plain_text', display_name: 'Headline (italic rust line)', default_text: 'Central Oregon.' },
       { key: 'intro', block_type: 'rich_text', display_name: 'Intro paragraph', default_html: 'Short intro about the region.' },
-      { key: 'cards', block_type: 'json', display_name: 'Destination cards', notes: 'Format: [{"image":"/images/foo.jpg","alt":"...","distance":"15 min","title":"Smith Rock","desc":"...","href":"/area-guide.html#smith-rock"}]', default_json: [
-        { image: '/images/smith_rock.jpg', alt: 'Smith Rock', distance: '15 min', title: 'Smith Rock', desc: 'Description.', href: '/area-guide.html#smith-rock' },
+      { key: 'cards', block_type: 'json', display_name: 'Destination cards', notes: 'Format: [{"image":"/images/foo.jpg","alt":"...","distance":"15 min","title":"Smith Rock","desc":"...","href":"/area-guide#smith-rock"}]', default_json: [
+        { image: '/images/smith_rock.jpg', alt: 'Smith Rock', distance: '15 min', title: 'Smith Rock', desc: 'Description.', href: '/area-guide#smith-rock' },
       ] },
     ],
   },

@@ -17,7 +17,7 @@ describe('shared header offset', () => {
     assert.match(css, /--header-offset:\s*var\(--nav-h\)/);
     assert.match(css, /body\.has-announce\{--header-offset:calc\(var\(--nav-h\) \+ var\(--announce-h\)\)/);
     assert.match(css, /#page \.page-hero\{padding-top:calc\(var\(--header-offset\) \+ var\(--header-gap\)\)/);
-    assert.match(css, /#page:not\(:has\(> \.page-hero:first-child\)\)\{padding-top:var\(--header-offset\)/);
+    assert.match(css, /#page:not\(:has\(> \.page-hero:first-child, > \.bc-page:first-child\)\)\{padding-top:var\(--header-offset\)/);
     assert.match(css, /\.page-hero\.compact\{min-height:40vh;min-height:max\(40vh,min-content\)/);
   });
 
@@ -49,6 +49,16 @@ describe('shared header offset', () => {
       assert.match(src, /class="page-hero compact"/, rel);
       assert.doesNotMatch(src, /min-height:\s*\d+vh/, rel);
     }
+  });
+
+  it('lets the booking-confirmed band bleed under the header and pads copy with --header-offset', () => {
+    const src = read('src/pages/booking-confirmed.astro');
+    assert.match(src, /class="bc-page"/);
+    assert.match(src, /padding: calc\(var\(--header-offset\) \+ var\(--header-gap\)\)/);
+    assert.doesNotMatch(src, /\.bc-page\s*\{[^}]*padding-top/);
+    const redirect = read('src/pages/booking-confirmed.astro');
+    assert.match(redirect, /shouldStripQuery/);
+    assert.match(redirect, /status: 303/);
   });
 
   it('does not ship admin or editor CSS from the guest layout', () => {

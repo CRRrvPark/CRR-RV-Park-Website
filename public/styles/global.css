@@ -47,10 +47,10 @@ body.has-announce{--header-offset:calc(var(--nav-h) + var(--announce-h));}
 .announce-bar a{flex:none;color:var(--gold);text-decoration:none;font-size:.75rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid rgba(212,168,83,.45);padding-bottom:1px;transition:color .2s,border-color .2s;}
 .announce-bar a:hover{color:#fff;border-color:#fff;}
 body.has-announce nav#mainNav{top:var(--announce-h);}
-/* Non-hero first paint (events, site detail, booking-confirmed, …): push
-   in-flow content below the fixed announcement + nav. Hero pages skip this
-   and use .page-hero padding-top so the image stays full-bleed under chrome. */
-#page:not(:has(> .page-hero:first-child)){padding-top:var(--header-offset);}
+/* Non-hero first paint (events, site detail, …): push in-flow content below
+   the fixed announcement + nav. Full-bleed first sections skip this —
+   .page-hero and .bc-page paint under the chrome and pad their own copy. */
+#page:not(:has(> .page-hero:first-child, > .bc-page:first-child)){padding-top:var(--header-offset);}
 @media(max-width:900px){
   /* Drop the secondary clause rather than let it wrap — the bar's height is
      load-bearing for the fixed nav offset above. */

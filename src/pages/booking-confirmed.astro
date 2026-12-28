@@ -207,6 +207,9 @@ const canonical = 'https://www.crookedriverranchrv.com/booking-confirmed';
 
 <style>
   .bc-page {
+    /* Defeat global section padding so the dark band starts at y=0
+       and paints behind the fixed header. Copy inset lives on .bc-band. */
+    padding: 0;
     min-height: 70vh;
   }
   .bc-band {

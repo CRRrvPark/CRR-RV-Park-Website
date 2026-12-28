@@ -54,6 +54,7 @@ describe('shared header offset', () => {
   it('lets the booking-confirmed band bleed under the header and pads copy with --header-offset', () => {
     const src = read('src/pages/booking-confirmed.astro');
     assert.match(src, /class="bc-page"/);
+    assert.match(src, /\.bc-page\s*\{[^}]*padding:\s*0/);
     assert.match(src, /padding: calc\(var\(--header-offset\) \+ var\(--header-gap\)\)/);
     assert.doesNotMatch(src, /\.bc-page\s*\{[^}]*padding-top/);
     const redirect = read('src/pages/booking-confirmed.astro');

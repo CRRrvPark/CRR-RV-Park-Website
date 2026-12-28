@@ -15,6 +15,7 @@ describe('file-route slugs', () => {
     assert.ok(slugs.includes('things-to-do'), slugs.join(','));
     assert.ok(slugs.includes('booking-confirmed'), slugs.join(','));
     assert.ok(slugs.includes('park-map'), slugs.join(','));
+    assert.ok(slugs.includes('guest'), slugs.join(','));
     assert.equal(slugs.includes('[slug]'), false);
     assert.equal(slugs.includes('admin'), false);
     assert.equal(slugs.includes('api'), false);
@@ -35,6 +36,7 @@ describe('file-route slugs', () => {
   it('sees every guest .astro currently in src/pages', () => {
     assert.ok(fs.existsSync(path.join(pagesDir, 'trails', 'index.astro')));
     assert.ok(fs.existsSync(path.join(pagesDir, 'things-to-do', 'index.astro')));
+    assert.ok(fs.existsSync(path.join(pagesDir, 'guest.astro')));
   });
 });
 

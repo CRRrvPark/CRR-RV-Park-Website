@@ -1,0 +1,212 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  createRateLimiter,
+  formatFeedbackEmail,
+  formatRequestEmail,
+  formRecord,
+  HONEYPOT_FIELD,
+  isHoneypotFilled,
+  isMissingRelationError,
+  isReferenceId,
+  looksLikeEmail,
+  makeReferenceId,
+  parseGuestFeedback,
+  parseGuestRequest,
+  replyToFromContact,
+  safePhotoFilename,
+  validateGuestPhoto,
+} from './guest-portal.ts';
+import { FULL_ADDRESS, GOOGLE_REVIEWS_URL, STREET_ADDRESS } from './park-facts.ts';
+
+const root = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
+
+function read(rel: string) {
+  return fs.readFileSync(path.join(root, rel), 'utf8');
+}
+
+describe('parseGuestRequest', () => {
+  it('accepts a complete request and maps labels', () => {
+    const parsed = parseGuestRequest({
+      category: 'utilities',
+      urgency: 'today',
+      siteNumber: 'A12',
+      guestName: 'Jane Doe',
+      contact: 'jane@example.com',
+      description: 'No power at the pedestal this afternoon.',
+    });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.equal(parsed.honeypot, false);
+    assert.equal(parsed.value.categoryLabel, 'Power / Water / Sewer');
+    assert.equal(parsed.value.urgencyLabel, 'Today');
+    assert.equal(parsed.value.siteNumber, 'A12');
+  });
+
+  it('rejects missing category, urgency, and short descriptions', () => {
+    assert.equal(parseGuestRequest({ urgency: 'routine', description: 'Outlet is dead now.' }).ok, false);
+    assert.equal(parseGuestRequest({ category: 'wifi', description: 'Outlet is dead now.' }).ok, false);
+    assert.equal(parseGuestRequest({ category: 'wifi', urgency: 'routine', description: 'hi' }).ok, false);
+  });
+
+  it('flags the honeypot without failing validation', () => {
+    const parsed = parseGuestRequest({
+      category: 'other',
+      urgency: 'routine',
+      description: 'Something needs a look when you have time.',
+      [HONEYPOT_FIELD]: 'http://spam.example',
+    });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.equal(parsed.honeypot, true);
+  });
+});
+
+describe('parseGuestFeedback', () => {
+  it('accepts a compliment with optional contact', () => {
+    const parsed = parseGuestFeedback({
+      topic: 'compliment',
+      message: 'The bathhouse was spotless this morning. Thank you.',
+    });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.equal(parsed.value.topicLabel, 'Compliment');
+    assert.equal(parsed.value.guestName, '');
+  });
+
+  it('rejects unknown topics and short messages', () => {
+    assert.equal(parseGuestFeedback({ topic: 'stars', message: 'Great stay overall.' }).ok, false);
+    assert.equal(parseGuestFeedback({ topic: 'question', message: 'Hi' }).ok, false);
+  });
+});
+
+describe('photo, email, and reference helpers', () => {
+  it('enforces 5 MB image-only photos', () => {
+    assert.equal(validateGuestPhoto(null), null);
+    assert.equal(
+      validateGuestPhoto({ name: 'note.pdf', type: 'application/pdf', size: 100 })?.status,
+      415,
+    );
+    assert.equal(
+      validateGuestPhoto({ name: 'site.jpg', type: 'image/jpeg', size: 5 * 1024 * 1024 + 1 })?.status,
+      413,
+    );
+    assert.equal(validateGuestPhoto({ name: 'site.jpg', type: 'image/jpeg', size: 2048 }), null);
+  });
+
+  it('sanitizes photo filenames and keeps a real extension', () => {
+    assert.equal(safePhotoFilename('My Photo!.JPG', 'image/jpeg'), 'My_Photo_.JPG');
+    assert.equal(safePhotoFilename('shot', 'image/png'), 'shot.png');
+  });
+
+  it('sets Reply-To only for email-shaped contact values', () => {
+    assert.equal(looksLikeEmail('guest@park.com'), true);
+    assert.equal(looksLikeEmail('541-923-1441'), false);
+    assert.equal(replyToFromContact('guest@park.com'), 'guest@park.com');
+    assert.equal(replyToFromContact('541-923-1441'), undefined);
+  });
+
+  it('formats request and feedback emails with the reference id', () => {
+    const req = parseGuestRequest({
+      category: 'wifi',
+      urgency: 'urgent',
+      siteNumber: 'T3',
+      guestName: 'Pat',
+      contact: 'pat@example.com',
+      description: 'Wi-Fi dropped around the bathhouse.',
+    });
+    assert.equal(req.ok, true);
+    if (!req.ok) return;
+    const letter = formatRequestEmail(req.value, 'CRR-R-ABC123', true, new Date('2026-12-28T21:00:00Z'));
+    assert.match(letter.subject, /URGENT/);
+    assert.match(letter.subject, /CRR-R-ABC123/);
+    assert.match(letter.text, /Wi-Fi dropped/);
+    assert.match(letter.html, /Attached/);
+    assert.equal(letter.html.includes('<script'), false);
+
+    const fb = parseGuestFeedback({
+      topic: 'concern',
+      message: 'The dump station line was confusing after dark.',
+    });
+    assert.equal(fb.ok, true);
+    if (!fb.ok) return;
+    const note = formatFeedbackEmail(fb.value, 'CRR-F-DEF456', new Date('2026-12-28T21:00:00Z'));
+    assert.match(note.subject, /Concern/);
+    assert.match(note.text, /dump station/);
+  });
+
+  it('mints reference ids in CRR-R / CRR-F form', () => {
+    const r = makeReferenceId('request');
+    const f = makeReferenceId('feedback');
+    assert.equal(isReferenceId(r, 'request'), true);
+    assert.equal(isReferenceId(f, 'feedback'), true);
+    assert.equal(isReferenceId(r, 'feedback'), false);
+  });
+
+  it('rate-limits a key after the configured max', () => {
+    const limiter = createRateLimiter(60_000, 2);
+    assert.equal(limiter.allow('ip-1', 1_000), true);
+    assert.equal(limiter.allow('ip-1', 1_100), true);
+    assert.equal(limiter.allow('ip-1', 1_200), false);
+    assert.equal(limiter.allow('ip-1', 62_000), true);
+  });
+
+  it('treats missing-table PostgREST errors as a graceful skip', () => {
+    assert.equal(isMissingRelationError({ code: 'PGRST205', message: 'Could not find the table' }), true);
+    assert.equal(isMissingRelationError({ code: '42P01' }), true);
+    assert.equal(isMissingRelationError({ code: '23505', message: 'duplicate' }), false);
+  });
+
+  it('reads string fields out of FormData and ignores files', () => {
+    const form = new FormData();
+    form.set('category', 'wifi');
+    form.set('photo', new Blob(['x'], { type: 'image/jpeg' }), 'x.jpg');
+    const rec = formRecord(form);
+    assert.equal(rec.category, 'wifi');
+    assert.equal('photo' in rec, false);
+  });
+
+  it('detects a filled honeypot', () => {
+    assert.equal(isHoneypotFilled(''), false);
+    assert.equal(isHoneypotFilled('   '), false);
+    assert.equal(isHoneypotFilled('bot'), true);
+  });
+});
+
+describe('guest portal review integrity and address', () => {
+  it('keeps Hays Rd and the unfiltered Google reviews URL in park facts', () => {
+    assert.equal(STREET_ADDRESS, '14875 SW Hays Rd');
+    assert.match(FULL_ADDRESS, /14875 SW Hays Rd, Terrebonne, OR 97760/);
+    assert.match(GOOGLE_REVIEWS_URL, /google\.com\/search\?q=crooked\+river\+ranch\+rv\+park/);
+    assert.equal(GOOGLE_REVIEWS_URL.includes('Hays Lane'), false);
+  });
+
+  it('never asks for stars before the Google review link', () => {
+    const files = [
+      'src/components/react/guest/FeedbackTab.tsx',
+      'src/components/react/guest/HomeTab.tsx',
+      'src/components/react/guest/GuestApp.tsx',
+      'src/lib/park-facts.ts',
+    ];
+    for (const rel of files) {
+      const src = read(rel);
+      assert.equal(/how many stars/i.test(src), false, rel);
+      assert.equal(/star rating/i.test(src), false, rel);
+      assert.equal(/Hays\s+Lane/.test(src), false, rel);
+    }
+    const feedback = read('src/components/react/guest/FeedbackTab.tsx');
+    assert.match(feedback, /GOOGLE_REVIEWS_URL/);
+    assert.match(feedback, /Leave a Google Review/);
+  });
+
+  it('keeps the service worker from caching API or booking-confirmed', () => {
+    const sw = read('public/sw.js');
+    assert.match(sw, /\/api\//);
+    assert.match(sw, /booking-confirmed/);
+    assert.match(sw, /request\.mode === 'navigate'/);
+    assert.match(sw, /PRECACHE/);
+  });
+});

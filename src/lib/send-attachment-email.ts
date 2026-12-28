@@ -1,5 +1,5 @@
 /**
- * Send an office email with a PDF attachment.
+ * Send an office email, optionally with attachments.
  *
  * Prefers Resend (RESEND_API_KEY). Falls back to SMTP when SMTP_HOST +
  * SMTP_USER + SMTP_PASS are set (Zoho / Google / Microsoft app passwords).
@@ -24,6 +24,22 @@ function env(name: string): string | undefined {
   }
 }
 
+export interface OfficeAttachment {
+  filename: string;
+  content: Uint8Array;
+  contentType?: string;
+}
+
+export interface OfficeEmail {
+  to: string | string[];
+  from: string;
+  replyTo?: string;
+  subject: string;
+  html: string;
+  text: string;
+  attachments?: OfficeAttachment[];
+}
+
 export interface PdfEmail {
   to: string | string[];
   from: string;
@@ -35,7 +51,7 @@ export interface PdfEmail {
   pdf: Uint8Array;
 }
 
-export async function sendPdfEmail(msg: PdfEmail): Promise<{ provider: 'resend' | 'smtp' }> {
+export async function sendOfficeEmail(msg: OfficeEmail): Promise<{ provider: 'resend' | 'smtp' }> {
   const resendKey = env('RESEND_API_KEY');
   if (resendKey) {
     await sendViaResend(resendKey, msg);
@@ -51,8 +67,25 @@ export async function sendPdfEmail(msg: PdfEmail): Promise<{ provider: 'resend' 
   throw new MailNotConfiguredError();
 }
 
-async function sendViaResend(apiKey: string, msg: PdfEmail): Promise<void> {
+export async function sendPdfEmail(msg: PdfEmail): Promise<{ provider: 'resend' | 'smtp' }> {
+  return sendOfficeEmail({
+    to: msg.to,
+    from: msg.from,
+    replyTo: msg.replyTo,
+    subject: msg.subject,
+    html: msg.html,
+    text: msg.text,
+    attachments: [{ filename: msg.filename, content: msg.pdf, contentType: 'application/pdf' }],
+  });
+}
+
+async function sendViaResend(apiKey: string, msg: OfficeEmail): Promise<void> {
   const to = Array.isArray(msg.to) ? msg.to : [msg.to];
+  const attachments = (msg.attachments || []).map((att) => ({
+    filename: att.filename,
+    content: Buffer.from(att.content).toString('base64'),
+    content_type: att.contentType,
+  }));
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -66,12 +99,7 @@ async function sendViaResend(apiKey: string, msg: PdfEmail): Promise<void> {
       subject: msg.subject,
       html: msg.html,
       text: msg.text,
-      attachments: [
-        {
-          filename: msg.filename,
-          content: Buffer.from(msg.pdf).toString('base64'),
-        },
-      ],
+      attachments: attachments.length ? attachments : undefined,
     }),
   });
   if (!res.ok) {
@@ -80,7 +108,7 @@ async function sendViaResend(apiKey: string, msg: PdfEmail): Promise<void> {
   }
 }
 
-async function sendViaSmtp(msg: PdfEmail, host: string, user: string, pass: string): Promise<void> {
+async function sendViaSmtp(msg: OfficeEmail, host: string, user: string, pass: string): Promise<void> {
   const port = Number(env('SMTP_PORT') || '465');
   const transporter = nodemailer.createTransport({
     host,
@@ -95,12 +123,21 @@ async function sendViaSmtp(msg: PdfEmail, host: string, user: string, pass: stri
     subject: msg.subject,
     html: msg.html,
     text: msg.text,
-    attachments: [{ filename: msg.filename, content: Buffer.from(msg.pdf) }],
+    attachments: (msg.attachments || []).map((att) => ({
+      filename: att.filename,
+      content: Buffer.from(att.content),
+      contentType: att.contentType,
+    })),
   });
 }
 
 export function officeInbox(): string {
   return env('APPLICATIONS_EMAIL_TO') || env('ADMIN_EMAIL_FROM') || '';
+}
+
+/** Guest-portal mail always has a destination, even if env is sparse. */
+export function guestOfficeInbox(): string {
+  return env('GUEST_EMAIL_TO') || env('APPLICATIONS_EMAIL_TO') || env('ADMIN_EMAIL_FROM') || 'rvpark@crookedriverranch.com';
 }
 
 export function mailFrom(): string {

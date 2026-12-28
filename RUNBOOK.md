@@ -119,6 +119,18 @@ The "Publish Now" button on the dashboard:
 - Triggers Netlify to rebuild the site
 - Takes 1–2 minutes; you'll see a status indicator
 
+### Guest Portal messages (`/guest`)
+
+Guests can report a maintenance issue or send the office a private note from the Guest Portal. Public Google reviews are **not** collected in the portal — that button opens Google directly.
+
+1. Emails arrive at `rvpark@crookedriverranch.com` (or `GUEST_EMAIL_TO` / `APPLICATIONS_EMAIL_TO` if set)
+2. Reply-To is the guest’s email when they typed one
+3. Optional photo attachments come through on maintenance requests (5 MB max)
+4. A short reference ID is in the subject (e.g. `CRR-R-A1B2C3`)
+5. If the `guest_requests` / `guest_feedback` tables exist in Supabase, a copy is stored there. Apply `supabase/migrations/20261228_guest_portal.sql` when you want that. The email still sends if the tables are missing.
+
+Urgent water/power issues: guests are told to call **541-923-1441**.
+
 ### Restore a previous version
 
 1. Admin → Versions / Restore

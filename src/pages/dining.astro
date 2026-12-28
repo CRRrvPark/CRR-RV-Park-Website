@@ -10,16 +10,19 @@ import Base from '@layouts/Base.astro';
 import LocalPlaceCard from '@components/LocalPlaceCard.astro';
 import { getLocalPlaces } from '@lib/area-guide';
 import { isRouteHidden } from '@lib/site-visibility';
+import { applyPublicCache, canonicalize } from '@lib/site';
 
 if (await isRouteHidden(Astro.url.pathname)) {
   return new Response('Not Found', { status: 404 });
 }
 
+applyPublicCache(Astro.response.headers, 120);
+
 const places = await getLocalPlaces();
 
 const title = 'Local Dining & Places near Crooked River Ranch RV Park';
 const description = 'Restaurants, breweries, coffee, and local shops near our Central Oregon RV park. Live hours, ratings, and directions from Google — no outdated lists to maintain.';
-const canonical = 'https://www.crookedriverranchrv.com/dining';
+const canonical = canonicalize('/dining');
 
 const byCategory = {
   restaurant: places.filter((p) => p.category === 'restaurant'),

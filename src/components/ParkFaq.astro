@@ -1,0 +1,24 @@
+---
+/**
+ * Visible guest FAQ. Copy is sourced only from facts already on the site
+ * (src/lib/faq.ts). Cancellation is intentionally omitted.
+ */
+import { PARK_FAQ } from '@lib/faq';
+---
+<section class="park-faq" id="faq" aria-labelledby="park-faq-title">
+  <div class="container">
+    <span class="section-label">Guest questions</span>
+    <h2 class="st" id="park-faq-title">Before you <em>book.</em></h2>
+    <p class="section-body">Straight answers from what’s already on this site — location, rates, winter months, pets, and Smith Rock.</p>
+    <div class="park-faq-list">
+      {PARK_FAQ.map((item) => (
+        <details class="park-faq-item">
+          <summary>{item.question}</summary>
+          <p>{item.answer}{item.href && (
+            <> <a href={item.href}>Learn more</a></>
+          )}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

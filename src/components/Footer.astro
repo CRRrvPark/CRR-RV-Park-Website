@@ -9,6 +9,8 @@
  */
 
 import { EXTENDED_STAYS } from '@lib/availability';
+import { FIREFLY_RESERVE_URL, PHONE_DISPLAY, PHONE_TEL } from '@lib/site';
+import SiteLogo from '@components/SiteLogo.astro';
 
 const currentYear = new Date().getFullYear();
 ---
@@ -16,41 +18,43 @@ const currentYear = new Date().getFullYear();
   <div class="container">
     <div class="fg-grid">
       <div class="fb">
-        <a href="/index.html" class="nav-logo">Crooked River Ranch<span>RV Park · Central Oregon</span></a>
-        <p>Canyon rim RV park in Terrebonne, Oregon. Open 365 days a year. Full hookups, pull-throughs to 65', golf course adjacent, local dining nearby. 15 minutes from Smith Rock State Park.</p>
-        <a href="/park-policies.html" class="fb-rules">Park Rules &amp; Policies →</a>
+        <SiteLogo variant="footer" />
+        <p>Canyon rim RV park in Terrebonne, Oregon — 15 minutes from Smith Rock, near Redmond and Bend. Open 365 days a year. Full hookups, pull-throughs to 65', golf course adjacent, monthly winter stays, local dining nearby.</p>
+        <a href="/park-policies" class="fb-rules">Park Rules &amp; Policies →</a>
       </div>
       <div class="fc">
         <h4>Stay</h4>
-        <a href="/golf-stays.html">Golf Stays</a>
-        <a href="/golf-course.html">Golf Course</a>
+        <a href="/golf-stays">Golf Stays</a>
+        <a href="/golf-course">Golf Course</a>
         <a href="/park-map">Park Map</a>
-        <a href="/group-sites.html">Group Sites</a>
+        <a href="/group-sites">Group Sites</a>
         <a href="/extended-stays">Extended Stays{EXTENDED_STAYS.applicationsOpen && (
           <span class="link-flag">{EXTENDED_STAYS.flagLabel}</span>
         )}</a>
-        <a href="/amenities.html">Amenities</a>
-        <a href="/book-now.html">Reserve Your Site</a>
+        <a href="/amenities">Amenities</a>
+        <a href={FIREFLY_RESERVE_URL}>Reserve Your Site</a>
       </div>
       <div class="fc">
         <h4>Explore</h4>
-        <a href="/area-guide.html">Area Guide</a>
-        <a href="/golf-course.html">Golf Course</a>
-        <a href="/events.html">Events</a>
+        <a href="/area-guide">Area Guide</a>
+        <a href="/golf-course">Golf Course</a>
+        <a href="/events">Events</a>
+        <a href="/#faq">Guest FAQ</a>
       </div>
       <div class="fc">
         <h4>Contact</h4>
-        <a href="tel:5419231441">541-923-1441</a>
-        <a href="/park-policies.html">Park Rules &amp; Policies</a>
+        <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
+        <a href="/book-now#contact-form">Send a message</a>
+        <a href="/park-policies">Park Rules &amp; Policies</a>
         <p style="margin-top:.4rem;">14875 SW Hays Lane<br>Terrebonne, OR 97760</p>
         <p style="margin-top:.6rem;">Check-in: 2:00 pm<br>Check-out: 12:00 pm</p>
       </div>
     </div>
     <div class="fbot">
-      <p>© {currentYear} Crooked River Ranch RV Park · Terrebonne, Oregon · <a href="/privacy.html" style="color:rgba(255,255,255,.4);">Privacy Policy</a> · <button type="button" class="privacy-choices" id="crr-privacy-choices">Privacy Choices</button> · <a href="/terms.html" style="color:rgba(255,255,255,.4);">Terms of Use</a> · <a href="/park-policies.html" style="color:rgba(255,255,255,.4);">Park Rules</a> · <a href="/admin/login" rel="nofollow" style="color:rgba(255,255,255,.4);" title="Sign in to admin (staff only)">Staff Login</a></p>
+      <p>© {currentYear} Crooked River Ranch RV Park · Terrebonne, Oregon · <a href="/privacy">Privacy Policy</a> · <button type="button" class="privacy-choices" id="crr-privacy-choices">Privacy Choices</button> · <a href="/terms">Terms of Use</a> · <a href="/park-policies">Park Rules</a> · <a href="/admin/login" rel="nofollow" title="Sign in to admin (staff only)">Staff Login</a></p>
       <div class="fbadge">Open Year-Round · 365 Days</div>
     </div>
   </div>
 </footer>
 
-<script src="/scripts/site.js?v=20261222-consent" is:inline defer></script>
+<script src="/scripts/site.js?v=20261222-guest" is:inline defer></script>

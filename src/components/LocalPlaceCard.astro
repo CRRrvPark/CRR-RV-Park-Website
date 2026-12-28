@@ -36,11 +36,23 @@ const ratingCount = g.userRatingCount;
 const address = g.formattedAddress;
 const blurb = place.our_description ?? g.editorialSummary?.text ?? null;
 const openNow = g.regularOpeningHours?.openNow;
+
+const DEAD_WEBSITE_HOSTS = new Set(['pumphouseoregon.com']);
+function isLiveWebsite(url: string | undefined): url is string {
+  if (!url) return false;
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
+    return !DEAD_WEBSITE_HOSTS.has(host);
+  } catch {
+    return false;
+  }
+}
+const websiteUri = isLiveWebsite(g.websiteUri) ? g.websiteUri : null;
 ---
 <div class="lp-card">
   <div class="lp-card-vis">
     {photoUrl ? (
-      <img src={photoUrl} alt={displayName} loading="lazy" />
+      <img src={photoUrl} alt={displayName} width="600" height="375" loading="lazy" decoding="async" />
     ) : (
       <div class="lp-card-fallback">
         <span>{place.category === 'restaurant' ? '🍽' : place.category === 'brewery' ? '🍺' : place.category === 'coffee' ? '☕' : place.category === 'attraction' ? '🏞' : '📍'}</span>
@@ -70,8 +82,8 @@ const openNow = g.regularOpeningHours?.openNow;
           Directions &rarr;
         </a>
       )}
-      {g.websiteUri && (
-        <a href={g.websiteUri} target="_blank" rel="noopener noreferrer" class="lp-card-link">
+      {websiteUri && (
+        <a href={websiteUri} target="_blank" rel="noopener noreferrer" class="lp-card-link">
           Website &rarr;
         </a>
       )}

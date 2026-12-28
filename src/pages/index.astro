@@ -5,11 +5,23 @@ export const prerender = true;
 
 import Base from '@layouts/Base.astro';
 import PageRenderer from '@components/PageRenderer.astro';
+import ParkFaq from '@components/ParkFaq.astro';
+import {
+  SITE_ORIGIN,
+  absUrl,
+  canonicalize,
+  FIREFLY_RESERVE_URL,
+  organizationSchema,
+  postalAddress,
+  PARK_SAME_AS,
+  LOGO_PATH,
+} from '@lib/site';
+import { faqPageSchema } from '@lib/faq';
 
-const title = "Campground Near Smith Rock Oregon | Crooked River Ranch RV Park";
-const description = "Full hookup RV sites on Oregon's Crooked River canyon rim. 15 minutes from Smith Rock. Golf course adjacent, local dining nearby, open year-round. Big rig pull-throughs up to 65 feet. Book direct.";
-const canonical = "https://www.crookedriverranchrv.com/";
-const ogImage = "https://www.crookedriverranchrv.com/images/hero.jpg";
+const title = "RV Park in Terrebonne Oregon near Smith Rock | Crooked River Ranch";
+const description = "Terrebonne, Oregon RV park on the Crooked River canyon rim — 15 minutes from Smith Rock State Park, near Redmond and Bend. Full hookups, golf next door, monthly winter stays. Open year-round. Book direct.";
+const canonical = canonicalize('/');
+const ogImage = absUrl('/images/hero.jpg');
 const heroImagePreload = "/images/hero.webp";
 
 const schemas = [
@@ -18,11 +30,14 @@ const schemas = [
     "@type": "Campground",
     "name": "Crooked River Ranch RV Park",
     "description": "113-site RV park on the canyon rim of the Crooked River Gorge in Central Oregon. Full hookups, pull-throughs to 65 feet, adjacent golf course, local dining nearby. 15 minutes from Smith Rock State Park. Open year-round.",
-    "url": "https://www.crookedriverranchrv.com",
+    "url": SITE_ORIGIN,
     "telephone": "+1-541-923-1441",
-    "address": { "@type": "PostalAddress", "streetAddress": "14875 SW Hays Lane", "addressLocality": "Terrebonne", "addressRegion": "OR", "postalCode": "97760", "addressCountry": "US" },
+    "address": postalAddress,
     "geo": { "@type": "GeoCoordinates", "latitude": 44.3485, "longitude": -121.2055 },
     "checkinTime": "14:00", "checkoutTime": "12:00",
+    "openingHours": "Mo-Su 00:00-24:00",
+    "logo": absUrl(LOGO_PATH),
+    "sameAs": PARK_SAME_AS,
     "amenityFeature": [
       {"@type": "LocationFeatureSpecification", "name": "Full Hookups", "value": true},
       {"@type": "LocationFeatureSpecification", "name": "Pull-Through Sites", "value": true},
@@ -33,19 +48,11 @@ const schemas = [
       {"@type": "LocationFeatureSpecification", "name": "Free Wi-Fi", "value": true}
     ],
     "priceRange": "$36-$62/night",
-    "image": "https://www.crookedriverranchrv.com/images/hero.jpg",
+    "image": absUrl('/images/hero.jpg'),
     "aggregateRating": {"@type": "AggregateRating", "ratingValue": "5.0", "reviewCount": "200", "bestRating": "5"}
   },
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Crooked River Ranch RV Park",
-    "url": "https://www.crookedriverranchrv.com",
-    "logo": "https://www.crookedriverranchrv.com/images/hero.jpg",
-    "telephone": "+1-541-923-1441",
-    "address": { "@type": "PostalAddress", "streetAddress": "14875 SW Hays Lane", "addressLocality": "Terrebonne", "addressRegion": "OR", "postalCode": "97760", "addressCountry": "US" },
-    "geo": { "@type": "GeoCoordinates", "latitude": 44.3485, "longitude": -121.2055 }
-  }
+  organizationSchema(),
+  faqPageSchema(canonical),
 ];
 ---
 <Base title={title} description={description} canonical={canonical} ogImage={ogImage} heroImagePreload={heroImagePreload} schemas={schemas}>
@@ -53,16 +60,18 @@ const schemas = [
     <!-- Fallback rendered only when Supabase has no sections (DB empty / unconfigured).
          Once migrations have run + seed content is in place, this fallback never displays. -->
     <section class="page-hero full">
-      <div class="hero-bg"><picture><source srcset="/images/hero.webp" type="image/webp"><img src="/images/hero.jpg" alt="Crooked River Ranch RV Park" width="1400" height="933" fetchpriority="high"></picture></div>
+      <div class="hero-bg"><picture><source media="(max-width:768px)" srcset="/images/hero-mobile.webp" type="image/webp"><source srcset="/images/hero.webp" type="image/webp"><img src="/images/hero.jpg" alt="Full hookup RV sites on the Crooked River canyon rim at Crooked River Ranch RV Park in Terrebonne, Oregon" width="1400" height="933" fetchpriority="high"></picture></div>
       <div class="hero-overlay"></div>
       <div class="hero-content">
-        <div class="hero-eyebrow">Central Oregon · Open 365 Days</div>
+        <div class="hero-eyebrow">Terrebonne, Oregon · Open 365 Days</div>
         <h1 class="hero-hl">Park near<br><em>the canyon.</em></h1>
-        <p class="hero-sub">Full hookup RV sites among juniper trees on the rim of the Crooked River Gorge.</p>
+        <p class="hero-sub">Full hookup RV sites among juniper trees on the rim of the Crooked River Gorge — 15 minutes from Smith Rock, near Redmond, with golf next door and monthly winter stays.</p>
         <div class="hero-ctas">
-          <a href="https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK" target="_blank" rel="noopener noreferrer" class="btn-p">Reserve Your Site</a>
+          <a href={FIREFLY_RESERVE_URL} class="btn-p">Reserve Your Site</a>
+          <a href="tel:+15419231441" class="btn-g">541-923-1441</a>
         </div>
       </div>
     </section>
   </PageRenderer>
+  <ParkFaq />
 </Base>

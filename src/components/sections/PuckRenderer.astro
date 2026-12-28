@@ -20,6 +20,7 @@ import { migratePuckData } from '@lib/puck-data-migrate';
 import { fixPublicCopyDeep } from '@lib/public-copy-fixes';
 import { getRegionMapPins, REGION_PIN_CATEGORIES, type RegionPin } from '@lib/area-guide';
 import RegionMap from '@components/RegionMap.astro';
+import { FIREFLY_RESERVE_URL, PHONE_DISPLAY, PHONE_TEL } from '@lib/site';
 
 export interface Props {
   pageSlug: string;
@@ -248,7 +249,7 @@ function zoneHtml(atoms: any[] | null): string {
 
 {usePageBuilder && puckData?.content ? (
   <Fragment>
-    {puckData.content.map((item) => {
+    {puckData.content.map((item, itemIndex) => {
       const p = item.props;
 
       /* ── TextBlock ── */
@@ -414,7 +415,21 @@ function zoneHtml(atoms: any[] | null): string {
           ? heroMainZone.find((a) => a && a.type === 'EditableHeading')
           : null;
         const firstHeadingText = firstHeadingAtom && firstHeadingAtom.props ? firstHeadingAtom.props.text : undefined;
-        const bgImgAlt = firstHeadingText || p.headlineLine1 || 'Crooked River Ranch RV Park';
+        const pageAlts = {
+          index: 'Full hookup RV sites on the Crooked River canyon rim at Crooked River Ranch RV Park in Terrebonne, Oregon',
+          'book-now': 'Aerial view of Crooked River Ranch RV Park on the canyon rim in Terrebonne, Oregon',
+          amenities: 'Park amenities at Crooked River Ranch RV Park in Terrebonne, Oregon',
+          'golf-course': 'Crooked River Ranch golf course along the canyon rim',
+          'golf-stays': 'Aerial view of the canyon golf course next to Crooked River Ranch RV Park',
+          'area-guide': 'Smith Rock State Park near Crooked River Ranch RV Park in Terrebonne, Oregon',
+        };
+        const bgImgAlt = firstHeadingText || p.headlineLine1 || pageAlts[pageSlug] || 'Crooked River Ranch RV Park in Terrebonne, Oregon';
+        const zoneCtas = Array.isArray(heroCtasZone) ? heroCtasZone : [];
+        const hasCtaAtoms = zoneCtas.length > 0;
+        const hasFlatCtas = !!(p.ctaPrimaryLabel || p.ctaSecondaryLabel);
+        const injectBookNow = pageSlug === 'book-now' && !hasCtaAtoms && !hasFlatCtas;
+        const bookNowCtas = `<a class="btn-p" href="${FIREFLY_RESERVE_URL}">Reserve Your Site</a><a class="btn-g" href="${PHONE_TEL}">${PHONE_DISPLAY}</a>`;
+        const bookNowMeta = '<p class="hero-book-meta">From $62/night full hookup · Tent from $36 · Monthly $850 · Call the office</p>';
 
         return (
           <section class="page-hero full" {...sectionAttrs(p)}>
@@ -428,7 +443,6 @@ function zoneHtml(atoms: any[] | null): string {
                   width="1600"
                   height="900"
                   fetchpriority="high"
-                  decoding="async"
                 />
               </picture>
             </div>
@@ -438,8 +452,9 @@ function zoneHtml(atoms: any[] | null): string {
                 <Fragment set:html={
                   (heroMainZone || []).map(renderAtom).join('')
                   + '<div class="hero-ctas">'
-                  + (heroCtasZone || []).map(renderAtom).join('')
+                  + (injectBookNow ? bookNowCtas : zoneCtas.map(renderAtom).join(''))
                   + '</div>'
+                  + (injectBookNow ? bookNowMeta : '')
                 } />
               ) : (
                 <>
@@ -450,9 +465,16 @@ function zoneHtml(atoms: any[] | null): string {
                   </h1>
                   {p.subtitle && <div class="hero-sub" set:html={p.subtitle} />}
                   <div class="hero-ctas">
-                    {p.ctaPrimaryLabel && <a class="btn-p" href={p.ctaPrimaryUrl || '#'}>{p.ctaPrimaryLabel}</a>}
-                    {p.ctaSecondaryLabel && <a class="btn-g" href={p.ctaSecondaryUrl || '#'}>{p.ctaSecondaryLabel}</a>}
+                    {injectBookNow ? (
+                      <Fragment set:html={bookNowCtas} />
+                    ) : (
+                      <>
+                        {p.ctaPrimaryLabel && <a class="btn-p" href={p.ctaPrimaryUrl || '#'}>{p.ctaPrimaryLabel}</a>}
+                        {p.ctaSecondaryLabel && <a class="btn-g" href={p.ctaSecondaryUrl || '#'}>{p.ctaSecondaryLabel}</a>}
+                      </>
+                    )}
                   </div>
+                  {injectBookNow && <p class="hero-book-meta">From $62/night full hookup · Tent from $36 · Monthly $850 · Call the office</p>}
                 </>
               )}
             </div>
@@ -560,8 +582,14 @@ function zoneHtml(atoms: any[] | null): string {
         const mobileImg = p.mobileImagePosition && p.mobileImagePosition !== 'inherit'
           ? p.mobileImagePosition
           : null;
+        const twoColAttrs = sectionAttrs(p, 'padding:6.5rem 3rem');
+        // Home "Learn more" still points at #setting (CMS + legacy seed).
+        // First two-column block on the homepage is that section.
+        if (pageSlug === 'index' && itemIndex === puckData.content.findIndex((it) => it.type === 'TwoColumnSection')) {
+          twoColAttrs.id = twoColAttrs.id || 'setting';
+        }
         return (
-          <section {...sectionAttrs(p, 'padding:6.5rem 3rem')}>
+          <section {...twoColAttrs}>
             <div class="container">
               <div class="sl" data-mobile-img={mobileImg ?? undefined}>
                 {imgRight ? <>{textBlock}{imgBlock}</> : <>{imgBlock}{textBlock}</>}

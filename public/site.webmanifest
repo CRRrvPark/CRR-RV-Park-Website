@@ -1,0 +1,22 @@
+{
+  "name": "Crooked River Ranch RV Park",
+  "short_name": "CRR RV Park",
+  "description": "Canyon-rim RV park in Terrebonne, Oregon — 15 minutes from Smith Rock.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#140C04",
+  "theme_color": "#140C04",
+  "icons": [
+    {
+      "src": "/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

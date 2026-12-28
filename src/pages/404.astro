@@ -1,0 +1,52 @@
+---
+export const prerender = true;
+
+import Base from '@layouts/Base.astro';
+import { canonicalize, FIREFLY_RESERVE_URL, PHONE_DISPLAY, PHONE_TEL } from '@lib/site';
+
+const title = 'Page not found | Crooked River Ranch RV Park';
+const description = 'That page is not on the Crooked River Ranch RV Park site. Head home, reserve a site, or call the office in Terrebonne, Oregon.';
+const canonical = canonicalize('/404');
+---
+<Base title={title} description={description} canonical={canonical} robots="noindex, follow">
+  <section class="page-hero" style="min-height:70vh;">
+    <div class="hero-bg">
+      <picture>
+        <source media="(max-width:768px)" srcset="/images/canyon_day-mobile.webp" type="image/webp" />
+        <source srcset="/images/canyon_day.webp" type="image/webp" />
+        <img
+          src="/images/canyon_day.jpg"
+          alt="Crooked River canyon rim at Crooked River Ranch RV Park in Terrebonne, Oregon"
+          width="1400"
+          height="933"
+          fetchpriority="high"
+        />
+      </picture>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">404</div>
+      <h1 class="hero-hl">This trail is a <em>dead end.</em></h1>
+      <p class="hero-sub">That address is not a page on this site. The park is still here — canyon rim, Terrebonne, Oregon, 15 minutes from Smith Rock.</p>
+      <div class="hero-ctas">
+        <a class="btn-p" href={FIREFLY_RESERVE_URL}>Reserve Your Site</a>
+        <a class="btn-g" href="/">Back home</a>
+        <a class="btn-g" href={PHONE_TEL}>Call {PHONE_DISPLAY}</a>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <span class="section-label">Try one of these</span>
+      <h2 class="st">Popular pages.</h2>
+      <div class="am-grid" style="margin-top:2rem;">
+        <a class="am-card am-card-link" href="/book-now"><span class="am-name">Reservations</span><span class="am-desc">Rates, Firefly booking, and the office number.</span></a>
+        <a class="am-card am-card-link" href="/extended-stays"><span class="am-name">Monthly winter stays</span><span class="am-desc">Apply for full-hookup months through April 30.</span></a>
+        <a class="am-card am-card-link" href="/amenities"><span class="am-name">Amenities</span><span class="am-desc">Pool, bathhouse, dog run, Wi-Fi, EV charging.</span></a>
+        <a class="am-card am-card-link" href="/park-map"><span class="am-name">Park map</span><span class="am-desc">Loops and sites on the canyon rim.</span></a>
+        <a class="am-card am-card-link" href="/area-guide"><span class="am-name">Area guide</span><span class="am-desc">Smith Rock, Redmond, Bend, and trails.</span></a>
+        <a class="am-card am-card-link" href="/park-policies"><span class="am-name">Park policies</span><span class="am-desc">Check-in, pets, fires, quiet hours.</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

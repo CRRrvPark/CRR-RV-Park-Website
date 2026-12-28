@@ -56,11 +56,11 @@ function fmtDate(iso: string, allDay: boolean): string {
           <span class="section-label">What's Happening</span>
           <h2 class="st" style="margin-top:.4rem;font-size:clamp(1.6rem, 3vw, 2.4rem);">{heading}</h2>
         </div>
-        <a href="/events.html" style="color:var(--rust);font-size:.9rem;">All events →</a>
+        <a href="/events" style="color:var(--rust);font-size:.9rem;">All events →</a>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;">
         {events.map((ev) => (
-          <a href="/events.html" style="text-decoration:none;color:inherit;display:block;background:white;padding:1rem 1.2rem;border-left:3px solid var(--rust);border-radius:2px;">
+          <a href="/events" style="text-decoration:none;color:inherit;display:block;background:white;padding:1rem 1.2rem;border-left:3px solid var(--rust);border-radius:2px;">
             <div style="font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rust);font-weight:500;">
               {fmtDate(ev.starts_at, ev.is_all_day)}
             </div>

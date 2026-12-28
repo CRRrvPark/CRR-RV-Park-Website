@@ -1,6 +1,27 @@
 import { defineConfig } from 'astro/config';
 import netlify from '@astrojs/netlify';
 import react from '@astrojs/react';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { collectFileRouteSlugs } from './scripts/collect-file-route-slugs.mjs';
+
+const pagesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'src/pages');
+
+function fileRouteSlugsPlugin() {
+  const virtualId = 'virtual:file-route-slugs';
+  const resolvedId = '\0' + virtualId;
+  return {
+    name: 'file-route-slugs',
+    resolveId(id) {
+      if (id === virtualId) return resolvedId;
+    },
+    load(id) {
+      if (id !== resolvedId) return;
+      const slugs = collectFileRouteSlugs(pagesDir);
+      return `export const FILE_ROUTE_SLUGS = new Set(${JSON.stringify(slugs)});`;
+    },
+  };
+}
 
 // https://astro.build/config
 //
@@ -16,7 +37,11 @@ import react from '@astrojs/react';
 // pull their content from Supabase at request time, so we let the Netlify
 // edge cache handle them (see netlify.toml Cache-Control headers).
 export default defineConfig({
-  site: 'https://www.crookedriverranchrv.com',
+  site: 'https://crookedriverranchrv.com',
+  // 'ignore' so SSR routes like /park-map and /park-map/ both 200.
+  // Canonical tags still strip the slash via canonicalize(). Do not pair
+  // this with a Netlify /*/ 301 — that loops against pretty URLs.
+  trailingSlash: 'ignore',
   output: 'server',
   adapter: netlify(),
   integrations: [react()],
@@ -24,6 +49,7 @@ export default defineConfig({
     assets: 'assets',
   },
   vite: {
+    plugins: [fileRouteSlugsPlugin()],
     ssr: {
       noExternal: ['@tiptap/*'],
     },

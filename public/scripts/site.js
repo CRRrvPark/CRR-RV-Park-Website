@@ -18,13 +18,21 @@
   /* ---- HAMBURGER toggle ---- */
   const hamburger = document.querySelector('.hamburger');
   const navLinks = document.querySelector('.nav-links');
+  function setMenu(open) {
+    if (!hamburger || !navLinks) return;
+    navLinks.classList.toggle('open', open);
+    hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    hamburger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
   if (hamburger && navLinks) {
     hamburger.addEventListener('click', () => {
-      navLinks.classList.toggle('open');
+      setMenu(!navLinks.classList.contains('open'));
     });
-    // Close menu when a nav link is clicked (mobile)
     navLinks.querySelectorAll('a').forEach(a => {
-      a.addEventListener('click', () => navLinks.classList.remove('open'));
+      a.addEventListener('click', () => setMenu(false));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setMenu(false);
     });
   }
 
@@ -121,12 +129,12 @@
   });
 
   /* ---- ACTIVE NAV LINK highlight ---- */
-  const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-  document.querySelectorAll('.nav-links a:not(.nav-cta)').forEach(a => {
-    const href = a.getAttribute('href');
-    if (href === currentPage || (currentPage === '' && href === 'index.html')) {
-      a.classList.add('active');
-    }
+  const path = (window.location.pathname.replace(/\/+$/, '') || '/');
+  document.querySelectorAll('.nav-links a:not(.nav-cta), .nav-tools a.nav-cta').forEach(a => {
+    let href = a.getAttribute('href') || '';
+    href = href.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+    if (href === '/index') href = '/';
+    if (href === path) a.classList.add('active');
   });
 
 })();

@@ -15,10 +15,13 @@ import Base from '@layouts/Base.astro';
 import { getThingsToDo, CATEGORY_LABELS, type ThingCategory } from '@lib/area-guide';
 import { resolvePlacePhotoSrc } from '@lib/place-photo';
 import { isRouteHidden } from '@lib/site-visibility';
+import { applyPublicCache } from '@lib/site';
 
 if (await isRouteHidden(Astro.url.pathname)) {
   return new Response('Not Found', { status: 404 });
 }
+
+applyPublicCache(Astro.response.headers, 120);
 
 const things = await getThingsToDo();
 

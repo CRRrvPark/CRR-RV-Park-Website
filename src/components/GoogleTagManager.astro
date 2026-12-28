@@ -46,13 +46,24 @@ const GTM_ID = 'GTM-P6VT2RXS';
   <script is:inline define:vars={{ GTM_ID }}>
     (function (w, d, s, l, i) {
       w[l] = w[l] || [];
-      w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-      var f = d.getElementsByTagName(s)[0],
-        j = d.createElement(s),
-        dl = l != 'dataLayer' ? '&l=' + l : '';
-      j.async = true;
-      j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
-      f.parentNode.insertBefore(j, f);
+      function loadGtm() {
+        if (w.__crrGtmLoaded) return;
+        w.__crrGtmLoaded = true;
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      }
+      // dataLayer is already created by Consent Mode defaults. Load the
+      // GTM library after first paint so it is not on the LCP path.
+      if (d.readyState === 'complete') {
+        setTimeout(loadGtm, 1);
+      } else {
+        w.addEventListener('load', function () { setTimeout(loadGtm, 1); });
+      }
     })(window, document, 'script', 'dataLayer', GTM_ID);
   </script>
 )}

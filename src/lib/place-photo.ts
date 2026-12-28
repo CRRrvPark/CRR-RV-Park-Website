@@ -39,7 +39,7 @@ export function getGooglePlaceIdFromPhotoUrl(value: string | null | undefined): 
  * Prefer a durable `?place=` proxy URL when `value` is (or embeds) a Place photo
  * reference; otherwise return the original URL unchanged (Unsplash, /images/, static-map).
  */
-export function resolvePlacePhotoSrc(value: string | null | undefined, width = 1200): string | null {
+export function resolvePlacePhotoSrc(value: string | null | undefined, width = 800): string | null {
   if (!value) return null;
   const placeId = getGooglePlaceIdFromPhotoUrl(value);
   if (placeId) return googlePlacePhotoUrl(placeId, width);

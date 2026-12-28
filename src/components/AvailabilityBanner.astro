@@ -7,8 +7,9 @@
  * the fixed nav (that's what the nav#mainNav::before gradient compensates for),
  * so this bar cannot live in normal document flow without shoving every hero
  * down. Instead it's fixed at the top of the viewport and the nav is pushed
- * down by --announce-h, which Base.astro switches on via `body.has-announce`.
- * Hero content is bottom-anchored, so the 40px shift costs nothing visually.
+ * down by --announce-h. `body.has-announce` also expands --header-offset so
+ * .page-hero padding-top and non-hero #page inset stay in sync with the bar.
+ * Hero copy is bottom-anchored on full heroes, so the 40px shift is free there.
  *
  * Content and the on/off switch both come from src/lib/availability.ts.
  * Set applicationsOpen: false there and this disappears everywhere, with the

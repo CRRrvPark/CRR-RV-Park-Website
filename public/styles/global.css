@@ -82,6 +82,9 @@ nav#mainNav.scrolled{background:rgba(20,12,4,.97);box-shadow:0 1px 0 rgba(255,25
 .nav-cta{background:transparent;color:var(--gold)!important;padding:.55rem 1.15rem;border-radius:3px;font-weight:500!important;border:1.5px solid var(--gold);transition:background .2s,color .2s,border-color .2s!important;letter-spacing:.06em;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;}
 .nav-cta:hover{background:var(--gold);color:var(--dark)!important;border-color:var(--gold);}
 .nav-links a.nav-cta-in-menu{display:none;}
+/* Guest Portal lives in the hamburger only — do not add it to the desktop
+   row (that row is already tight around 981–1150px). */
+.nav-links a.nav-guest-link{display:none;}
 /* "Available Now" flag on the Extended Stays link (Nav + Footer). Gold pill
    modeled on .fbadge. Between 981–1150px the label is visually collapsed to a
    dot so the single-row nav can't wrap into the Reservations CTA — the text
@@ -107,6 +110,7 @@ nav#mainNav.scrolled{background:rgba(20,12,4,.97);box-shadow:0 1px 0 rgba(255,25
   .hamburger{display:flex;}
   .nav-cta-bar{padding:.5rem .9rem;font-size:.8rem;}
   .nav-links a.nav-cta-in-menu{display:inline-flex;margin-top:.75rem;}
+  .nav-links.open a.nav-guest-link{display:inline-flex;}
   .nav-dd{width:100%;}
   .nav-dd-menu{position:static;transform:none;display:block;background:none;border:none;box-shadow:none;padding:0;min-width:0;text-align:center;}
   .nav-dd>a::after{display:none;}

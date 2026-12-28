@@ -1,0 +1,37 @@
+---
+export const prerender = true;
+
+import GuestBase from '@layouts/GuestBase.astro';
+import { GuestApp } from '@components/react/guest/GuestApp';
+import {
+  absUrl,
+  canonicalize,
+  organizationSchema,
+} from '@lib/site';
+import { FULL_ADDRESS, PARK_NAME, PHONE_DISPLAY } from '@lib/park-facts';
+
+const title = `Guest Portal | ${PARK_NAME}`;
+const description = `In-stay hub for ${PARK_NAME} — directions to ${FULL_ADDRESS}, manage your Firefly reservation, report an issue, or leave a Google review. Call ${PHONE_DISPLAY}.`;
+const canonical = canonicalize('/guest');
+
+const schemas = [
+  organizationSchema(),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: canonical,
+    isPartOf: { '@type': 'WebSite', name: PARK_NAME, url: 'https://crookedriverranchrv.com' },
+  },
+];
+---
+<GuestBase title={title} description={description} canonical={canonical} ogImage={absUrl('/images/hero.jpg')} schemas={schemas}>
+  <noscript>
+    <p style="padding:2rem 1.25rem;max-width:40rem;margin:0 auto;font-family:sans-serif;line-height:1.5;">
+      The Guest Portal needs JavaScript. Call <a href="tel:+15419231441">541-923-1441</a> or visit the
+      <a href="/">main website</a>.
+    </p>
+  </noscript>
+  <GuestApp client:load />
+</GuestBase>

@@ -69,6 +69,7 @@ describe('canonical park facts', () => {
       'src/lib/public-copy-fixes.ts',
       'src/lib/site.ts',
       'src/lib/park-facts.test.ts',
+      'src/lib/guest-portal.test.ts',
     ]);
     const walk = (dir: string): string[] => {
       const out: string[] = [];
@@ -90,6 +91,15 @@ describe('canonical park facts', () => {
       }
     }
     assert.deepEqual(offenders, []);
+  });
+
+  it('keeps the guest-portal reviews URL identical to GOOGLE_LISTING_URL', () => {
+    const site = read('src/lib/site.ts');
+    const facts = read('src/lib/park-facts.ts');
+    const listing = site.match(/export const GOOGLE_LISTING_URL =\s*'([^']+)'/)?.[1];
+    const reviews = facts.match(/export const GOOGLE_REVIEWS_URL =\s*'([^']+)'/)?.[1];
+    assert.ok(listing);
+    assert.equal(reviews, listing);
   });
 
   it('lists seven verified sameAs URLs and omits Hipcamp', () => {

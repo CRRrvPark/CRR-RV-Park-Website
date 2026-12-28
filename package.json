@@ -10,6 +10,7 @@
     "build": "astro build && tsx scripts/ensure-monthly-application-mail.ts",
     "preview": "astro preview",
     "astro": "astro",
+    "test": "node --import tsx --test src/lib/*.test.ts",
     "check": "astro check",
     "db:migrate": "node scripts/supabase-migrate.mjs",
     "seed:legacy-pages": "node scripts/seed-legacy-pages.mjs",

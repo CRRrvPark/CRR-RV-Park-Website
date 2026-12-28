@@ -1,0 +1,92 @@
+---
+/**
+ * GuestBase — standalone app shell for /guest.
+ * Keeps GTM / Clarity / consent gating. Omits the marketing nav, footer,
+ * availability bar, and lightbox so the portal reads as an installable app.
+ */
+
+import JsonLd from '@components/JsonLd.astro';
+import ClarityScript from '@components/ClarityScript.astro';
+import ConversionTracker from '@components/ConversionTracker.astro';
+import GoogleTagManager from '@components/GoogleTagManager.astro';
+import ConsentBanner from '@components/ConsentBanner.astro';
+import FireflyHandoff from '@components/FireflyHandoff.astro';
+import { absUrl, canonicalize, enhanceSchemas, isProductionDeploy } from '@lib/site';
+import { PARK_NAME } from '@lib/park-facts';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  ogImage?: string;
+  schemas?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonical,
+  ogImage = absUrl('/images/hero.jpg'),
+  schemas = [],
+} = Astro.props;
+
+const canonicalUrl = canonicalize(canonical);
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : absUrl(ogImage);
+const productionAnalytics = isProductionDeploy();
+const enhanced = enhanceSchemas(schemas);
+const CSS_VERSION = 3;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#1F352E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CRR RV Park">
+  <meta name="application-name" content={PARK_NAME}>
+
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:image" content={ogImageUrl}>
+  <meta property="og:url" content={canonicalUrl}>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content={PARK_NAME}>
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={ogImageUrl}>
+  <link rel="canonical" href={canonicalUrl}>
+
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" href="/brand/pwa-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/brand/pwa-180.png" sizes="180x180">
+  <link rel="manifest" href="/manifest.webmanifest">
+
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans-400-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/cormorant-garamond-300-normal.woff2" crossorigin>
+  <link rel="stylesheet" href={`/styles/global.css?v=13`}>
+  <link rel="stylesheet" href={`/styles/guest.css?v=${CSS_VERSION}`}>
+
+  {enhanced.length > 0 && <JsonLd schemas={enhanced} />}
+  <ConsentBanner slot="head" />
+  {productionAnalytics && <GoogleTagManager enabled={true} slot="script" />}
+  {productionAnalytics && <ClarityScript />}
+</head>
+<body class="gp-body">
+  {productionAnalytics && <GoogleTagManager enabled={true} slot="noscript" />}
+  <a class="sr-only" href="#guest-main">Skip to guest portal</a>
+  <div id="guest-root">
+    <slot />
+  </div>
+  <ConsentBanner slot="body" />
+  <ConversionTracker />
+  <FireflyHandoff />
+</body>
+</html>

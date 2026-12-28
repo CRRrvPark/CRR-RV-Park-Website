@@ -30,15 +30,29 @@ export const HOA_URL = 'https://www.crookedriverranch.com/';
 export const GOLF_COURSE_URL = 'https://www.crookedriverranchgc.com/';
 
 /**
- * Google Knowledge Panel / reviews listing already stored as the canonical
- * reviews URL in scripts/set-reviews-link.mjs. sameAs must be this park —
- * never the HOA or golf-course sites.
+ * Official listings of this park (same entity). HOA / golf-course sites stay
+ * out of sameAs. Hipcamp is intentionally omitted.
  */
 export const GOOGLE_LISTING_URL =
   'https://www.google.com/search?q=crooked+river+ranch+rv+park&si=AL3DRZEsmMGCryMMFSHJ3StBhOdZ2-6yYkXd_doETEE1OR-qOaxz-Wa7jb_95ElogqVVpkGrvX3PFXXWIYQiDFelErQ9QQDbJjqpe8ig1hJV3mU4HLSnBpn_GB838KNAuGcAbLVBdoYGwl03XMluXbveXREDWKzs6g%3D%3D';
+export const FACEBOOK_URL = 'https://www.facebook.com/CRRanch';
+export const RVLIFE_URL =
+  'https://campgrounds.rvlife.com/regions/oregon/crooked-river-ranch/crooked-river-ranch-rv-park-7278';
+export const GOODSAM_URL =
+  'https://www.goodsam.com/campgrounds-rv-parks/oregon/crooked-river-ranch/crooked-river-ranch-rv-park/cgid-840000729';
+export const THEDYRT_URL = 'https://thedyrt.com/camping/oregon/crooked-river-ranch-rv-park';
+export const HARVEST_HOSTS_URL =
+  'https://www.harvesthosts.com/hosts/oregon/JDGTCMttZbVdUjFDwtg8';
 
-/** sameAs must be the same entity. Only verified official URLs already in the repo. */
-export const PARK_SAME_AS = [FIREFLY_RESERVE_URL, GOOGLE_LISTING_URL];
+export const PARK_SAME_AS = [
+  FIREFLY_RESERVE_URL,
+  GOOGLE_LISTING_URL,
+  FACEBOOK_URL,
+  RVLIFE_URL,
+  GOODSAM_URL,
+  THEDYRT_URL,
+  HARVEST_HOSTS_URL,
+];
 
 export const CAMPGROUND_DESCRIPTION =
   '109-site RV park on the canyon rim of the Crooked River Gorge in Central Oregon. Full hookups, pull-throughs to 65 feet, adjacent golf course, local dining nearby. 15 minutes from Smith Rock State Park. Open year-round.';

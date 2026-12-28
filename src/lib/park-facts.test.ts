@@ -73,7 +73,7 @@ describe('canonical park facts', () => {
     const walk = (dir: string): string[] => {
       const out: string[] = [];
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === '.git' || entry.name === '_Archive') continue;
+        if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === '.git' || entry.name === '_Archive' || entry.name === '.netlify') continue;
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) out.push(...walk(full));
         else if (/\.(astro|ts|tsx|mjs|txt|md)$/.test(entry.name)) out.push(full);
@@ -90,5 +90,24 @@ describe('canonical park facts', () => {
       }
     }
     assert.deepEqual(offenders, []);
+  });
+
+  it('lists seven verified sameAs URLs and omits Hipcamp', () => {
+    const site = read('src/lib/site.ts');
+    const availability = read('src/lib/availability.ts');
+    assert.match(availability, /CROOKEDRIVERRANCHRVPARK/);
+    assert.match(site, /PARK_SAME_AS = \[\s*FIREFLY_RESERVE_URL,/);
+    const required = [
+      'https://www.google.com/search?q=crooked+river+ranch+rv+park',
+      'https://www.facebook.com/CRRanch',
+      'https://campgrounds.rvlife.com/regions/oregon/crooked-river-ranch/crooked-river-ranch-rv-park-7278',
+      'https://www.goodsam.com/campgrounds-rv-parks/oregon/crooked-river-ranch/crooked-river-ranch-rv-park/cgid-840000729',
+      'https://thedyrt.com/camping/oregon/crooked-river-ranch-rv-park',
+      'https://www.harvesthosts.com/hosts/oregon/JDGTCMttZbVdUjFDwtg8',
+    ];
+    for (const url of required) {
+      assert.ok(site.includes(url), url);
+    }
+    assert.equal(site.includes('hipcamp.com'), false);
   });
 });

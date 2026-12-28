@@ -15,7 +15,7 @@ import { ParkSiteMap } from '@components/react/ParkSiteMap.tsx';
 import ParkMapPolygons from '@components/ParkMapPolygons.astro';
 import { serverClient } from '@lib/supabase';
 import { isRouteHidden } from '@lib/site-visibility';
-import { applyPublicCache, canonicalize, PHONE_DISPLAY, PHONE_TEL } from '@lib/site';
+import { applyPublicCache, breadcrumbList, canonicalize, mapWebPageSchema, PHONE_DISPLAY, PHONE_TEL } from '@lib/site';
 
 if (await isRouteHidden(Astro.url.pathname)) {
   return new Response('Not Found', { status: 404 });
@@ -92,8 +92,20 @@ const clientSites = sites.map((s) => ({
 const title = 'RV Park Site Map | Pick Your Site at Crooked River Ranch';
 const description = 'Interactive map of all 109 RV sites at Crooked River Ranch in Terrebonne, Oregon. Click any site to see dimensions, amp service, rate, and book directly.';
 const canonical = canonicalize('/park-map');
+
+const schemas = [
+  breadcrumbList([
+    { name: 'Home', path: '/' },
+    { name: 'Park Map', path: '/park-map' },
+  ]),
+  mapWebPageSchema({
+    name: title,
+    description,
+    url: canonical,
+  }),
+];
 ---
-<Base title={title} description={description} canonical={canonical}>
+<Base title={title} description={description} canonical={canonical} schemas={schemas}>
   <section class="page-hero compact">
     <div class="hero-bg" style="background:linear-gradient(135deg,#2c1810 0%,#4a2e1a 100%);"></div>
     <div class="hero-overlay"></div>

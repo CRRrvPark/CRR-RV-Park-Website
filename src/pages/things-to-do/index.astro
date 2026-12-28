@@ -15,7 +15,7 @@ import Base from '@layouts/Base.astro';
 import { getThingsToDo, CATEGORY_LABELS, type ThingCategory } from '@lib/area-guide';
 import { resolvePlacePhotoSrc } from '@lib/place-photo';
 import { isRouteHidden } from '@lib/site-visibility';
-import { applyPublicCache } from '@lib/site';
+import { applyPublicCache, breadcrumbList, collectionPageSchema } from '@lib/site';
 
 if (await isRouteHidden(Astro.url.pathname)) {
   return new Response('Not Found', { status: 404 });
@@ -39,8 +39,21 @@ const categories: { key: 'all' | ThingCategory; label: string; emoji: string }[]
 const title = '59 Things to Do near Crooked River Ranch RV Park | Central Oregon';
 const description = 'Smith Rock hikes, Cove Palisades boating, Bend breweries, Crescent Moon alpacas, Steelhead Falls — 59 things to do within easy reach of our Central Oregon RV park.';
 const canonical = 'https://www.crookedriverranchrv.com/things-to-do';
+
+const schemas = [
+  breadcrumbList([
+    { name: 'Home', path: '/' },
+    { name: 'Things to Do', path: '/things-to-do' },
+  ]),
+  collectionPageSchema({
+    name: title,
+    description,
+    url: canonical,
+    items: things.map((t) => ({ name: t.title, url: `/things-to-do/${t.slug}` })),
+  }),
+];
 ---
-<Base title={title} description={description} canonical={canonical}>
+<Base title={title} description={description} canonical={canonical} schemas={schemas}>
   <section class="page-hero compact">
     <div class="hero-bg" style="background:linear-gradient(135deg,#2c1810 0%,#5A3D25 100%);"></div>
     <div class="hero-overlay"></div>

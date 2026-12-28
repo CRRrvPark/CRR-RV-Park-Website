@@ -7,7 +7,7 @@
 
 ## 1. Product overview
 
-A full-stack CMS-backed marketing website for a 113-site RV park in Terrebonne, Oregon. The owner (non-technical) edits content via a drag-and-drop Visual Builder; the public site serves fast prerendered pages; Zoho integrations pull media + events automatically.
+A full-stack CMS-backed marketing website for a 109-site RV park in Terrebonne, Oregon. The owner (non-technical) edits content via a drag-and-drop Visual Builder; the public site serves fast prerendered pages; Zoho integrations pull media + events automatically.
 
 **Three audiences use this codebase:**
 

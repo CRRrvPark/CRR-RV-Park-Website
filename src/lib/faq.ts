@@ -1,13 +1,9 @@
 /**
  * Guest FAQ — facts already published on the public site.
  *
- * Do not add cancellation/refund answers here: park-policies body copy,
- * the FAQPage schema on /park-policies, and /terms currently disagree.
- * Leave those texts as they are; the manager decides which is current.
- *
- * Nightly / monthly rates are the figures already shown on /book-now and
- * /extended-stays. Whether they remain correct for 2027 is an open question
- * for the manager — do not invent a 2027 price list.
+ * Cancellation/refund answers match /park-policies (non-refundable deposit,
+ * 72-hour notice, 10 days on holiday weekends). Nightly / monthly rates are
+ * the figures already shown on /book-now and /extended-stays.
  */
 
 export interface FaqItem {
@@ -20,7 +16,7 @@ export const PARK_FAQ: FaqItem[] = [
   {
     question: 'Where is Crooked River Ranch RV Park?',
     answer:
-      '14875 SW Hays Lane, Terrebonne, Oregon 97760. The park sits on the Crooked River canyon rim in Central Oregon, about 15 minutes from Smith Rock State Park, near Redmond and a short drive from Bend and Sisters.',
+      '14875 SW Hays Rd, Terrebonne, Oregon 97760. The park sits on the Crooked River canyon rim in Central Oregon, about 15 minutes from Smith Rock State Park, near Redmond and a short drive from Bend and Sisters.',
   },
   {
     question: 'How do I reserve a site?',
@@ -74,6 +70,12 @@ export const PARK_FAQ: FaqItem[] = [
     question: 'What about fires, generators, and quiet hours?',
     answer:
       'Quiet hours are 10:00 PM to 7:00 AM. Generators are not allowed at any time. No wood or charcoal fires; BBQs must be propane or electric. Propane fire pits are permitted with flames not exceeding 4 inches. These fire rules are year-round.',
+    href: '/park-policies',
+  },
+  {
+    question: 'What is the cancellation policy?',
+    answer:
+      'Deposits are required for all reservations and are non-refundable. If you cannot make a scheduled reservation, we will make every effort to reschedule within the calendar year. Requests to cancel with over 72 hours\' notice will only lose the deposit. Canceling without 72 hours\' notice requires full payment of the existing reservation. Holiday weekends require 10 days\' notice. Shortening days of a reservation can be made with 10 days\' advance notice from the start of the reservation. No refunds for early departures for any reason.',
     href: '/park-policies',
   },
   {

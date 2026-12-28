@@ -25,7 +25,7 @@ export default [
     title:
       'Campground Near Smith Rock Oregon | Crooked River Ranch RV Park',
     meta_description:
-      "Full hookup RV sites on Oregon's Crooked River canyon rim. 15 minutes from Smith Rock. Golf course adjacent, local dining nearby, open year-round. Big rig pull-throughs up to 65 feet. Book direct.",
+      'Canyon-rim RV park in Terrebonne, Oregon — 15 minutes from Smith Rock. Full hookups, golf next door, monthly winter stays. Open year-round. Book direct.',
     canonical_url: 'https://www.crookedriverranchrv.com/',
     og_image: 'https://www.crookedriverranchrv.com/images/hero.jpg',
     hero_preload: '/images/hero.webp',
@@ -35,12 +35,12 @@ export default [
         '@type': 'Campground',
         name: 'Crooked River Ranch RV Park',
         description:
-          '113-site RV park on the canyon rim of the Crooked River Gorge in Central Oregon. Full hookups, pull-throughs to 65 feet, adjacent golf course, local dining nearby. 15 minutes from Smith Rock State Park. Open year-round.',
+          '109-site RV park on the canyon rim of the Crooked River Gorge in Central Oregon. Full hookups, pull-throughs to 65 feet, adjacent golf course, local dining nearby. 15 minutes from Smith Rock State Park. Open year-round.',
         url: 'https://www.crookedriverranchrv.com',
         telephone: '+1-541-923-1441',
         address: {
           '@type': 'PostalAddress',
-          streetAddress: '14875 SW Hays Lane',
+          streetAddress: '14875 SW Hays Rd',
           addressLocality: 'Terrebonne',
           addressRegion: 'OR',
           postalCode: '97760',
@@ -80,7 +80,7 @@ export default [
         telephone: '+1-541-923-1441',
         address: {
           '@type': 'PostalAddress',
-          streetAddress: '14875 SW Hays Lane',
+          streetAddress: '14875 SW Hays Rd',
           addressLocality: 'Terrebonne',
           addressRegion: 'OR',
           postalCode: '97760',
@@ -624,7 +624,7 @@ export default [
         telephone: '+1-541-923-1441',
         address: {
           '@type': 'PostalAddress',
-          streetAddress: '14875 SW Hays Lane',
+          streetAddress: '14875 SW Hays Rd',
           addressLocality: 'Terrebonne',
           addressRegion: 'OR',
           postalCode: '97760',
@@ -805,11 +805,13 @@ export default [
         '@context': 'https://schema.org',
         '@type': 'Campground',
         name: 'Crooked River Ranch RV Park',
+        description:
+          '109-site RV park on the canyon rim of the Crooked River Gorge in Central Oregon. Full hookups, pull-throughs to 65 feet, adjacent golf course, local dining nearby. 15 minutes from Smith Rock State Park. Open year-round.',
         url: 'https://www.crookedriverranchrv.com/book-now',
         telephone: '541-923-1441',
         address: {
           '@type': 'PostalAddress',
-          streetAddress: '14875 SW Hays Lane',
+          streetAddress: '14875 SW Hays Rd',
           addressLocality: 'Terrebonne',
           addressRegion: 'OR',
           postalCode: '97760',
@@ -818,7 +820,7 @@ export default [
         priceRange: '$36-$62/night',
         checkinTime: '14:00',
         checkoutTime: '12:00',
-        numberOfRooms: 113,
+        numberOfRooms: 109,
         potentialAction: {
           '@type': 'ReserveAction',
           target: FIREFLY_URL,
@@ -1004,7 +1006,7 @@ export default [
             label: 'Important Information',
             headline: 'Know before you <em>arrive.</em>',
             body:
-              '<p><strong>Check-In:</strong> 2:00 pm | <strong>Check-Out:</strong> 12:00 pm</p><p>Early arrival or late checkout may be available. Call the office to arrange: <a href="tel:5419231441">541-923-1441</a></p><p><strong>Pets:</strong> Pets are welcome. Maximum of two pets per site. Leash laws apply. Please clean up after your pets.</p><p><strong>Year-Round Operations:</strong> The park is open 365 days a year. Winter visits are popular for clear skies, solitude, and hiking. Snow is rare but possible; the canyon rim drains and dries quickly.</p><p><strong>Site Assignment:</strong> Firefly Reservations assigns sites based on availability. If you have a specific preference (corner lot, closer to amenities, higher elevation), call the office to discuss: <a href="tel:5419231441">541-923-1441</a></p><p><strong>Cancellation Policy:</strong> Review the cancellation policy when booking. Policies vary by season. Firefly Reservations provides clear terms at time of booking.</p><p><strong>Office Hours:</strong> Monday – Friday, 9:00 AM – 3:00 PM. The office is closed on weekends and holidays, but the park is staffed and accessible 365 days a year.</p><p><strong>🔌 EV Charging:</strong> Electric vehicle owners can charge at their site using our 30/50 amp pedestals. $15/night add-on — bring your own EV adapter. Let us know when booking so we can assign an appropriate site.</p><p><strong>📶 Free Wi-Fi:</strong> Complimentary Wi-Fi is available to all registered guests throughout the park. Great for staying connected, checking email, and light browsing.</p><p><strong>Group Reservations:</strong> Groups of 10 or more should contact the office directly to coordinate multiple adjacent sites and special arrangements: <a href="tel:5419231441">541-923-1441</a></p>',
+              '<p><strong>Check-In:</strong> 2:00 pm | <strong>Check-Out:</strong> 12:00 pm</p><p>Early arrival or late checkout may be available. Call the office to arrange: <a href="tel:5419231441">541-923-1441</a></p><p><strong>Pets:</strong> Pets are welcome. Maximum of two pets per site. Leash laws apply. Please clean up after your pets.</p><p><strong>Year-Round Operations:</strong> The park is open 365 days a year. Winter visits are popular for clear skies, solitude, and hiking. Snow is rare but possible; the canyon rim drains and dries quickly.</p><p><strong>Site Assignment:</strong> Firefly Reservations assigns sites based on availability. If you have a specific preference (corner lot, closer to amenities, higher elevation), call the office to discuss: <a href="tel:5419231441">541-923-1441</a></p><p><strong>Cancellation Policy:</strong> Deposits are required and non-refundable. Cancel with more than 72 hours\' notice and you lose only the deposit; less than 72 hours requires full payment. Holiday weekends need 10 days\' notice. No refunds for early departures. See <a href="/park-policies">Park Policies</a>.</p><p><strong>Office Hours:</strong> Monday – Friday, 9:00 AM – 3:00 PM. The office is closed on weekends and holidays, but the park is staffed and accessible 365 days a year.</p><p><strong>🔌 EV Charging:</strong> Electric vehicle owners can charge at their site using our 30/50 amp pedestals. $15/night add-on — bring your own EV adapter. Let us know when booking so we can assign an appropriate site.</p><p><strong>📶 Free Wi-Fi:</strong> Complimentary Wi-Fi is available to all registered guests throughout the park. Great for staying connected, checking email, and light browsing.</p><p><strong>Group Reservations:</strong> Groups of 10 or more should contact the office directly to coordinate multiple adjacent sites and special arrangements: <a href="tel:5419231441">541-923-1441</a></p>',
             alignment: 'left',
             maxWidth: 'medium',
           },
@@ -1017,7 +1019,7 @@ export default [
   <div class="container">
     <span class="section-label">Getting Here</span>
     <h2 class="st">Directions from <em>Highway 97.</em></h2>
-    <p class="section-body">From Highway 97, turn west onto SW Lower Bridge Way (between Redmond and Terrebonne). Follow Lower Bridge Way approximately 5 miles. Turn left onto SW Clubhouse Road, then right onto SW Hays Lane. The RV park entrance is on your left at <strong>14875 SW Hays Lane, Terrebonne, OR 97760</strong>.</p>
+    <p class="section-body">From Highway 97, turn west onto SW Lower Bridge Way (between Redmond and Terrebonne). Follow Lower Bridge Way approximately 5 miles. Turn left onto SW Clubhouse Road, then right onto SW Hays Rd. The RV park entrance is on your left at <strong>14875 SW Hays Rd, Terrebonne, OR 97760</strong>.</p>
     <p class="section-body">From Bend, head north on Highway 97 for about 20 minutes. From Redmond, head north on Highway 97 for about 10 minutes. The Lower Bridge Way turnoff is well-signed from either direction.</p>
 
     <div class="alert-box">
@@ -1025,7 +1027,7 @@ export default [
     </div>
 
     <div class="map-wrap">
-      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2845.5!2d-121.2055!3d44.3485!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x54b8c0a3f1a2d7e7%3A0x0!2s14875+SW+Hays+Lane%2C+Terrebonne%2C+OR+97760!5e0!3m2!1sen!2sus!4v1700000000000" title="Map showing Crooked River Ranch RV Park at 14875 SW Hays Lane, Terrebonne, OR 97760" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" style="width:100%;min-height:400px;border:0;"></iframe>
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2845.5!2d-121.2055!3d44.3485!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x54b8c0a3f1a2d7e7%3A0x0!2s14875+SW+Hays+Rd%2C+Terrebonne%2C+OR+97760!5e0!3m2!1sen!2sus!4v1700000000000" title="Map showing Crooked River Ranch RV Park at 14875 SW Hays Rd, Terrebonne, OR 97760" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" style="width:100%;min-height:400px;border:0;"></iframe>
     </div>
   </div>
 </section>`,
@@ -1079,7 +1081,7 @@ export default [
     title:
       'Things to Do Near Smith Rock Oregon | Central Oregon Area Guide',
     meta_description:
-      'Complete guide to Central Oregon from Crooked River Ranch RV Park. Smith Rock climbing, Bend breweries, Sisters, fly fishing, hiking, golf, and skiing from your canyon rim basecamp.',
+      'Explore Smith Rock climbing, Bend, Sisters, hiking, fishing, golf, and skiing from Crooked River Ranch RV Park — your canyon-rim basecamp in Central Oregon.',
     canonical_url: 'https://www.crookedriverranchrv.com/area-guide',
     og_image: 'https://www.crookedriverranchrv.com/images/smith_rock.jpg',
     hero_preload: '/images/smith_rock.webp',

@@ -202,6 +202,18 @@ describe('guest portal review integrity and address', () => {
     assert.match(feedback, /Leave a Google Review/);
   });
 
+  it('floats the Privacy Choices banner above the mobile tab bar', () => {
+    const css = read('public/styles/guest.css');
+    assert.match(css, /\.gp-tabbar\{[^}]*bottom:\s*0/);
+    assert.match(
+      css,
+      /\.gp-body \.cookie-banner\{[^}]*bottom:\s*calc\(var\(--gp-tab-h\) \+ env\(safe-area-inset-bottom/,
+    );
+    assert.doesNotMatch(css, /\.gp-tabbar\{[^}]*bottom:\s*var\(--cookie-banner-h/);
+    const global = read('public/styles/global.css');
+    assert.match(global, /\.cookie-banner\{[^}]*bottom:\s*0/);
+  });
+
   it('keeps the service worker from caching API or booking-confirmed', () => {
     const sw = read('public/sw.js');
     assert.match(sw, /\/api\//);

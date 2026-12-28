@@ -104,7 +104,9 @@ const enhanced = enhanceSchemas(schemas);
   </script>
   <AvailabilityBanner />
   <Nav />
-  <slot />
+  <main id="page">
+    <slot />
+  </main>
   <Footer />
   <Lightbox />
   {!noAnalytics && <ConsentBanner slot="body" />}

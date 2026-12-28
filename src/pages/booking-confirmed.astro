@@ -207,16 +207,16 @@ const canonical = 'https://www.crookedriverranchrv.com/booking-confirmed';
 
 <style>
   .bc-page {
-    padding-top: 68px;
+    /* Defeat global section padding so the dark band starts at y=0
+       and paints behind the fixed header. Copy inset lives on .bc-band. */
+    padding: 0;
     min-height: 70vh;
-  }
-  :global(body.has-announce) .bc-page {
-    padding-top: calc(68px + var(--announce-h));
   }
   .bc-band {
     background: var(--deep);
     color: #fff;
-    padding: 2.4rem 1.25rem 2.1rem;
+    /* Bleed under the fixed header; offset the copy, not the band. */
+    padding: calc(var(--header-offset) + var(--header-gap)) 1.25rem 2.1rem;
   }
   .bc-band-inner {
     max-width: 640px;
@@ -295,7 +295,7 @@ const canonical = 'https://www.crookedriverranchrv.com/booking-confirmed';
   }
   .bc-home { margin-bottom: 0; margin-top: 1.4rem; }
   @media (min-width: 700px) {
-    .bc-band { padding: 3.2rem 2rem 2.6rem; }
+    .bc-band { padding: calc(var(--header-offset) + 1.5rem) 2rem 2.6rem; }
     .bc-body { padding: 2rem 2rem 4.5rem; }
     .bc-card { padding: 1.75rem 1.85rem 1.9rem; }
   }

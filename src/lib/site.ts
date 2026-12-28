@@ -7,6 +7,7 @@
  * variants collapse to one URL.
  */
 
+import { FILE_ROUTE_SLUGS } from 'virtual:file-route-slugs';
 import { FIREFLY_RESERVE_URL } from './availability';
 
 export const SITE_ORIGIN = 'https://crookedriverranchrv.com';
@@ -34,26 +35,12 @@ export const LOGO_LIGHT_PATH = '/brand/crr-logo-light.svg';
 export const MARK_PATH = '/brand/crr-mark.png';
 
 /**
- * Top-level slugs that have their own `src/pages` file (or folder). Derived
- * from the tree so `[slug].astro` cannot prerender a CMS row over /trails,
- * /things-to-do, /booking-confirmed, etc.
+ * Top-level slugs that have their own `src/pages` file (or folder).
+ * Built at Vite config time from the pages tree (virtual:file-route-slugs)
+ * so `[slug].astro` cannot prerender a CMS row over /trails, and so this
+ * module never import.meta.glob()s .astro files (that pulled Monaco/Puck
+ * CSS onto every guest page).
  */
-const GUEST_PAGE_FILES = import.meta.glob('../pages/**/*.astro');
-
-function deriveFileRouteSlugs(): Set<string> {
-  const slugs = new Set<string>();
-  for (const filePath of Object.keys(GUEST_PAGE_FILES)) {
-    const rel = filePath.replace(/^.*\/pages\//, '').replace(/\.astro$/, '');
-    if (rel.startsWith('admin/') || rel.startsWith('api/')) continue;
-    if (rel === '[slug]' || rel.startsWith('[slug]/')) continue;
-    const top = rel.split('/')[0];
-    if (!top || top.startsWith('[')) continue;
-    slugs.add(top);
-  }
-  return slugs;
-}
-
-const FILE_ROUTE_SLUGS = deriveFileRouteSlugs();
 
 /** Known CMS marketing pages served by src/pages/[slug].astro. */
 export const MARKETING_SLUGS = [
@@ -115,7 +102,7 @@ export function applyPublicCache(
 }
 
 export function isFileRoutedSlug(slug: string): boolean {
-  // Fail closed: an empty glob would otherwise let CMS rows shadow /trails.
+  // Fail closed: an empty set would otherwise let CMS rows shadow /trails.
   if (FILE_ROUTE_SLUGS.size === 0) return true;
   return FILE_ROUTE_SLUGS.has(slug);
 }

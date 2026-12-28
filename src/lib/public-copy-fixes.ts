@@ -1,4 +1,7 @@
 import { EXTENDED_STAYS as stay, FIREFLY_RESERVE_URL } from './availability';
+import { stripInternalHtmlHref } from './guest-href';
+
+export { stripInternalHtmlHref };
 
 /**
  * Public-site copy that used to live only in the CMS. We still *read*
@@ -68,16 +71,23 @@ export function fixPublicCopy(input: string): string {
     /Through April 30, when many parks wind down, we stay open\s*[—–-]\s*/g,
     ''
   );
+  s = stripInternalHtmlHref(s);
   return s;
 }
 
-export function fixPublicCopyDeep<T>(value: T): T {
-  if (typeof value === 'string') return fixPublicCopy(value) as T;
-  if (Array.isArray(value)) return value.map((item) => fixPublicCopyDeep(item)) as T;
+const HREF_KEYS = /^(href|url|.*[Uu]rl)$/;
+
+export function fixPublicCopyDeep<T>(value: T, key?: string): T {
+  if (typeof value === 'string') {
+    let s = fixPublicCopy(value);
+    if (key && HREF_KEYS.test(key)) s = stripInternalHtmlHref(s);
+    return s as T;
+  }
+  if (Array.isArray(value)) return value.map((item) => fixPublicCopyDeep(item, key)) as T;
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
-    for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
-      out[key] = fixPublicCopyDeep(child);
+    for (const [childKey, child] of Object.entries(value as Record<string, unknown>)) {
+      out[childKey] = fixPublicCopyDeep(child, childKey);
     }
     return out as T;
   }

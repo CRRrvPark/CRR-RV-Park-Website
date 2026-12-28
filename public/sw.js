@@ -1,13 +1,23 @@
 /* Minimal Guest Portal service worker — installability only.
-   Network-first for navigations. Never cache /api/* or /booking-confirmed.
-   Precache only the web app manifest and PWA icons. */
-const CACHE = 'crr-guest-pwa-v1';
+   Network-first for navigations. Never cache /api/*, /booking-confirmed,
+   /guest, or any Firefly handoff / booking-return URL. Precache only the
+   web app manifest and PWA icons. */
+const CACHE = 'crr-guest-pwa-v2';
 const PRECACHE = [
   '/manifest.webmanifest',
   '/brand/pwa-192.png',
   '/brand/pwa-512.png',
   '/brand/pwa-180.png',
 ];
+
+function isUncachedPath(pathname) {
+  if (pathname.startsWith('/api/')) return true;
+  if (pathname === '/booking-confirmed' || pathname.startsWith('/booking-confirmed/')) return true;
+  if (pathname === '/guest' || pathname.startsWith('/guest/')) return true;
+  if (pathname === '/firefly' || pathname.startsWith('/firefly/')) return true;
+  if (pathname.indexOf('firefly') !== -1) return true;
+  return false;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -34,8 +44,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/')) return;
-  if (url.pathname === '/booking-confirmed' || url.pathname.startsWith('/booking-confirmed/')) return;
+  if (isUncachedPath(url.pathname)) return;
+  if (url.searchParams.get('handoff') === 'firefly') return;
 
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request));

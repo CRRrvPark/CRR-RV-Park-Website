@@ -517,6 +517,8 @@ footer .site-logo-name{font-size:.85rem;}
 .firefly-handoff-kicker{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.55rem;}
 .firefly-handoff-title{font-family:var(--serif);font-size:1.65rem;font-weight:300;margin-bottom:.55rem;}
 .firefly-handoff-copy{font-size:.9rem;line-height:1.6;color:rgba(255,255,255,.72);}
+.firefly-handoff-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:1.15rem;padding:.5rem 1rem;color:var(--gold);font-size:.9rem;font-weight:500;text-decoration:none;border:1px solid rgba(212,168,83,.45);border-radius:4px;}
+.firefly-handoff-back:hover,.firefly-handoff-back:focus{color:#fff;border-color:var(--gold);}
 
 /* ---- PHOTO PRESENTATION ---- */
 .sv,.ex-vis,.am-card,.site-card{overflow:hidden;}

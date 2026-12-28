@@ -220,5 +220,21 @@ describe('guest portal review integrity and address', () => {
     assert.match(sw, /booking-confirmed/);
     assert.match(sw, /request\.mode === 'navigate'/);
     assert.match(sw, /PRECACHE/);
+    assert.match(sw, /\/guest/);
+    assert.match(sw, /firefly/);
+  });
+
+  it('opens Guest Portal Firefly links outside the PWA shell', () => {
+    const home = read('src/components/react/guest/HomeTab.tsx');
+    assert.match(home, /FIREFLY_GUEST_PORTAL_URL/);
+    assert.match(home, /FIREFLY_RESERVE_URL/);
+    assert.match(home, /Manage your stay/);
+    assert.match(home, /Book or extend a reservation/);
+    const stay = home.slice(home.indexOf('href={FIREFLY_GUEST_PORTAL_URL}'), home.indexOf('Manage your stay'));
+    const book = home.slice(home.indexOf('href={FIREFLY_RESERVE_URL}'), home.indexOf('Book or extend a reservation'));
+    assert.match(stay, /target="_blank"/);
+    assert.match(stay, /rel="noopener noreferrer"/);
+    assert.match(book, /target="_blank"/);
+    assert.match(book, /rel="noopener noreferrer"/);
   });
 });

@@ -6,6 +6,13 @@
  *
  * Navigation MUST use the anchor's href at navigation time so Google's
  * cross-domain linker (_gl, set on mousedown/click) is preserved.
+ *
+ * Guest Portal / installed PWA / target=_blank links skip this overlay
+ * so Firefly opens in a browser sheet and closing it returns to /guest.
+ * The overlay is not a history entry, so same-tab handoff keeps
+ * location.href (replace would drop the originating page). Return from
+ * Firefly restores that page via bfcache; pageshow + visibilitychange
+ * dismiss the overlay so the guest is never trapped on the splash.
  */
 ---
 <div id="crr-firefly-handoff" class="firefly-handoff" hidden aria-hidden="true" role="status">
@@ -14,6 +21,7 @@
     <p class="firefly-handoff-kicker">Crooked River Ranch RV Park</p>
     <p class="firefly-handoff-title">Continuing to Firefly Reservations</p>
     <p class="firefly-handoff-copy">Live availability for this park. You’ll finish booking on Firefly’s site.</p>
+    <a id="crr-firefly-handoff-back" class="firefly-handoff-back" href="/">Back to Park Site</a>
   </div>
 </div>
 
@@ -21,6 +29,51 @@
   (function () {
     var overlay = document.getElementById('crr-firefly-handoff');
     if (!overlay) return;
+    var backLink = document.getElementById('crr-firefly-handoff-back');
+    var pendingTimer = null;
+    var redirectStarted = false;
+
+    function isGuestPath() {
+      var path = window.location.pathname || '';
+      return path === '/guest' || path.indexOf('/guest/') === 0 || path.indexOf('/guest?') === 0;
+    }
+
+    function isStandaloneDisplay() {
+      try {
+        if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+        if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) return true;
+        if (window.matchMedia && window.matchMedia('(display-mode: minimal-ui)').matches) return true;
+        if (window.navigator && window.navigator.standalone === true) return true;
+      } catch (e) {}
+      return false;
+    }
+
+    function returnUrl() {
+      return isGuestPath() ? '/guest' : '/';
+    }
+
+    function hideOverlay() {
+      overlay.hidden = true;
+      overlay.setAttribute('aria-hidden', 'true');
+      document.documentElement.classList.remove('firefly-leaving');
+      redirectStarted = false;
+      if (pendingTimer) {
+        window.clearTimeout(pendingTimer);
+        pendingTimer = null;
+      }
+    }
+
+    function showOverlay() {
+      overlay.hidden = false;
+      overlay.setAttribute('aria-hidden', 'false');
+      document.documentElement.classList.add('firefly-leaving');
+    }
+
+    function syncBackLink() {
+      if (!backLink) return;
+      backLink.setAttribute('href', returnUrl());
+      backLink.textContent = isGuestPath() ? 'Back to Guest Portal' : 'Back to Park Site';
+    }
 
     function isReserveUrl(href) {
       if (!href) return false;
@@ -34,6 +87,40 @@
       }
     }
 
+    function opensOutsideThisWindow(link) {
+      var target = (link.getAttribute('target') || '').toLowerCase();
+      return !!(target && target !== '_self');
+    }
+
+    function shouldSkipOverlay(link) {
+      if (opensOutsideThisWindow(link)) return true;
+      if (isGuestPath() || isStandaloneDisplay()) return true;
+      return false;
+    }
+
+    function isBackForwardNavigation(ev) {
+      if (ev && ev.persisted) return true;
+      try {
+        var entries = performance.getEntriesByType && performance.getEntriesByType('navigation');
+        var nav = entries && entries[0];
+        if (nav && nav.type === 'back_forward') return true;
+      } catch (e) {}
+      return false;
+    }
+
+    syncBackLink();
+
+    if (backLink) {
+      backLink.addEventListener('click', function (ev) {
+        // Still on this document: dismiss the splash. After a failed
+        // auto-recover the href reload is the escape hatch.
+        if (!overlay.hidden) {
+          ev.preventDefault();
+          hideOverlay();
+        }
+      });
+    }
+
     document.addEventListener('click', function (ev) {
       if (ev.defaultPrevented) return;
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button === 1) return;
@@ -45,14 +132,29 @@
       }
       if (!link) return;
       if (!isReserveUrl(link.href)) return;
+      if (shouldSkipOverlay(link)) return;
       ev.preventDefault();
-      overlay.hidden = false;
-      overlay.setAttribute('aria-hidden', 'false');
-      document.documentElement.classList.add('firefly-leaving');
-      window.setTimeout(function () {
+      showOverlay();
+      redirectStarted = true;
+      pendingTimer = window.setTimeout(function () {
+        pendingTimer = null;
         // Read href now — GTM may have written _gl on mousedown/click.
+        // Keep href (not replace): this overlay sits on the originating
+        // page, so replace would erase that page from history.
         window.location.href = link.href;
       }, 420);
+    });
+
+    window.addEventListener('pageshow', function (ev) {
+      if (isBackForwardNavigation(ev) || redirectStarted || !overlay.hidden) {
+        hideOverlay();
+      }
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && redirectStarted) {
+        hideOverlay();
+      }
     });
   })();
 </script>

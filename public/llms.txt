@@ -5,7 +5,7 @@
 Website: https://crookedriverranchrv.com/
 Reservations (Firefly): https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK
 Phone: 541-923-1441 (office Monday–Friday, 9:00 AM – 3:00 PM; park open every day)
-Address: 14875 SW Hays Lane, Terrebonne, OR 97760
+Address: 14875 SW Hays Rd, Terrebonne, OR 97760
 Check-in: 2:00 PM. Check-out: 12:00 PM.
 
 This is the RV park, operated in the Crooked River Ranch community. The HOA community site is https://www.crookedriverranch.com/ . The adjacent 18-hole golf course is independently managed at https://www.crookedriverranchgc.com/ (pro shop 541-923-6343).
@@ -34,11 +34,11 @@ This is the RV park, operated in the Crooked River Ranch community. The HOA comm
 - EV charging $15/night at 30/50 amp pedestals (guest brings adapter). Complimentary Wi-Fi for registered guests.
 - Smith Rock State Park does not permit RV camping; this park is the closest full-hookup option, about 15 minutes away.
 - Park guests receive discounted green fees at the adjacent course; golf operations are independent of the RV park office.
+- 109 RV sites across four loops.
+- Cancellation: deposits are required and non-refundable. Cancel with over 72 hours' notice and you lose only the deposit; without 72 hours' notice, full payment of the existing reservation is required. Holiday weekends require 10 days' notice. No refunds for early departures. See /park-policies.
 
 ## Conflicts to flag rather than guess
 
-- Site count: some schema still says 113 sites; several guest pages say 109. Do not pick one.
-- Cancellation: /park-policies describes a non-refundable deposit, 72-hour notice, and 10 days on holiday weekends. An older FAQ schema on that page describes a full refund minus $6 at 7+ days. /terms defers to Firefly. Use Firefly’s terms at booking time until the manager reconciles the copy.
 - Whether the published nightly and monthly rates remain the 2027 rates is not confirmed in the public copy.
 
 ## Optional

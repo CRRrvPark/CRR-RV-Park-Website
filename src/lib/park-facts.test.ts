@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { fixPublicCopy } from './public-copy-fixes.ts';
+import { EXTENDED_STAYS } from './availability.ts';
+
+const root = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
+
+function read(rel: string) {
+  return fs.readFileSync(path.join(root, rel), 'utf8');
+}
+
+describe('canonical park facts', () => {
+  it('uses Hays Rd and 109 sites in the identity module', () => {
+    const site = read('src/lib/site.ts');
+    assert.match(site, /export const STREET_ADDRESS = '14875 SW Hays Rd'/);
+    assert.equal(site.includes("STREET_ADDRESS = '14875 SW Hays Lane'"), false);
+    assert.match(site, /export const SITE_COUNT = 109/);
+    assert.match(site, /109-site RV park on the canyon rim/);
+  });
+
+  it('keeps homepage and area-guide meta descriptions in the 150–160 range', () => {
+    const site = read('src/lib/site.ts');
+    const home = site.match(/export const HOME_META_DESCRIPTION =\s*'([^']+)'/)?.[1];
+    const area = site.match(/export const AREA_GUIDE_META_DESCRIPTION =\s*'([^']+)'/)?.[1];
+    assert.ok(home, 'HOME_META_DESCRIPTION');
+    assert.ok(area, 'AREA_GUIDE_META_DESCRIPTION');
+    assert.ok(home.length >= 150 && home.length <= 160, `home meta ${home.length}`);
+    assert.ok(area.length >= 150 && area.length <= 160, `area-guide meta ${area.length}`);
+  });
+
+  it('keeps the extended-stays meta description in the 150–160 range', () => {
+    const description = `Monthly RV sites in Terrebonne, Oregon — ${EXTENDED_STAYS.monthlyRate}/month with full hookups through ${EXTENDED_STAYS.seasonEndLabel}. Near Smith Rock and Redmond. Apply for current winter availability.`;
+    assert.ok(description.length >= 150, String(description.length));
+    assert.ok(description.length <= 160, String(description.length));
+    assert.match(read('src/pages/extended-stays.astro'), /Near Smith Rock and Redmond/);
+  });
+
+  it('rewrites stale CMS address, site-count, and Firefly-deferral cancellation copy', () => {
+    const html = [
+      '14875 SW Hays Lane, Terrebonne',
+      'right onto SW Hays+Lane',
+      '113-site RV park with 113 sites',
+      '<p><strong>Cancellation Policy:</strong> Review the cancellation policy when booking. Policies vary by season. Firefly Reservations provides clear terms at time of booking.</p>',
+    ].join(' ');
+    const out = fixPublicCopy(html);
+    assert.equal(out.includes('Hays Lane'), false);
+    assert.equal(out.includes('Hays+Lane'), false);
+    assert.equal(out.includes('113-site'), false);
+    assert.equal(out.includes('113 sites'), false);
+    assert.match(out, /non-refundable/);
+    assert.match(out, /72 hours/);
+    assert.match(out, /\/park-policies/);
+  });
+
+  it('park-policies FAQ schema matches the 72-hour / holiday-weekend rule', () => {
+    const policies = read('src/pages/park-policies.astro');
+    assert.match(policies, /What is the cancellation policy\?/);
+    assert.match(policies, /non-refundable/);
+    assert.match(policies, /72 hours/);
+    assert.equal(policies.includes('full refund minus the $6'), false);
+    assert.equal(policies.includes('7 or more days'), false);
+  });
+
+  it('leaves no Hays Lane or 113-site strings in guest source besides rewrite needles', () => {
+    const skip = new Set([
+      'src/lib/public-copy-fixes.ts',
+      'src/lib/site.ts',
+      'src/lib/park-facts.test.ts',
+    ]);
+    const walk = (dir: string): string[] => {
+      const out: string[] = [];
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === '.git' || entry.name === '_Archive') continue;
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) out.push(...walk(full));
+        else if (/\.(astro|ts|tsx|mjs|txt|md)$/.test(entry.name)) out.push(full);
+      }
+      return out;
+    };
+    const offenders: string[] = [];
+    for (const file of walk(root)) {
+      const rel = path.relative(root, file).replaceAll('\\', '/');
+      if (skip.has(rel)) continue;
+      const text = fs.readFileSync(file, 'utf8');
+      if (text.includes('Hays Lane') || text.includes('Hays+Lane') || text.includes('113-site')) {
+        offenders.push(rel);
+      }
+    }
+    assert.deepEqual(offenders, []);
+  });
+});

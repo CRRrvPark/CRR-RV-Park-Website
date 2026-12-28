@@ -71,6 +71,21 @@ export function fixPublicCopy(input: string): string {
     /Through April 30, when many parks wind down, we stay open\s*[—–-]\s*/g,
     ''
   );
+
+  // Canonical street: SW Hays Rd (never Lane). Includes Google Maps query encoding.
+  s = s.replace(/Hays Lane/g, 'Hays Rd');
+  s = s.replace(/Hays\+Lane/g, 'Hays+Rd');
+  s = s.replace(/Hays%20Lane/gi, 'Hays%20Rd');
+
+  // Guest-facing site count is 109, not the older 113-unit Firefly report.
+  s = s.replace(/113-site/g, '109-site');
+  s = s.replace(/\b113 sites\b/g, '109 sites');
+
+  // /park-policies cancellation wording wins over the old Firefly-deferral copy.
+  s = s.replace(
+    /<p><strong>Cancellation Policy:<\/strong>\s*Review the cancellation policy when booking\.\s*Policies vary by season\.\s*Firefly Reservations provides clear terms at time of booking\.<\/p>/g,
+    '<p><strong>Cancellation Policy:</strong> Deposits are required and non-refundable. Cancel with more than 72 hours\' notice and you lose only the deposit; less than 72 hours requires full payment. Holiday weekends need 10 days\' notice. No refunds for early departures. See <a href="/park-policies">Park Policies</a>.</p>'
+  );
   s = stripInternalHtmlHref(s);
   return s;
 }

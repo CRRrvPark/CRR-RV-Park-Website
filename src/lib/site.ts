@@ -14,12 +14,14 @@ export const SITE_ORIGIN = 'https://crookedriverranchrv.com';
 export const SITE_NAME = 'Crooked River Ranch RV Park';
 export const PHONE_DISPLAY = '541-923-1441';
 export const PHONE_TEL = 'tel:+15419231441';
-export const STREET_ADDRESS = '14875 SW Hays Lane';
+export const STREET_ADDRESS = '14875 SW Hays Rd';
 export const ADDRESS_LOCALITY = 'Terrebonne';
 export const ADDRESS_REGION = 'OR';
 export const ADDRESS_POSTAL = '97760';
 export const GEO_LAT = 44.3485;
 export const GEO_LNG = -121.2055;
+/** Guest-facing site count. Do not use the older Firefly unit-report total (113). */
+export const SITE_COUNT = 109;
 
 export { FIREFLY_RESERVE_URL };
 
@@ -27,8 +29,25 @@ export { FIREFLY_RESERVE_URL };
 export const HOA_URL = 'https://www.crookedriverranch.com/';
 export const GOLF_COURSE_URL = 'https://www.crookedriverranchgc.com/';
 
-/** sameAs must be the same entity. Firefly is this park's reservation listing. */
-export const PARK_SAME_AS = [FIREFLY_RESERVE_URL];
+/**
+ * Google Knowledge Panel / reviews listing already stored as the canonical
+ * reviews URL in scripts/set-reviews-link.mjs. sameAs must be this park —
+ * never the HOA or golf-course sites.
+ */
+export const GOOGLE_LISTING_URL =
+  'https://www.google.com/search?q=crooked+river+ranch+rv+park&si=AL3DRZEsmMGCryMMFSHJ3StBhOdZ2-6yYkXd_doETEE1OR-qOaxz-Wa7jb_95ElogqVVpkGrvX3PFXXWIYQiDFelErQ9QQDbJjqpe8ig1hJV3mU4HLSnBpn_GB838KNAuGcAbLVBdoYGwl03XMluXbveXREDWKzs6g%3D%3D';
+
+/** sameAs must be the same entity. Only verified official URLs already in the repo. */
+export const PARK_SAME_AS = [FIREFLY_RESERVE_URL, GOOGLE_LISTING_URL];
+
+export const CAMPGROUND_DESCRIPTION =
+  '109-site RV park on the canyon rim of the Crooked River Gorge in Central Oregon. Full hookups, pull-throughs to 65 feet, adjacent golf course, local dining nearby. 15 minutes from Smith Rock State Park. Open year-round.';
+
+/** ~150–160 character guest meta descriptions (value prop + CTA, no truncation). */
+export const HOME_META_DESCRIPTION =
+  'Canyon-rim RV park in Terrebonne, Oregon — 15 minutes from Smith Rock. Full hookups, golf next door, monthly winter stays. Open year-round. Book direct.';
+export const AREA_GUIDE_META_DESCRIPTION =
+  'Explore Smith Rock climbing, Bend, Sisters, hiking, fishing, golf, and skiing from Crooked River Ranch RV Park — your canyon-rim basecamp in Central Oregon.';
 
 export const LOGO_PATH = '/brand/crr-logo.png';
 export const LOGO_LIGHT_PATH = '/brand/crr-logo-light.svg';
@@ -140,26 +159,29 @@ export function rewritePublicUrls<T>(value: T): T {
   return value;
 }
 
-export function enhanceSchemas(
-  schemas: Record<string, unknown>[],
-): Record<string, unknown>[] {
-  return schemas.map((schema) => {
-    const rewritten = rewritePublicUrls(schema);
-    const type = rewritten['@type'];
-    if (type === 'Organization' || type === 'Campground') {
-      const logo = typeof rewritten.logo === 'string' ? rewritten.logo : '';
-      const logoIsHero = /\/images\/hero\.(jpg|webp|png)$/i.test(logo);
-      return {
-        ...rewritten,
-        url: canonicalize(String(rewritten.url || SITE_ORIGIN)),
-        logo: logo && !logoIsHero ? canonicalize(logo) : absUrl(LOGO_PATH),
-        telephone: rewritten.telephone || '+1-541-923-1441',
-        sameAs: PARK_SAME_AS,
-        openingHours: rewritten.openingHours || 'Mo-Su 00:00-24:00',
-      };
+function rewriteParkFacts<T>(value: T): T {
+  if (typeof value === 'string') {
+    return value
+      .replace(/Hays Lane/g, 'Hays Rd')
+      .replace(/Hays\+Lane/g, 'Hays+Rd')
+      .replace(/113-site/g, '109-site')
+      .replace(/\b113 sites\b/g, '109 sites') as T;
+  }
+  if (Array.isArray(value)) return value.map((item) => rewriteParkFacts(item)) as T;
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = rewriteParkFacts(v);
     }
-    return rewritten;
-  });
+    return out as T;
+  }
+  return value;
+}
+
+function schemaTypes(type: unknown): string[] {
+  if (Array.isArray(type)) return type.map(String);
+  if (typeof type === 'string') return [type];
+  return [];
 }
 
 export const postalAddress = {
@@ -170,6 +192,103 @@ export const postalAddress = {
   postalCode: ADDRESS_POSTAL,
   addressCountry: 'US',
 };
+
+export function enhanceSchemas(
+  schemas: Record<string, unknown>[],
+): Record<string, unknown>[] {
+  return schemas.map((schema) => {
+    const rewritten = rewriteParkFacts(rewritePublicUrls(schema));
+    const types = schemaTypes(rewritten['@type']);
+    if (types.includes('Organization') || types.includes('Campground')) {
+      const logo = typeof rewritten.logo === 'string' ? rewritten.logo : '';
+      const logoIsHero = /\/images\/hero\.(jpg|webp|png)$/i.test(logo);
+      const enhanced: Record<string, unknown> = {
+        ...rewritten,
+        url: canonicalize(String(rewritten.url || SITE_ORIGIN)),
+        logo: logo && !logoIsHero ? canonicalize(logo) : absUrl(LOGO_PATH),
+        telephone: rewritten.telephone || '+1-541-923-1441',
+        address: postalAddress,
+        sameAs: PARK_SAME_AS,
+        openingHours: rewritten.openingHours || 'Mo-Su 00:00-24:00',
+      };
+      if (types.includes('Campground')) {
+        enhanced.numberOfRooms = SITE_COUNT;
+        if (typeof enhanced.description !== 'string' || !enhanced.description.trim()) {
+          enhanced.description = CAMPGROUND_DESCRIPTION;
+        }
+      }
+      return enhanced;
+    }
+    return rewritten;
+  });
+}
+
+export function breadcrumbList(
+  crumbs: { name: string; path: string }[],
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((crumb, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: crumb.name,
+      item: canonicalize(crumb.path),
+    })),
+  };
+}
+
+export function collectionPageSchema(opts: {
+  name: string;
+  description: string;
+  url: string;
+  items: { name: string; url?: string }[];
+}): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: opts.name,
+    description: opts.description,
+    url: canonicalize(opts.url),
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: opts.items.length,
+      itemListElement: opts.items.map((item, i) => {
+        const entry: Record<string, unknown> = {
+          '@type': 'ListItem',
+          position: i + 1,
+          name: item.name,
+        };
+        if (item.url) {
+          entry.url = /^https?:\/\//i.test(item.url) && !item.url.includes('crookedriverranchrv.com')
+            ? item.url
+            : canonicalize(item.url);
+        }
+        return entry;
+      }),
+    },
+  };
+}
+
+export function mapWebPageSchema(opts: {
+  name: string;
+  description: string;
+  url: string;
+}): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': ['WebPage', 'Map'],
+    name: opts.name,
+    description: opts.description,
+    url: canonicalize(opts.url),
+    about: {
+      '@type': 'Campground',
+      name: SITE_NAME,
+      numberOfRooms: SITE_COUNT,
+      address: postalAddress,
+    },
+  };
+}
 
 export function organizationSchema(): Record<string, unknown> {
   return {

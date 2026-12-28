@@ -3,7 +3,9 @@
  * reseed-park-sites-from-firefly.mjs
  *
  * Replaces the park_sites inventory with the authoritative list from the
- * Firefly Units Report (Total Units: 113). Fixes three problems the
+ * Firefly Units Report (historical total 113 units, including staff /
+ * camp-host rows). Guest-facing copy and schema use 109 sites. Fixes three
+ * problems the
  * earlier placeholder seed + Phase 1.5 addendum created:
  *
  *   1. Naming convention — owner's actual codes are `A1`, `B7`, `C13`,

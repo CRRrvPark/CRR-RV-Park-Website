@@ -14,11 +14,13 @@ import PageRenderer from '@components/PageRenderer.astro';
 import ParkFaq from '@components/ParkFaq.astro';
 import { serverClient } from '@lib/supabase';
 import {
+  AREA_GUIDE_META_DESCRIPTION,
   canonicalize,
   isFileRoutedSlug,
   MARKETING_SLUGS,
 } from '@lib/site';
 import { faqPageSchema } from '@lib/faq';
+import { fixPublicCopy } from '@lib/public-copy-fixes';
 
 export const prerender = true;
 
@@ -95,9 +97,11 @@ if (page.slug === 'book-now') {
   schemas.push(faqPageSchema(canonical));
 }
 
-const strongerDescription = page.slug === 'book-now' && page.meta_description
-  ? page.meta_description
-  : (page.meta_description ?? '');
+const strongerDescription = fixPublicCopy(
+  page.slug === 'area-guide'
+    ? AREA_GUIDE_META_DESCRIPTION
+    : (page.meta_description ?? ''),
+);
 ---
 <Base
   title={page.title}

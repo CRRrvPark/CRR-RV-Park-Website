@@ -9,7 +9,15 @@
  */
 
 import { EXTENDED_STAYS } from '@lib/availability';
-import { FIREFLY_RESERVE_URL, PHONE_DISPLAY, PHONE_TEL } from '@lib/site';
+import {
+  ADDRESS_LOCALITY,
+  ADDRESS_POSTAL,
+  ADDRESS_REGION,
+  FIREFLY_RESERVE_URL,
+  PHONE_DISPLAY,
+  PHONE_TEL,
+  STREET_ADDRESS,
+} from '@lib/site';
 import SiteLogo from '@components/SiteLogo.astro';
 
 const currentYear = new Date().getFullYear();
@@ -46,7 +54,7 @@ const currentYear = new Date().getFullYear();
         <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
         <a href="/book-now#contact-form">Send a message</a>
         <a href="/park-policies">Park Rules &amp; Policies</a>
-        <p style="margin-top:.4rem;">14875 SW Hays Lane<br>Terrebonne, OR 97760</p>
+        <p style="margin-top:.4rem;">{STREET_ADDRESS}<br>{ADDRESS_LOCALITY}, {ADDRESS_REGION} {ADDRESS_POSTAL}</p>
         <p style="margin-top:.6rem;">Check-in: 2:00 pm<br>Check-out: 12:00 pm</p>
       </div>
     </div>

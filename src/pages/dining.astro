@@ -10,7 +10,7 @@ import Base from '@layouts/Base.astro';
 import LocalPlaceCard from '@components/LocalPlaceCard.astro';
 import { getLocalPlaces } from '@lib/area-guide';
 import { isRouteHidden } from '@lib/site-visibility';
-import { applyPublicCache, canonicalize } from '@lib/site';
+import { applyPublicCache, breadcrumbList, canonicalize, collectionPageSchema } from '@lib/site';
 
 if (await isRouteHidden(Astro.url.pathname)) {
   return new Response('Not Found', { status: 404 });
@@ -41,8 +41,24 @@ const sections: { key: keyof typeof byCategory; label: string }[] = [
   { key: 'attraction', label: 'Attractions' },
   { key: 'other',      label: 'Other' },
 ];
+
+const schemas = [
+  breadcrumbList([
+    { name: 'Home', path: '/' },
+    { name: 'Dining', path: '/dining' },
+  ]),
+  collectionPageSchema({
+    name: title,
+    description,
+    url: canonical,
+    items: places.map((p) => ({
+      name: p.cached_data?.displayName?.text ?? p.name_override ?? 'Local place',
+      url: p.cached_data?.googleMapsUri ?? p.cached_data?.websiteUri,
+    })),
+  }),
+];
 ---
-<Base title={title} description={description} canonical={canonical}>
+<Base title={title} description={description} canonical={canonical} schemas={schemas}>
   <section class="page-hero compact">
     <div class="hero-bg" style="background:linear-gradient(135deg,#2c1810 0%,#5A3D25 100%);"></div>
     <div class="hero-overlay"></div>

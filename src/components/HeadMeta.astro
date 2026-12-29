@@ -42,7 +42,7 @@ const ogImageUrl = ogImage.startsWith('http')
   : absUrl(ogImage);
 
 // Cache-bust query for /styles/global.css.
-const CSS_VERSION = 17;
+const CSS_VERSION = 18;
 
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL
   ?? (typeof process !== 'undefined' ? process.env.PUBLIC_SUPABASE_URL : undefined);
@@ -55,7 +55,7 @@ try { if (supabaseUrl) supabaseOrigin = new URL(supabaseUrl).origin; } catch {}
 <title>{title}</title>
 <meta name="description" content={description}>
 <meta name="robots" content={robots}>
-<meta name="theme-color" content="#140C04">
+<meta name="theme-color" content="#F4EDE3">
 <meta name="geo.region" content="US-OR">
 <meta name="geo.placename" content="Terrebonne">
 {referrerPolicy && <meta name="referrer" content={referrerPolicy}>}
@@ -94,7 +94,7 @@ try { if (supabaseUrl) supabaseOrigin = new URL(supabaseUrl).origin; } catch {}
 <link rel="manifest" href="/site.webmanifest">
 
 <link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans-400-normal.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="/fonts/cormorant-garamond-300-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/fraunces-500-normal.woff2" crossorigin>
 {supabaseOrigin && (
   <>
     <link rel="dns-prefetch" href={supabaseOrigin} />

@@ -1,0 +1,29 @@
+---
+/**
+ * Hero availability bar. Collects dates + site type, then hands off to
+ * Firefly's live reservation calendar. Dates are a convenience for the
+ * guest; Firefly remains the source of truth for inventory.
+ */
+import { FIREFLY_RESERVE_URL } from '@lib/site';
+---
+<form class="avail-bar" id="check-availability" action={FIREFLY_RESERVE_URL} method="get">
+  <div class="avail-field">
+    <label for="avail-checkin">Check-in</label>
+    <input id="avail-checkin" name="arrival" type="date" required />
+  </div>
+  <div class="avail-field">
+    <label for="avail-checkout">Check-out</label>
+    <input id="avail-checkout" name="departure" type="date" required />
+  </div>
+  <div class="avail-field">
+    <label for="avail-type">Site type / rig</label>
+    <select id="avail-type" name="site">
+      <option value="">Any site</option>
+      <option value="full-hookup">Full hookup · up to 65 ft</option>
+      <option value="water-electric">Water &amp; electric · up to 50 ft</option>
+      <option value="tent-dry">Tent / dry camp</option>
+    </select>
+  </div>
+  <button class="btn-p avail-submit" type="submit">Check Availability</button>
+  <p class="avail-note">You’ll finish on Firefly’s live reservation calendar. $6 reservation fee. No surprise resort fees.</p>
+</form>

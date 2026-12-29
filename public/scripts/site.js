@@ -128,6 +128,49 @@
     });
   });
 
+  /* ---- CHECK AVAILABILITY → Firefly ---- */
+  const availForm = document.getElementById('check-availability');
+  if (availForm) {
+    const checkin = availForm.querySelector('#avail-checkin');
+    const checkout = availForm.querySelector('#avail-checkout');
+    const iso = (d) => d.toISOString().slice(0, 10);
+    const today = new Date();
+    const tomorrow = new Date(today.getTime() + 86400000);
+    const dayAfter = new Date(today.getTime() + 2 * 86400000);
+    if (checkin && !checkin.value) {
+      checkin.min = iso(today);
+      checkin.value = iso(tomorrow);
+    }
+    if (checkout && !checkout.value) {
+      checkout.min = iso(tomorrow);
+      checkout.value = iso(dayAfter);
+    }
+    if (checkin && checkout) {
+      checkin.addEventListener('change', () => {
+        checkout.min = checkin.value || iso(tomorrow);
+        if (checkout.value && checkout.value <= checkin.value) {
+          const next = new Date(checkin.value + 'T12:00:00');
+          next.setDate(next.getDate() + 1);
+          checkout.value = iso(next);
+        }
+      });
+    }
+    availForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const url = new URL(availForm.getAttribute('action'), window.location.origin);
+      const data = new FormData(availForm);
+      for (const [key, value] of data.entries()) {
+        if (value) url.searchParams.set(key, String(value));
+      }
+      const hop = document.createElement('a');
+      hop.href = url.toString();
+      hop.rel = 'noopener';
+      document.body.appendChild(hop);
+      hop.click();
+      hop.remove();
+    });
+  }
+
   /* ---- ACTIVE NAV LINK highlight ---- */
   const path = (window.location.pathname.replace(/\/+$/, '') || '/');
   document.querySelectorAll('.nav-links a:not(.nav-cta), .nav-tools a.nav-cta').forEach(a => {

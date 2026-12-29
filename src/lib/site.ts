@@ -14,12 +14,14 @@ export const SITE_ORIGIN = 'https://crookedriverranchrv.com';
 export const SITE_NAME = 'Crooked River Ranch RV Park';
 export const PHONE_DISPLAY = '541-923-1441';
 export const PHONE_TEL = 'tel:+15419231441';
-export const STREET_ADDRESS = '14875 SW Hays Rd';
+export const STREET_ADDRESS = '14875 Hays Rd';
 export const ADDRESS_LOCALITY = 'Terrebonne';
 export const ADDRESS_REGION = 'OR';
 export const ADDRESS_POSTAL = '97760';
+export const OFFICE_EMAIL = 'rvpark@crookedriverranch.com';
 export const GEO_LAT = 44.3485;
 export const GEO_LNG = -121.2055;
+export const FULL_ADDRESS = `${STREET_ADDRESS}, ${ADDRESS_LOCALITY}, ${ADDRESS_REGION} ${ADDRESS_POSTAL}`;
 /** Guest-facing site count. Do not use the older Firefly unit-report total (113). */
 export const SITE_COUNT = 109;
 
@@ -58,10 +60,16 @@ export const CAMPGROUND_DESCRIPTION =
   '109-site RV park on the canyon rim of the Crooked River Gorge in Central Oregon. Full hookups, pull-throughs to 65 feet, adjacent golf course, local dining nearby. 15 minutes from Smith Rock State Park. Open year-round.';
 
 /** ~150–160 character guest meta descriptions (value prop + CTA, no truncation). */
+export const HOME_TITLE = 'Crooked River Ranch RV Park | Terrebonne, Oregon';
 export const HOME_META_DESCRIPTION =
-  'Canyon-rim RV park in Terrebonne, Oregon — 15 minutes from Smith Rock. Full hookups, golf next door, monthly winter stays. Open year-round. Book direct.';
+  'Official site of Crooked River Ranch RV Park in Terrebonne, Oregon — 15 minutes from Smith Rock. Full hookups, golf next door, monthly stays. Book direct.';
 export const AREA_GUIDE_META_DESCRIPTION =
-  'Explore Smith Rock climbing, Bend, Sisters, hiking, fishing, golf, and skiing from Crooked River Ranch RV Park — your canyon-rim basecamp in Central Oregon.';
+  'Explore Smith Rock, Bend, Sisters, hiking, fishing, golf, and skiing from Crooked River Ranch RV Park, your canyon-rim basecamp in Terrebonne, Oregon.';
+export const SITE_ALTERNATE_NAMES = [
+  'Crooked River Ranch RV',
+  'Crooked River RV Park',
+  'Crooked River Ranch Campground',
+];
 
 export const LOGO_PATH = '/brand/crr-logo.png';
 export const LOGO_LIGHT_PATH = '/brand/crr-logo-light.svg';
@@ -178,6 +186,10 @@ function rewriteParkFacts<T>(value: T): T {
     return value
       .replace(/Hays Lane/g, 'Hays Rd')
       .replace(/Hays\+Lane/g, 'Hays+Rd')
+      .replace(/14875 SW Hays Rd/g, STREET_ADDRESS)
+      .replace(/14875\+SW\+Hays\+Rd/g, '14875+Hays+Rd')
+      .replace(/SW Hays Rd/g, 'Hays Rd')
+      .replace(/SW\+Hays\+Rd/g, 'Hays+Rd')
       .replace(/113-site/g, '109-site')
       .replace(/\b113 sites\b/g, '109 sites') as T;
   }
@@ -213,19 +225,27 @@ export function enhanceSchemas(
   return schemas.map((schema) => {
     const rewritten = rewriteParkFacts(rewritePublicUrls(schema));
     const types = schemaTypes(rewritten['@type']);
-    if (types.includes('Organization') || types.includes('Campground')) {
+    if (
+      types.includes('Organization') ||
+      types.includes('Campground') ||
+      types.includes('RVPark') ||
+      types.includes('LocalBusiness')
+    ) {
       const logo = typeof rewritten.logo === 'string' ? rewritten.logo : '';
       const logoIsHero = /\/images\/hero\.(jpg|webp|png)$/i.test(logo);
       const enhanced: Record<string, unknown> = {
         ...rewritten,
+        name: rewritten.name || SITE_NAME,
         url: canonicalize(String(rewritten.url || SITE_ORIGIN)),
         logo: logo && !logoIsHero ? canonicalize(logo) : absUrl(LOGO_PATH),
         telephone: rewritten.telephone || '+1-541-923-1441',
+        email: rewritten.email || OFFICE_EMAIL,
         address: postalAddress,
+        geo: rewritten.geo || { '@type': 'GeoCoordinates', latitude: GEO_LAT, longitude: GEO_LNG },
         sameAs: PARK_SAME_AS,
         openingHours: rewritten.openingHours || 'Mo-Su 00:00-24:00',
       };
-      if (types.includes('Campground')) {
+      if (types.includes('Campground') || types.includes('RVPark')) {
         enhanced.numberOfRooms = SITE_COUNT;
         if (typeof enhanced.description !== 'string' || !enhanced.description.trim()) {
           enhanced.description = CAMPGROUND_DESCRIPTION;
@@ -312,8 +332,58 @@ export function organizationSchema(): Record<string, unknown> {
     url: SITE_ORIGIN,
     logo: absUrl(LOGO_PATH),
     telephone: '+1-541-923-1441',
+    email: OFFICE_EMAIL,
     address: postalAddress,
     geo: { '@type': 'GeoCoordinates', latitude: GEO_LAT, longitude: GEO_LNG },
     sameAs: PARK_SAME_AS,
+  };
+}
+
+export function campgroundSchema(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': ['Campground', 'RVPark', 'LocalBusiness'],
+    name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAMES,
+    description: CAMPGROUND_DESCRIPTION,
+    url: SITE_ORIGIN,
+    telephone: '+1-541-923-1441',
+    email: OFFICE_EMAIL,
+    address: postalAddress,
+    geo: { '@type': 'GeoCoordinates', latitude: GEO_LAT, longitude: GEO_LNG },
+    checkinTime: '14:00',
+    checkoutTime: '12:00',
+    openingHours: 'Mo-Su 00:00-24:00',
+    logo: absUrl(LOGO_PATH),
+    image: absUrl('/images/hero.jpg'),
+    sameAs: PARK_SAME_AS,
+    amenityFeature: [
+      { '@type': 'LocationFeatureSpecification', name: 'Full Hookups', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Pull-Through Sites', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Swimming Pool', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Golf Course Adjacent', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Pet Friendly', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Local Dining Nearby', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Free Wi-Fi', value: true },
+    ],
+    priceRange: '$36-$62/night',
+    numberOfRooms: SITE_COUNT,
+    aggregateRating: { '@type': 'AggregateRating', ratingValue: '5.0', reviewCount: '200', bestRating: '5' },
+  };
+}
+
+export function websiteSchema(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAMES,
+    url: `${SITE_ORIGIN}/`,
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: SITE_ORIGIN,
+      logo: absUrl(LOGO_PATH),
+    },
   };
 }

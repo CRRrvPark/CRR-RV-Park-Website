@@ -15,7 +15,8 @@ function read(rel: string) {
 describe('canonical park facts', () => {
   it('uses Hays Rd and 109 sites in the identity module', () => {
     const site = read('src/lib/site.ts');
-    assert.match(site, /export const STREET_ADDRESS = '14875 SW Hays Rd'/);
+    assert.match(site, /export const STREET_ADDRESS = '14875 Hays Rd'/);
+    assert.equal(site.includes("STREET_ADDRESS = '14875 SW Hays Rd'"), false);
     assert.equal(site.includes("STREET_ADDRESS = '14875 SW Hays Lane'"), false);
     assert.match(site, /export const SITE_COUNT = 109/);
     assert.match(site, /109-site RV park on the canyon rim/);
@@ -32,10 +33,10 @@ describe('canonical park facts', () => {
   });
 
   it('keeps the extended-stays meta description in the 150–160 range', () => {
-    const description = `Monthly RV sites in Terrebonne, Oregon — ${EXTENDED_STAYS.monthlyRate}/month with full hookups through ${EXTENDED_STAYS.seasonEndLabel}. Near Smith Rock and Redmond. Apply for current winter availability.`;
+    const description = `Affordable monthly RV living in Central Oregon: ${EXTENDED_STAYS.monthlyRate}/month full hookups at Crooked River Ranch RV Park through ${EXTENDED_STAYS.seasonEndLabel}. Apply for winter availability.`;
     assert.ok(description.length >= 150, String(description.length));
     assert.ok(description.length <= 160, String(description.length));
-    assert.match(read('src/pages/extended-stays.astro'), /Near Smith Rock and Redmond/);
+    assert.match(read('src/pages/extended-stays.astro'), /Affordable monthly RV living in Central Oregon/);
   });
 
   it('rewrites stale CMS address, site-count, and Firefly-deferral cancellation copy', () => {
@@ -48,6 +49,9 @@ describe('canonical park facts', () => {
     const out = fixPublicCopy(html);
     assert.equal(out.includes('Hays Lane'), false);
     assert.equal(out.includes('Hays+Lane'), false);
+    const sw = fixPublicCopy('Turn right onto SW Hays Rd. Entrance at 14875 SW Hays Rd, Terrebonne, OR 97760.');
+    assert.equal(sw.includes('SW Hays'), false);
+    assert.match(sw, /14875 Hays Rd, Terrebonne, OR 97760/);
     assert.equal(out.includes('113-site'), false);
     assert.equal(out.includes('113 sites'), false);
     assert.match(out, /non-refundable/);
@@ -64,7 +68,7 @@ describe('canonical park facts', () => {
     assert.equal(policies.includes('7 or more days'), false);
   });
 
-  it('leaves no Hays Lane or 113-site strings in guest source besides rewrite needles', () => {
+  it('leaves no Hays Lane, SW Hays, or 113-site strings in guest source besides rewrite needles', () => {
     const skip = new Set([
       'src/lib/public-copy-fixes.ts',
       'src/lib/site.ts',
@@ -86,7 +90,13 @@ describe('canonical park facts', () => {
       const rel = path.relative(root, file).replaceAll('\\', '/');
       if (skip.has(rel)) continue;
       const text = fs.readFileSync(file, 'utf8');
-      if (text.includes('Hays Lane') || text.includes('Hays+Lane') || text.includes('113-site')) {
+      if (
+        text.includes('Hays Lane') ||
+        text.includes('Hays+Lane') ||
+        text.includes('113-site') ||
+        text.includes('SW Hays') ||
+        text.includes('SW+Hays')
+      ) {
         offenders.push(rel);
       }
     }

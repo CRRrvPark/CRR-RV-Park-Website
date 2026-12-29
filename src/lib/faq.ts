@@ -16,7 +16,7 @@ export const PARK_FAQ: FaqItem[] = [
   {
     question: 'Where is Crooked River Ranch RV Park?',
     answer:
-      '14875 SW Hays Rd, Terrebonne, Oregon 97760. The park sits on the Crooked River canyon rim in Central Oregon, about 15 minutes from Smith Rock State Park, near Redmond and a short drive from Bend and Sisters.',
+      '14875 Hays Rd, Terrebonne, OR 97760. The park sits on the Crooked River canyon rim in Central Oregon, about 15 minutes from Smith Rock State Park, near Redmond and a short drive from Bend and Sisters.',
   },
   {
     question: 'How do I reserve a site?',

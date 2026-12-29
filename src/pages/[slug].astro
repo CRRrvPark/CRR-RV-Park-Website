@@ -14,13 +14,14 @@ import PageRenderer from '@components/PageRenderer.astro';
 import ParkFaq from '@components/ParkFaq.astro';
 import { serverClient } from '@lib/supabase';
 import {
-  AREA_GUIDE_META_DESCRIPTION,
+  breadcrumbList,
   canonicalize,
   isFileRoutedSlug,
   MARKETING_SLUGS,
 } from '@lib/site';
 import { faqPageSchema } from '@lib/faq';
 import { fixPublicCopy } from '@lib/public-copy-fixes';
+import { pageSeo } from '@lib/seo-copy';
 
 export const prerender = true;
 
@@ -92,19 +93,24 @@ if (!page || page.is_draft) {
 }
 
 const canonical = canonicalize(page.canonical_url ?? `/${page.slug}`);
+const seo = pageSeo(page.slug);
 const schemas = Array.isArray(page.schemas) ? page.schemas as Record<string, unknown>[] : [];
 if (page.slug === 'book-now') {
   schemas.push(faqPageSchema(canonical));
 }
+if (!schemas.some((schema) => schema['@type'] === 'BreadcrumbList')) {
+  schemas.push(
+    breadcrumbList([
+      { name: 'Home', path: '/' },
+      { name: seo?.breadcrumb ?? page.title, path: `/${page.slug}` },
+    ]),
+  );
+}
 
-const strongerDescription = fixPublicCopy(
-  page.slug === 'area-guide'
-    ? AREA_GUIDE_META_DESCRIPTION
-    : (page.meta_description ?? ''),
-);
+const strongerDescription = fixPublicCopy(seo?.description ?? page.meta_description ?? '');
 ---
 <Base
-  title={page.title}
+  title={seo?.title ?? page.title}
   description={strongerDescription}
   canonical={canonical}
   ogImage={page.og_image ?? undefined}

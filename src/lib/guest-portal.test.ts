@@ -178,8 +178,12 @@ describe('photo, email, and reference helpers', () => {
 
 describe('guest portal review integrity and address', () => {
   it('keeps Hays Rd and the unfiltered Google reviews URL in park facts', () => {
-    assert.equal(STREET_ADDRESS, '14875 SW Hays Rd');
-    assert.match(FULL_ADDRESS, /14875 SW Hays Rd, Terrebonne, OR 97760/);
+    assert.equal(STREET_ADDRESS, '14875 Hays Rd');
+    assert.match(FULL_ADDRESS, /14875 Hays Rd, Terrebonne, OR 97760/);
+    assert.equal(FULL_ADDRESS.includes('SW Hays'), false);
+    const facts = read('src/lib/park-facts.ts');
+    assert.match(facts, /destination=14875\+Hays\+Rd/);
+    assert.equal(facts.includes('SW+Hays'), false);
     assert.match(GOOGLE_REVIEWS_URL, /google\.com\/search\?q=crooked\+river\+ranch\+rv\+park/);
     assert.equal(GOOGLE_REVIEWS_URL.includes('Hays Lane'), false);
   });

@@ -78,7 +78,7 @@ export const POST: APIRoute = async ({ request }) => {
       .maybeSingle();
     const newOrder = (last?.display_order ?? 90) + 10;
 
-    const canonicalUrl = `https://www.crookedriverranchrv.com/${body.slug}`;
+    const canonicalUrl = `https://crookedriverranchrv.com/${body.slug}`;
 
     const { data, error } = await sb.from('pages').insert({
       slug: body.slug,

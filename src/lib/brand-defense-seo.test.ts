@@ -66,6 +66,12 @@ describe('brand-defense SEO upgrades', () => {
     assert.equal(page.includes('year-round monthly'), false);
   });
 
+  it('adds the homepage extend-section monthly link even when the CMS heading is split', () => {
+    const puck = read('src/components/sections/PuckRenderer.astro');
+    assert.match(puck, /extend their stay/);
+    assert.match(puck, /href="\/extended-stays">monthly stays<\/a>/);
+  });
+
   it('301s trailing-slash public pages without touching / or /api', () => {
     const toml = read('netlify.toml');
     const edge = read('netlify/edge-functions/strip-trailing-slash.ts');

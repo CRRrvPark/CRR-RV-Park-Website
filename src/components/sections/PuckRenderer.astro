@@ -562,6 +562,11 @@ function zoneHtml(atoms: any[] | null): string {
                   {p.headlineItalic && <>{' '}<em>{p.headlineItalic}</em></>}
                 </h2>
                 {p.body && <div class="section-body" set:html={p.body} />}
+                {pageSlug === 'index' &&
+                  `${p.headline ?? ''} ${p.headlineItalic ?? ''}`.toLowerCase().includes('extend their stay') &&
+                  !(typeof p.body === 'string' && p.body.includes('href="/extended-stays"')) && (
+                    <p class="section-body">If you want a winter month on the canyon rim, see <a href="/extended-stays">monthly stays</a> for current rates and how to apply.</p>
+                  )}
               </>
             )}
             {features.length > 0 && (

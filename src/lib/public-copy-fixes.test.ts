@@ -79,3 +79,52 @@ describe('area guide CMS copy fixes', () => {
     assert.match(code, /Bend Ale Trail/);
   });
 });
+
+describe('retired saltwater pool copy', () => {
+  it('rewrites saltwater / salt-water / salt water pool phrasing to swimming pool', () => {
+    assert.equal(fixPublicCopy('cool off in the saltwater pool'), 'cool off in the swimming pool');
+    assert.equal(fixPublicCopy('cool off in the salt-water pool'), 'cool off in the swimming pool');
+    assert.equal(fixPublicCopy('cool off in the salt water pool'), 'cool off in the swimming pool');
+    assert.equal(fixPublicCopy('Saltwater Pool'), 'Swimming Pool');
+    assert.equal(fixPublicCopy('Saltwater pool (seasonal)'), 'Swimming pool (seasonal)');
+  });
+
+  it('keeps an existing seasonal qualifier instead of doubling it', () => {
+    assert.equal(
+      fixPublicCopy('Seasonal saltwater pool (May through September).'),
+      'Seasonal swimming pool (May through September).',
+    );
+    assert.equal(
+      fixPublicCopy('Swim in the seasonal saltwater pool'),
+      'Swim in the seasonal swimming pool',
+    );
+    assert.equal(fixPublicCopy('seasonal seasonal swimming pool'), 'seasonal swimming pool');
+  });
+
+  it('collapses saltwater swimming pool without leaving a double swimming', () => {
+    assert.equal(fixPublicCopy('Saltwater Swimming Pool'), 'Swimming Pool');
+    assert.equal(
+      fixPublicCopy('walk to the saltwater swimming pool'),
+      'walk to the swimming pool',
+    );
+    assert.equal(fixPublicCopy('swimming swimming pool'), 'swimming pool');
+  });
+
+  it('rewrites a leftover saltwater mention to swimming pool', () => {
+    assert.equal(fixPublicCopy('walk to the saltwater'), 'walk to the swimming pool');
+  });
+
+  it('rewrites amenity cards and JSON-LD names through fixPublicCopyDeep', () => {
+    const cms = {
+      cards: [{ name: 'Saltwater Pool', desc: 'Seasonal saltwater pool open for guests.' }],
+      amenityFeature: [{ name: 'Saltwater Swimming Pool', value: true }],
+    };
+    const out = fixPublicCopyDeep(cms);
+    assert.equal(out.cards[0].name, 'Swimming Pool');
+    assert.equal(out.cards[0].desc, 'Seasonal swimming pool open for guests.');
+    assert.equal(out.amenityFeature[0].name, 'Swimming Pool');
+    assert.equal(JSON.stringify(out).toLowerCase().includes('saltwater'), false);
+    assert.equal(JSON.stringify(out).toLowerCase().includes('salt-water'), false);
+    assert.equal(JSON.stringify(out).toLowerCase().includes('salt water'), false);
+  });
+});

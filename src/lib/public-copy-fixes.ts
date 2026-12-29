@@ -87,6 +87,9 @@ export function fixPublicCopy(input: string): string {
   s = s.replace(/113-site/g, '109-site');
   s = s.replace(/\b113 sites\b/g, '109 sites');
 
+  // Pool chemistry changed; rewrite leftover CMS / seed phrasing at render time.
+  s = rewriteRetiredSaltwaterPoolCopy(s);
+
   // /park-policies cancellation wording wins over the old Firefly-deferral copy.
   s = s.replace(
     /<p><strong>Cancellation Policy:<\/strong>\s*Review the cancellation policy when booking\.\s*Policies vary by season\.\s*Firefly Reservations provides clear terms at time of booking\.<\/p>/g,
@@ -138,6 +141,49 @@ function rewriteAreaGuidePassages(input: string): string {
   );
   s = s.replace(wrappedOrPlain(BEND_BREWERY_OLD), (match) =>
     match.includes('<p') ? `<p>${BEND_BREWERY_NEW}</p>` : BEND_BREWERY_NEW,
+  );
+  return s;
+}
+
+const SALTWATER = String.raw`salt[-\s]*water`;
+
+function preserveCopyCase(original: string, replacement: string): string {
+  const letters = original.replace(/[^A-Za-z]/g, '');
+  if (letters && letters === letters.toUpperCase()) return replacement.toUpperCase();
+  const words = original.trim().split(/\s+/);
+  const titleCase = words.every((word) => {
+    const first = word.match(/[A-Za-z]/)?.[0];
+    return !first || first === first.toUpperCase();
+  });
+  if (titleCase) return replacement.replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
+  if (original[0] && original[0] === original[0].toUpperCase()) {
+    return replacement.charAt(0).toUpperCase() + replacement.slice(1);
+  }
+  return replacement;
+}
+
+function rewriteRetiredSaltwaterPoolCopy(input: string): string {
+  let s = input;
+  s = s.replace(new RegExp(String.raw`\bseasonal\s+${SALTWATER}\s+swimming\s+pool\b`, 'gi'), (match) =>
+    preserveCopyCase(match, 'seasonal swimming pool'),
+  );
+  s = s.replace(new RegExp(String.raw`\b${SALTWATER}\s+swimming\s+pool\b`, 'gi'), (match) =>
+    preserveCopyCase(match, 'swimming pool'),
+  );
+  s = s.replace(new RegExp(String.raw`\bseasonal\s+${SALTWATER}\s+pool\b`, 'gi'), (match) =>
+    preserveCopyCase(match, 'seasonal swimming pool'),
+  );
+  s = s.replace(new RegExp(String.raw`\b${SALTWATER}\s+pool\b`, 'gi'), (match) =>
+    preserveCopyCase(match, 'swimming pool'),
+  );
+  s = s.replace(new RegExp(String.raw`\b${SALTWATER}\b`, 'gi'), (match) =>
+    preserveCopyCase(match, 'swimming pool'),
+  );
+  s = s.replace(/\bseasonal\s+seasonal\s+swimming\s+pool\b/gi, (match) =>
+    preserveCopyCase(match, 'seasonal swimming pool'),
+  );
+  s = s.replace(/\bswimming\s+swimming\s+pool\b/gi, (match) =>
+    preserveCopyCase(match, 'swimming pool'),
   );
   return s;
 }

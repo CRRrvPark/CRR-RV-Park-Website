@@ -23,6 +23,7 @@ import AvailabilityBanner from '@components/AvailabilityBanner.astro';
 import FireflyHandoff from '@components/FireflyHandoff.astro';
 import { EXTENDED_STAYS } from '@lib/availability';
 import { canonicalize, enhanceSchemas, isProductionDeploy } from '@lib/site';
+import { fixPublicCopy, fixPublicCopyDeep } from '@lib/public-copy-fixes';
 
 export interface Props {
   title: string;
@@ -57,14 +58,16 @@ const {
 const canonicalUrl = canonicalize(canonical);
 const productionAnalytics = isProductionDeploy();
 const loadTrackers = !noAnalytics && productionAnalytics;
-const enhanced = enhanceSchemas(schemas);
+const publicTitle = fixPublicCopy(title);
+const publicDescription = fixPublicCopy(description);
+const enhanced = enhanceSchemas(fixPublicCopyDeep(schemas));
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <HeadMeta
-    title={title}
-    description={description}
+    title={publicTitle}
+    description={publicDescription}
     canonical={canonicalUrl}
     ogImage={ogImage}
     heroImagePreload={heroImagePreload}

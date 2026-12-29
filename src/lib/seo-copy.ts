@@ -39,7 +39,7 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   amenities: {
     title: 'RV Park Amenities in Terrebonne, Oregon | Crooked River Ranch RV Park',
     description:
-      'Amenities at Crooked River Ranch RV Park in Terrebonne, Oregon: saltwater pool, golf next door, Wi-Fi, courts, playground, dog run, bathhouse, EV charging.',
+      'Amenities at Crooked River Ranch RV Park in Terrebonne, Oregon: swimming pool, golf next door, Wi-Fi, courts, playground, dog run, bathhouse, EV charging.',
     breadcrumb: 'Amenities',
     h1: { line1: 'Canyon-rim amenities', line2: 'for every stay.' },
   },

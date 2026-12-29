@@ -9,6 +9,7 @@
 
 import { FILE_ROUTE_SLUGS } from 'virtual:file-route-slugs';
 import { FIREFLY_RESERVE_URL } from './availability';
+import { fixPublicCopyDeep } from './public-copy-fixes';
 
 export const SITE_ORIGIN = 'https://crookedriverranchrv.com';
 export const SITE_NAME = 'Crooked River Ranch RV Park';
@@ -250,7 +251,7 @@ export function enhanceSchemas(
   schemas: Record<string, unknown>[],
 ): Record<string, unknown>[] {
   return schemas.map((schema) => {
-    const rewritten = rewriteParkFacts(rewritePublicUrls(schema));
+    const rewritten = fixPublicCopyDeep(rewriteParkFacts(rewritePublicUrls(schema)));
     const types = schemaTypes(rewritten['@type']);
     if (
       types.includes('Organization') ||

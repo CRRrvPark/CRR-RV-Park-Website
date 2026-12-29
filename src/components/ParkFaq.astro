@@ -15,7 +15,7 @@ import { PARK_FAQ } from '@lib/faq';
         <details class="park-faq-item">
           <summary>{item.question}</summary>
           <p>{item.answer}{item.href && (
-            <> <a href={item.href}>Learn more</a></>
+            <> <a href={item.href}>{item.linkLabel ?? 'Learn more'}</a></>
           )}</p>
         </details>
       ))}

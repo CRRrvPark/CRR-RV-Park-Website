@@ -40,8 +40,9 @@
   SECRETS_SCAN_OMIT_PATHS = "NETLIFY-DEPLOY.md,HANDOFF-TO-NEXT-SESSION.md,CHECKIN.md,SETUP.md,README.md,RUNBOOK.md,SPEC-PHASE-1.md"
 
 # Pretty URLs 301 /book-now → /book-now/ and looped SSR /park-map against
-# slash-stripping redirects. Off, with Astro trailingSlash: 'ignore', so
-# /park-map and /park-map/ both 200.
+# slash-stripping redirects. Off, with Astro trailingSlash: 'ignore'.
+# Trailing-slash 301s live in netlify/edge-functions/strip-trailing-slash.ts
+# because a Netlify /page/ → /page redirect matches both URLs and loops.
 [build.processing.html]
   pretty_urls = false
 

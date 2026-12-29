@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { EXTENDED_STAY_FAQ, extendedStayFaqSchema } from './extended-stays-faq.ts';
+import { PAGE_SEO } from './seo-copy.ts';
+
+const root = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
+
+function read(rel: string) {
+  return fs.readFileSync(path.join(root, rel), 'utf8');
+}
+
+describe('brand-defense SEO upgrades', () => {
+  it('keeps the owner address and the nine existing sameAs URLs', () => {
+    const site = read('src/lib/site.ts');
+    assert.match(site, /export const STREET_ADDRESS = '14875 Hays Rd'/);
+    assert.match(site, /PARK_SAME_AS = \[/);
+    assert.match(site, /https:\/\/www\.facebook\.com\/CRRanch/);
+    assert.equal(site.includes('instagram.com'), false);
+    const sameAsBlock = site.slice(site.indexOf('export const PARK_SAME_AS'), site.indexOf('export const CAMPGROUND_DESCRIPTION'));
+    const urls = sameAsBlock.match(/https?:\/\/[^'"\s]+|[A-Z_]+_URL/g) ?? [];
+    assert.equal(urls.length, 9);
+  });
+
+  it('adds homepage Organization alternateName without changing /guest', () => {
+    const home = read('src/pages/index.astro');
+    const guest = read('src/pages/guest.astro');
+    const site = read('src/lib/site.ts');
+    assert.match(home, /alternateName: SITE_ALTERNATE_NAMES/);
+    assert.equal(guest.includes('alternateName'), false);
+    const orgFn = site.slice(site.indexOf('export function organizationSchema'), site.indexOf('export function campgroundSchema'));
+    assert.equal(orgFn.includes('alternateName'), false);
+  });
+
+  it('updates the golf-course title and rewrites GolfCourse telephone to the pro shop', () => {
+    assert.equal(
+      PAGE_SEO['golf-course'].title,
+      'Crooked River Ranch Golf Course | Next to Crooked River Ranch RV Park',
+    );
+    const site = read('src/lib/site.ts');
+    assert.match(site, /types\.includes\('GolfCourse'\)/);
+    assert.match(site, /telephone: '541-923-6343'/);
+    assert.match(site, /key === '@id'/);
+    assert.match(site, /@id': `\$\{SITE_ORIGIN\}\/#campground`/);
+  });
+
+  it('keeps extended-stays FAQ schema aligned with the visible questions', () => {
+    const page = read('src/pages/extended-stays.astro');
+    const faq = read('src/lib/extended-stays-faq.ts');
+    const schema = extendedStayFaqSchema('https://crookedriverranchrv.com/extended-stays');
+    assert.equal(schema['@type'], 'FAQPage');
+    assert.match(page, /EXTENDED_STAY_FAQ\.map/);
+    for (const item of EXTENDED_STAY_FAQ) {
+      assert.match(faq, new RegExp(item.question.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    }
+    JSON.parse(JSON.stringify(schema));
+    assert.match(page, /'@type': \['Campground', 'RVPark'\]/);
+    assert.match(page, /price: '850'/);
+    assert.match(page, /price: '800'/);
+    assert.match(page, /href="\/park-policies"/);
+    assert.match(page, /href="\/amenities"/);
+    assert.match(page, /href="\/golf-course"/);
+    assert.match(page, /href="\/area-guide"/);
+    assert.equal(page.includes('year-round monthly'), false);
+  });
+
+  it('301s trailing-slash public pages without touching / or /api', () => {
+    const toml = read('netlify.toml');
+    const edge = read('netlify/edge-functions/strip-trailing-slash.ts');
+    assert.match(edge, /Response\.redirect\(url, 301\)/);
+    assert.match(edge, /pathname\.endsWith\('\/'\)/);
+    assert.match(edge, /\/api\/\*/);
+    assert.equal(toml.includes('from = "/*/"'), false);
+    assert.equal(toml.includes('from = "/extended-stays/"'), false);
+    assert.match(toml, /pretty_urls = false/);
+    assert.match(toml, /from = "\/book-now.html"[\s\S]*?to = "\/book-now"/);
+    assert.match(toml, /from = "\/extended-stays.html"[\s\S]*?to = "\/extended-stays"/);
+  });
+});

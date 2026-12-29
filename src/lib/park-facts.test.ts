@@ -32,11 +32,15 @@ describe('canonical park facts', () => {
     assert.ok(area.length >= 150 && area.length <= 160, `area-guide meta ${area.length}`);
   });
 
-  it('keeps the extended-stays meta description in the 150–160 range', () => {
-    const description = `Affordable monthly RV living in Central Oregon: ${EXTENDED_STAYS.monthlyRate}/month full hookups at Crooked River Ranch RV Park through ${EXTENDED_STAYS.seasonEndLabel}. Apply for winter availability.`;
-    assert.ok(description.length >= 150, String(description.length));
-    assert.ok(description.length <= 160, String(description.length));
-    assert.match(read('src/pages/extended-stays.astro'), /Affordable monthly RV living in Central Oregon/);
+  it('uses the brand monthly title and keeps the winter rates in the meta description', () => {
+    const page = read('src/pages/extended-stays.astro');
+    assert.match(page, /Monthly RV Stays at Crooked River Ranch RV Park \| Terrebonne, OR/);
+    assert.match(page, /Monthly RV stays at Crooked River Ranch RV Park/);
+    assert.match(page, /\$\{ES\.monthlyRate\}\/month full hookups/);
+    assert.match(page, /\$\{ES\.ownerMonthlyRate\} for property owners/);
+    assert.equal(page.includes('7-site'), false);
+    assert.equal(page.includes('A1–A7'), false);
+    assert.equal(page.includes('year-round monthly'), false);
   });
 
   it('rewrites stale CMS address, site-count, and Firefly-deferral cancellation copy', () => {

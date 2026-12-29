@@ -38,9 +38,10 @@ function fileRouteSlugsPlugin() {
 // edge cache handle them (see netlify.toml Cache-Control headers).
 export default defineConfig({
   site: 'https://crookedriverranchrv.com',
-  // 'ignore' so SSR routes like /park-map and /park-map/ both 200.
+  // 'ignore' so SSR routes like /park-map and /park-map/ both reach Astro.
   // Canonical tags still strip the slash via canonicalize(). Do not pair
-  // this with a Netlify /*/ 301 — that loops against pretty URLs.
+  // this with a Netlify /*/ 301 — that loops. Slash 301s are handled by
+  // netlify/edge-functions/strip-trailing-slash.ts.
   trailingSlash: 'ignore',
   output: 'server',
   adapter: netlify(),

@@ -167,8 +167,16 @@ function rewriteString(value: string): string {
     .replace(/\.html(?=["'/]|$)/g, '');
 }
 
-export function rewritePublicUrls<T>(value: T): T {
+export function rewritePublicUrls<T>(value: T, key?: string): T {
   if (typeof value === 'string') {
+    // Entity @id values keep their fragment (e.g. /#campground). canonicalize()
+    // strips hashes, which would collapse the park node onto the homepage URL.
+    if (key === '@id' && value.includes('crookedriverranchrv.com')) {
+      return value
+        .replace(/https:\/\/www\.crookedriverranchrv\.com/g, SITE_ORIGIN)
+        .replace(/http:\/\/www\.crookedriverranchrv\.com/g, SITE_ORIGIN)
+        .replace(/http:\/\/crookedriverranchrv\.com/g, SITE_ORIGIN) as T;
+    }
     if (value.includes('crookedriverranchrv.com') || value.endsWith('.html')) {
       if (/^https?:\/\//.test(value) || value.startsWith('/')) {
         try {
@@ -185,7 +193,7 @@ export function rewritePublicUrls<T>(value: T): T {
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      out[k] = rewritePublicUrls(v);
+      out[k] = rewritePublicUrls(v, k);
     }
     return out as T;
   }
@@ -263,6 +271,12 @@ export function enhanceSchemas(
         }
       }
       return enhanced;
+    }
+    if (types.includes('GolfCourse')) {
+      return {
+        ...rewritten,
+        telephone: '541-923-6343',
+      };
     }
     return rewritten;
   });
@@ -354,6 +368,7 @@ export function campgroundSchema(): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': ['Campground', 'RVPark', 'LocalBusiness'],
+    '@id': `${SITE_ORIGIN}/#campground`,
     name: SITE_NAME,
     alternateName: SITE_ALTERNATE_NAMES,
     description: CAMPGROUND_DESCRIPTION,

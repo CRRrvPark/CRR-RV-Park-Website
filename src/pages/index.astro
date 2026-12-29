@@ -15,6 +15,7 @@ import {
   websiteSchema,
   HOME_META_DESCRIPTION,
   HOME_TITLE,
+  SITE_ALTERNATE_NAMES,
 } from '@lib/site';
 import { faqPageSchema } from '@lib/faq';
 
@@ -26,7 +27,7 @@ const heroImagePreload = "/images/hero.webp";
 
 const schemas = [
   campgroundSchema(),
-  organizationSchema(),
+  { ...organizationSchema(), alternateName: SITE_ALTERNATE_NAMES },
   websiteSchema(),
   faqPageSchema(canonical),
 ];

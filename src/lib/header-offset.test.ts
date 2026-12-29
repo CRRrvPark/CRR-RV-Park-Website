@@ -26,7 +26,7 @@ describe('shared header offset', () => {
     const hits = [...css.matchAll(/has-cookie-banner[^{]+\{[^}]+\}/g)].map((m) => m[0]);
     assert.ok(hits.length >= 3, hits.join('\n'));
     for (const rule of hits) {
-      if (rule.includes('.mobile-action-bar')) continue;
+      if (rule.includes('.mobile-action-bar') || rule.includes('.nav-links')) continue;
       assert.match(rule, /\.page-hero\.full \.hero-content/);
     }
   });

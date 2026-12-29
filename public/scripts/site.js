@@ -159,9 +159,13 @@
       e.preventDefault();
       const url = new URL(availForm.getAttribute('action'), window.location.origin);
       const data = new FormData(availForm);
-      for (const [key, value] of data.entries()) {
-        if (value) url.searchParams.set(key, String(value));
-      }
+      const arrival = String(data.get('arrival') || '');
+      const departure = String(data.get('departure') || '');
+      const site = String(data.get('site') || '');
+      if (arrival) url.searchParams.set('ArrivalDate', arrival);
+      if (departure) url.searchParams.set('DepartureDate', departure);
+      if (site === 'tent-dry') url.searchParams.set('UnitType', 'T');
+      else if (site === 'full-hookup' || site === 'water-electric') url.searchParams.set('UnitType', 'RV');
       const hop = document.createElement('a');
       hop.href = url.toString();
       hop.rel = 'noopener';

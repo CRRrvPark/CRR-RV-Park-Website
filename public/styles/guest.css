@@ -145,7 +145,13 @@
 .gp-btn-primary:hover{background:var(--gp-terra-deep);}
 .gp-btn-forest{background:var(--gp-forest);color:var(--gp-canvas);flex:1;}
 .gp-btn-ghost{background:transparent;color:var(--gp-forest);border-color:var(--gp-line);flex:1;}
-.gp-btn:disabled{opacity:.6;cursor:wait;}
+.gp-btn:disabled{opacity:.72;cursor:wait;}
+.gp-spinner{
+  width:1.05rem;height:1.05rem;border-radius:50%;
+  border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+  animation:gp-spin .7s linear infinite;flex:none;
+}
+@keyframes gp-spin{to{transform:rotate(360deg);}}
 .gp-btn-row{display:flex;gap:.6rem;}
 .gp-card > .gp-btn + .gp-btn{margin-top:.55rem;}
 @media(max-width:420px){
@@ -241,18 +247,27 @@
 
 .gp-success{
   background:var(--gp-white);border:1px solid var(--gp-line);border-radius:var(--gp-radius);
-  box-shadow:var(--gp-shadow);padding:2rem 1.25rem;text-align:center;
+  box-shadow:var(--gp-shadow);padding:2.1rem 1.2rem 1.6rem;text-align:center;
 }
-.gp-success h1,.gp-success h2{font-family:var(--gp-serif);font-weight:300;font-size:2rem;margin:.4rem 0 .5rem;}
-.gp-success p{color:var(--gp-muted);margin:0 0 1rem;}
+.gp-success h1,.gp-success h2{
+  font-family:var(--gp-serif);font-weight:300;font-size:2.05rem;line-height:1.15;
+  margin:.7rem 0 .55rem;
+}
+.gp-success p{color:var(--gp-muted);margin:0 0 1rem;font-size:1.02rem;line-height:1.45;}
 .gp-success-mark{
-  width:56px;height:56px;border-radius:50%;margin:0 auto;display:grid;place-items:center;
+  width:72px;height:72px;border-radius:50%;margin:0 auto;display:grid;place-items:center;
   background:var(--gp-forest);color:var(--gp-canvas);
 }
 .gp-ref{
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;
-  color:var(--gp-forest)!important;font-weight:500;font-size:1.05rem;
+  color:var(--gp-forest)!important;font-weight:600;font-size:1.2rem;margin-bottom:.7rem!important;
 }
+.gp-again{
+  appearance:none;background:none;border:0;padding:.35rem .2rem;margin-top:.15rem;
+  color:var(--gp-muted);font:inherit;font-size:.88rem;text-decoration:underline;
+  cursor:pointer;min-height:44px;
+}
+.gp-again:hover,.gp-again:focus-visible{color:var(--gp-forest);}
 
 .gp-install{
   display:flex;align-items:flex-start;gap:.75rem;

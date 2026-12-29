@@ -3,6 +3,7 @@
  *
  * Email to the office is the source of truth. A best-effort insert into
  * `guest_requests` runs when Supabase is configured and the table exists.
+ * Duplicate taps reuse the original reference and do not send a second email.
  */
 
 import type { APIRoute } from 'astro';
@@ -11,22 +12,12 @@ import {
   clientIp,
   createRateLimiter,
   formRecord,
-  formatRequestEmail,
   jsonRecord,
-  makeReferenceId,
-  mailUnavailableMessage,
-  parseGuestRequest,
   RATE_LIMIT_MAX,
   RATE_LIMIT_WINDOW_MS,
-  replyToFromContact,
 } from '@lib/guest-portal';
-import { readGuestPhoto, tryInsertGuestRequest } from '@lib/guest-portal-server';
-import {
-  MailNotConfiguredError,
-  guestOfficeInbox,
-  mailFrom,
-  sendOfficeEmail,
-} from '@lib/send-attachment-email';
+import { readGuestPhoto } from '@lib/guest-portal-server';
+import { submitGuestRequest } from '@lib/guest-portal-submit';
 
 export const prerender = false;
 
@@ -60,39 +51,12 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
-    const parsed = parseGuestRequest(record);
-    if (!parsed.ok) return json({ error: parsed.error }, parsed.status);
-    if (parsed.honeypot) {
-      return json({ ok: true, referenceId: makeReferenceId('request') });
-    }
-
-    const referenceId = makeReferenceId('request');
-    const letter = formatRequestEmail(parsed.value, referenceId, Boolean(photo));
-
-    try {
-      await sendOfficeEmail({
-        to: guestOfficeInbox(),
-        from: mailFrom(),
-        replyTo: replyToFromContact(parsed.value.contact),
-        subject: letter.subject,
-        html: letter.html,
-        text: letter.text,
-        attachments: photo
-          ? [{ filename: photo.filename, content: photo.bytes, contentType: photo.mime }]
-          : undefined,
-      });
-    } catch (err) {
-      if (err instanceof MailNotConfiguredError) {
-        return json({ error: mailUnavailableMessage() }, 503);
-      }
-      throw err;
-    }
-
-    const stored = await tryInsertGuestRequest(referenceId, parsed.value, Boolean(photo));
+    const result = await submitGuestRequest(record, photo);
+    if (!result.ok) return json({ error: result.error }, result.status);
     return json({
       ok: true,
-      referenceId,
-      stored: stored === 'saved',
+      referenceId: result.referenceId,
+      stored: result.stored,
     });
   } catch (err) {
     return handleError(err);

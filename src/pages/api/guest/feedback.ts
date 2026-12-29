@@ -2,7 +2,8 @@
  * POST /api/guest/feedback — direct office messages from the Guest Portal.
  *
  * Public Google reviews are never collected here. Email is the source of
- * truth; Supabase `guest_feedback` is best-effort.
+ * truth; Supabase `guest_feedback` is best-effort. Duplicate taps reuse the
+ * original reference and do not send a second office email.
  */
 
 import type { APIRoute } from 'astro';
@@ -11,22 +12,11 @@ import {
   clientIp,
   createRateLimiter,
   formRecord,
-  formatFeedbackEmail,
   jsonRecord,
-  makeReferenceId,
-  mailUnavailableMessage,
-  parseGuestFeedback,
   RATE_LIMIT_MAX,
   RATE_LIMIT_WINDOW_MS,
-  replyToFromContact,
 } from '@lib/guest-portal';
-import { tryInsertGuestFeedback } from '@lib/guest-portal-server';
-import {
-  MailNotConfiguredError,
-  guestOfficeInbox,
-  mailFrom,
-  sendOfficeEmail,
-} from '@lib/send-attachment-email';
+import { submitGuestFeedback } from '@lib/guest-portal-submit';
 
 export const prerender = false;
 
@@ -51,36 +41,12 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
-    const parsed = parseGuestFeedback(record);
-    if (!parsed.ok) return json({ error: parsed.error }, parsed.status);
-    if (parsed.honeypot) {
-      return json({ ok: true, referenceId: makeReferenceId('feedback') });
-    }
-
-    const referenceId = makeReferenceId('feedback');
-    const letter = formatFeedbackEmail(parsed.value, referenceId);
-
-    try {
-      await sendOfficeEmail({
-        to: guestOfficeInbox(),
-        from: mailFrom(),
-        replyTo: replyToFromContact(parsed.value.contact),
-        subject: letter.subject,
-        html: letter.html,
-        text: letter.text,
-      });
-    } catch (err) {
-      if (err instanceof MailNotConfiguredError) {
-        return json({ error: mailUnavailableMessage() }, 503);
-      }
-      throw err;
-    }
-
-    const stored = await tryInsertGuestFeedback(referenceId, parsed.value);
+    const result = await submitGuestFeedback(record);
+    if (!result.ok) return json({ error: result.error }, result.status);
     return json({
       ok: true,
-      referenceId,
-      stored: stored === 'saved',
+      referenceId: result.referenceId,
+      stored: result.stored,
     });
   } catch (err) {
     return handleError(err);

@@ -14,6 +14,7 @@
 import { serverClient } from './supabase';
 import { getHiddenPageSlugs } from './site-visibility';
 import { googlePlacePhotoUrl, isUsableGooglePlaceId, resolvePlacePhotoSrc } from './place-photo';
+import { fixPublicCopyDeep } from './public-copy-fixes';
 
 const SUPABASE_CONFIGURED = Boolean(
   import.meta.env.PUBLIC_SUPABASE_URL ??
@@ -185,7 +186,7 @@ export async function getThingsToDo(): Promise<ThingToDo[]> {
       .eq('is_published', true)
       .order('display_order', { ascending: true })
       .order('title', { ascending: true });
-    return (data ?? []) as ThingToDo[];
+    return fixPublicCopyDeep((data ?? []) as ThingToDo[]);
   } catch (err) {
     console.warn('[area-guide] getThingsToDo failed:', err);
     return [];
@@ -202,7 +203,7 @@ export async function getThingBySlug(slug: string): Promise<ThingToDo | null> {
       .eq('slug', slug)
       .eq('is_published', true)
       .maybeSingle();
-    return (data as ThingToDo) ?? null;
+    return data ? fixPublicCopyDeep(data as ThingToDo) : null;
   } catch (err) {
     console.warn(`[area-guide] getThingBySlug(${slug}) failed:`, err);
     return null;
@@ -235,7 +236,7 @@ export async function getParkSites(): Promise<ParkSite[]> {
       .eq('is_published', true)
       .order('loop', { ascending: true })
       .order('site_number', { ascending: true });
-    return (data ?? []) as ParkSite[];
+    return fixPublicCopyDeep((data ?? []) as ParkSite[]);
   } catch (err) {
     console.warn('[area-guide] getParkSites failed:', err);
     return [];
@@ -257,7 +258,7 @@ export async function getParkSiteByCode(siteNumber: string): Promise<ParkSite | 
       .eq('site_number', siteNumber)
       .eq('is_published', true)
       .maybeSingle();
-    return (data as ParkSite) ?? null;
+    return data ? fixPublicCopyDeep(data as ParkSite) : null;
   } catch (err) {
     console.warn(`[area-guide] getParkSiteByCode failed for ${siteNumber}:`, err);
     return null;

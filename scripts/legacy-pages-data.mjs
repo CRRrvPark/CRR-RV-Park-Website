@@ -226,7 +226,7 @@ export default [
           props: {
             label: 'A Typical Golf Trip',
             body:
-              '<h3 style="font-size:1.3rem;margin-bottom:1rem;">Morning</h3><p>Roll out of your rig, grab coffee, and walk to the first tee. 7:30 am tee time on an empty course. The sun is hitting the far rim of the gorge.</p><h3 style="font-size:1.3rem;margin-top:2rem;margin-bottom:1rem;">Afternoon</h3><p>Back at the park by noon. Grab lunch at a nearby restaurant, then cool off in the saltwater pool. Sit by the gazebo and plan tomorrow\'s round.</p><h3 style="font-size:1.3rem;margin-top:2rem;margin-bottom:1rem;">Evening</h3><p>Dinner at a local restaurant, Oregon beer, canyon sunset. Then back to your base camp for an evening of relaxation.</p>',
+              '<h3 style="font-size:1.3rem;margin-bottom:1rem;">Morning</h3><p>Roll out of your rig, grab coffee, and walk to the first tee. 7:30 am tee time on an empty course. The sun is hitting the far rim of the gorge.</p><h3 style="font-size:1.3rem;margin-top:2rem;margin-bottom:1rem;">Afternoon</h3><p>Back at the park by noon. Grab lunch at a nearby restaurant, then cool off in the swimming pool. Sit by the gazebo and plan tomorrow\'s round.</p><h3 style="font-size:1.3rem;margin-top:2rem;margin-bottom:1rem;">Evening</h3><p>Dinner at a local restaurant, Oregon beer, canyon sunset. Then back to your base camp for an evening of relaxation.</p>',
             image: '/images/golf_bridge.jpg',
             imagePosition: 'right',
             imageWidth: 984,
@@ -498,7 +498,7 @@ export default [
             headline: 'Park together.',
             headlineItalic: 'Stay connected.',
             body:
-              "<p>You can book adjacent sites so your group stays connected. Subject to availability so book early! (many guests book a year in advance). The saltwater pool, gazebo, courts, and nearby restaurants are all steps away. Whether it's a family reunion, annual guys trip, or RV club rally, you've got space to gather and amenities to enjoy together.</p><p>The canyon setting keeps the vibe calm and focused on what matters—time with people you picked to be here. No anonymous campground crowds. It's your group, your sites, your trip.</p>",
+              "<p>You can book adjacent sites so your group stays connected. Subject to availability so book early! (many guests book a year in advance). The swimming pool, gazebo, courts, and nearby restaurants are all steps away. Whether it's a family reunion, annual guys trip, or RV club rally, you've got space to gather and amenities to enjoy together.</p><p>The canyon setting keeps the vibe calm and focused on what matters—time with people you picked to be here. No anonymous campground crowds. It's your group, your sites, your trip.</p>",
             image: '/images/gazebo_fall.jpg',
             imagePosition: 'right',
             imageWidth: 1400,
@@ -552,7 +552,7 @@ export default [
           props: {
             label: "What's Included",
             body:
-              '<h3 style="margin-bottom:1rem;">Full Hookup Sites</h3><p>50-amp and 30-amp power. Full water and sewer. Pull-throughs up to 65 feet. No separate fees for group sites—just book the nights you need.</p><h3 style="margin-top:2rem;margin-bottom:1rem;">Amenities for Groups</h3><ul style="margin-left:1.5rem;line-height:1.8;"><li>Saltwater pool (seasonal)</li><li>Gazebo and picnic areas</li><li>Tennis and pickleball courts</li><li>Playground for kids</li><li>Golf course (group rates available)</li><li>Local restaurants for food and drinks</li><li>Dog run for pets</li></ul><h3 style="margin-top:2rem;margin-bottom:1rem;">Group Perks</h3><p>Discounted group rates on nightly hookup fees. Guaranteed adjacent site layout. Golf course green fee discounts for groups. Reserved amenity access during peak times.</p>',
+              '<h3 style="margin-bottom:1rem;">Full Hookup Sites</h3><p>50-amp and 30-amp power. Full water and sewer. Pull-throughs up to 65 feet. No separate fees for group sites—just book the nights you need.</p><h3 style="margin-top:2rem;margin-bottom:1rem;">Amenities for Groups</h3><ul style="margin-left:1.5rem;line-height:1.8;"><li>Swimming pool (seasonal)</li><li>Gazebo and picnic areas</li><li>Tennis and pickleball courts</li><li>Playground for kids</li><li>Golf course (group rates available)</li><li>Local restaurants for food and drinks</li><li>Dog run for pets</li></ul><h3 style="margin-top:2rem;margin-bottom:1rem;">Group Perks</h3><p>Discounted group rates on nightly hookup fees. Guaranteed adjacent site layout. Golf course green fee discounts for groups. Reserved amenity access during peak times.</p>',
             image: '/images/pool_aerial.jpg',
             imagePosition: 'right',
             imageWidth: 1400,
@@ -609,7 +609,7 @@ export default [
     slug: 'amenities',
     title: 'RV Park Amenities | Pool, Golf, Dining | Crooked River Ranch',
     meta_description:
-      'RV park amenities at Crooked River Ranch: saltwater pool, 18-hole golf course, free Wi-Fi, tennis, pickleball, playground, dog run, and EV charging.',
+      'RV park amenities at Crooked River Ranch: swimming pool, 18-hole golf course, free Wi-Fi, tennis, pickleball, playground, dog run, and EV charging.',
     canonical_url: 'https://www.crookedriverranchrv.com/amenities',
     og_image: 'https://www.crookedriverranchrv.com/images/pool_aerial.jpg',
     hero_preload: '/images/pool_aerial.webp',
@@ -619,7 +619,7 @@ export default [
         '@type': 'Campground',
         name: 'Crooked River Ranch RV Park',
         description:
-          'Full hookup RV sites with saltwater pool, adjacent 18-hole golf course, local dining, tennis and pickleball courts, playground, and dog run at Crooked River Ranch.',
+          'Full hookup RV sites with swimming pool, adjacent 18-hole golf course, local dining, tennis and pickleball courts, playground, and dog run at Crooked River Ranch.',
         url: 'https://www.crookedriverranchrv.com/amenities',
         telephone: '+1-541-923-1441',
         address: {
@@ -631,7 +631,7 @@ export default [
           addressCountry: 'US',
         },
         amenityFeature: [
-          { '@type': 'LocationFeatureSpecification', name: 'Saltwater Swimming Pool', value: true },
+          { '@type': 'LocationFeatureSpecification', name: 'Swimming Pool', value: true },
           { '@type': 'LocationFeatureSpecification', name: '18-Hole Golf Course Adjacent', value: true },
           { '@type': 'LocationFeatureSpecification', name: 'Full Hookups (30/50 Amp)', value: true },
           { '@type': 'LocationFeatureSpecification', name: 'Pull-Through Sites to 65 feet', value: true },
@@ -681,7 +681,7 @@ export default [
             cards: [
               { icon: '⛳', name: 'Golf Course', desc: '18-hole course on the canyon rim, walking distance from your site. Discounted green fees for park guests. Practice green and pro shop on property.' },
               { icon: '🍺', name: 'Local Dining', desc: 'Restaurants and bars nearby within the community. Craft beer, food, and drinks. Open year-round for guests and the public.' },
-              { icon: '🏊', name: 'Saltwater Pool', desc: 'Seasonal saltwater pool (May through September). Heated water, shallow area for kids, sun deck. Included with your site.' },
+              { icon: '🏊', name: 'Swimming Pool', desc: 'Seasonal swimming pool (May through September). Heated water, shallow area for kids, sun deck. Included with your site.' },
               { icon: '🎾', name: 'Tennis & Pickleball', desc: 'Court space for both sports. Equipment rental available. Leagues and casual play throughout the year.' },
               { icon: '🏀', name: 'Basketball & Volleyball', desc: 'Courts on property for pick-up games and organized play. Used year-round; most active in summer months.' },
               { icon: '🛝', name: 'Playground', desc: 'Equipment and open space for kids. Fenced area, shaded spots, within sight of most sites.' },
@@ -716,7 +716,7 @@ export default [
             headline: 'Summer days and',
             headlineItalic: 'family fun.',
             body:
-              "<p>The saltwater pool opens in May and stays warm through September. It's heated, which means comfortable swimming even on cool spring and fall days. The shallow end is perfect for kids; the deeper end is good for laps.</p><p>The sun deck and surrounding area give you space to relax between swims. Bring a book, watch the canyon, or talk with neighbors. It's the kind of amenity that brings people together—kids playing, adults catching up, everyone staying cool.</p><p>Beyond the pool, the courts are busy most evenings. Tennis, pickleball, basketball, volleyball—all available. The playground keeps kids occupied, and the dog run lets your pets burn off energy.</p>",
+              "<p>The swimming pool opens in May and stays warm through September. It's heated, which means comfortable swimming even on cool spring and fall days. The shallow end is perfect for kids; the deeper end is good for laps.</p><p>The sun deck and surrounding area give you space to relax between swims. Bring a book, watch the canyon, or talk with neighbors. It's the kind of amenity that brings people together—kids playing, adults catching up, everyone staying cool.</p><p>Beyond the pool, the courts are busy most evenings. Tennis, pickleball, basketball, volleyball—all available. The playground keeps kids occupied, and the dog run lets your pets burn off energy.</p>",
             image: '/images/pool.jpg',
             imagePosition: 'left',
             imageWidth: 1400,

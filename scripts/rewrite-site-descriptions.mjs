@@ -10,8 +10,8 @@
  *
  *   "32 foot RV site beneath the canopy of 2 old trees. Relax
  *   in your site just feet away from the golf course. Let the
- *   kids run in the grass, play catch, or walk to the saltwater
- *   swimming pool. As the sun's setting light plays through the
+ *   kids run in the grass, play catch, or walk to the swimming
+ *   pool. As the sun's setting light plays through the
  *   leaves in the evening, breathe in the fresh air and let
  *   life's stress fade to distant memory."
  *
@@ -71,7 +71,7 @@ function describeT(site) {
     "shade trees scattered through the loop, and just enough quiet that " +
     "you'll hear the wind shift through the leaves. Set up the camp chairs, " +
     "let the kids run between sites, and wander over to the gazebo, the " +
-    "saltwater pool, or the courts whenever you feel like it. As the day winds " +
+    "swimming pool, or the courts whenever you feel like it. As the day winds " +
     "down, the sunset slips slow over the canyon rim and the air cools just " +
     "enough to remind you you're in the high desert. No hookups at the site " +
     "itself, but the park's Wi-Fi reaches the loop — so it's just the canopy " +
@@ -88,7 +88,7 @@ function describeA(site) {
     lengthBit +
     "tucked beneath mature shade trees with the canyon-rim gazebo across the " +
     "open green. Hook up to power and water, set the picnic table where the " +
-    "light's right, and the park's saltwater pool, courts, dog run, and golf " +
+    "light's right, and the park's swimming pool, courts, dog run, and golf " +
     "course are all an easy walk away. Let the kids play catch in the grass " +
     "between sites, watch the long evening light filter through the leaves, " +
     "breathe in the high-desert air, and let the stress of the road fade " +

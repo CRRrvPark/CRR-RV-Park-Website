@@ -1,7 +1,18 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { GOOGLE_REVIEWS_URL, PHONE_DISPLAY, PHONE_TEL } from '@lib/park-facts';
 import { FEEDBACK_TOPICS, HONEYPOT_FIELD, type FeedbackTopicId } from '@lib/guest-portal-options';
-import { IconCheck, IconExternal, IconStar } from './icons';
+import {
+  guestSubmitFingerprint,
+  IDEMPOTENCY_FIELD,
+  nextIdempotencyKey,
+} from '@lib/guest-submit-client';
+import { IconExternal, IconStar } from './icons';
+import {
+  GuestSendButton,
+  GuestSubmitError,
+  GuestSubmitSuccess,
+  guestSubmitError,
+} from './GuestSubmitStatus';
 
 interface SubmitResult {
   ok: boolean;
@@ -13,28 +24,64 @@ export function FeedbackTab() {
   const [topic, setTopic] = useState<FeedbackTopicId | ''>('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
+  const sendingRef = useRef(false);
+  const idempotencyRef = useRef<{ fingerprint: string; key: string } | null>(null);
+
+  function resetForm() {
+    sendingRef.current = false;
+    idempotencyRef.current = null;
+    setBusy(false);
+    setResult(null);
+    setTopic('');
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setResult(null);
+    if (sendingRef.current) return;
+    sendingRef.current = true;
     setBusy(true);
+    setResult(null);
+
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const fingerprint = guestSubmitFingerprint([
+      String(data.get('topic') || ''),
+      String(data.get('guestName') || ''),
+      String(data.get('contact') || ''),
+      String(data.get('message') || ''),
+      String(data.get('siteNumber') || ''),
+    ]);
+    idempotencyRef.current = nextIdempotencyKey(idempotencyRef.current, fingerprint);
+    data.set(IDEMPOTENCY_FIELD, idempotencyRef.current.key);
+
     try {
       const res = await fetch('/api/guest/feedback', {
         method: 'POST',
-        body: new FormData(event.currentTarget),
+        body: data,
       });
-      const data = (await res.json().catch(() => ({}))) as SubmitResult & { error?: string };
+      const payload = (await res.json().catch(() => ({}))) as SubmitResult & { error?: string };
       if (!res.ok) {
-        setResult({ ok: false, error: data.error || 'Could not send your message. Please call the office.' });
+        sendingRef.current = false;
+        setBusy(false);
+        setResult({
+          ok: false,
+          error: guestSubmitError('Could not send your message.', payload.error),
+        });
         return;
       }
-      setResult({ ok: true, referenceId: data.referenceId });
-      event.currentTarget.reset();
+      setResult({ ok: true, referenceId: payload.referenceId });
+      form.reset();
       setTopic('');
     } catch {
-      setResult({ ok: false, error: `Network error. Please call ${PHONE_DISPLAY}.` });
-    } finally {
+      sendingRef.current = false;
       setBusy(false);
+      setResult({ ok: false, error: `Network error. Please call ${PHONE_DISPLAY}.` });
+    }
+  }
+
+  function onFormKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+    if (sendingRef.current && event.key === 'Enter') {
+      event.preventDefault();
     }
   }
 
@@ -58,19 +105,19 @@ export function FeedbackTab() {
       </a>
 
       {result?.ok ? (
-        <div className="gp-success">
-          <span className="gp-success-mark">
-            <IconCheck />
-          </span>
-          <h2>Message received</h2>
-          <p>We read every note. Keep this reference if you need to follow up.</p>
-          <p className="gp-ref">{result.referenceId}</p>
-          <button type="button" className="gp-btn gp-btn-primary" onClick={() => setResult(null)}>
-            Send another message
-          </button>
-        </div>
+        <GuestSubmitSuccess
+          title="Message received — thank you!"
+          referenceId={result.referenceId}
+          againLabel="Send another message"
+          onAgain={resetForm}
+        />
       ) : (
-        <form className="gp-form gp-card" onSubmit={(e) => void onSubmit(e)} data-clarity-mask="true">
+        <form
+          className="gp-form gp-card"
+          onSubmit={(e) => void onSubmit(e)}
+          onKeyDown={onFormKeyDown}
+          data-clarity-mask="true"
+        >
           <h2 className="gp-form-title">Message the office or share feedback</h2>
           <p className="gp-form-lede">Good or bad, we read every note. This stays with the park — it is not a public review.</p>
 
@@ -112,11 +159,9 @@ export function FeedbackTab() {
             <textarea name="message" required minLength={8} rows={5} placeholder="Ask a question or tell us how the stay is going." />
           </label>
 
-          {result?.error && <p className="gp-error" role="alert">{result.error}</p>}
+          {result?.error && <GuestSubmitError message={result.error} />}
 
-          <button type="submit" className="gp-btn gp-btn-primary" disabled={busy}>
-            {busy ? 'Sending…' : 'Send to the office'}
-          </button>
+          <GuestSendButton busy={busy} idleLabel="Send to the office" />
           <p className="gp-fine">
             Prefer to talk? Call <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>.
           </p>

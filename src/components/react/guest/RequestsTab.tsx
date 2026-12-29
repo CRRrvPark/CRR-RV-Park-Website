@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { PHONE_DISPLAY, PHONE_TEL } from '@lib/park-facts';
 import {
   HONEYPOT_FIELD,
@@ -8,7 +8,18 @@ import {
   type RequestCategoryId,
   type UrgencyId,
 } from '@lib/guest-portal-options';
-import { IconCamera, IconCheck, IconClose, IconPhone } from './icons';
+import {
+  guestSubmitFingerprint,
+  IDEMPOTENCY_FIELD,
+  nextIdempotencyKey,
+} from '@lib/guest-submit-client';
+import { IconCamera, IconClose, IconPhone } from './icons';
+import {
+  GuestSendButton,
+  GuestSubmitError,
+  GuestSubmitSuccess,
+  guestSubmitError,
+} from './GuestSubmitStatus';
 
 interface SubmitResult {
   ok: boolean;
@@ -24,6 +35,8 @@ export function RequestsTab() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const sendingRef = useRef(false);
+  const idempotencyRef = useRef<{ fingerprint: string; key: string } | null>(null);
 
   function onPhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -51,46 +64,82 @@ export function RequestsTab() {
     if (fileRef.current) fileRef.current.value = '';
   }
 
+  function resetForm() {
+    sendingRef.current = false;
+    idempotencyRef.current = null;
+    setBusy(false);
+    setResult(null);
+    setCategory('');
+    setUrgency('');
+    clearPhoto();
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setResult(null);
+    if (sendingRef.current) return;
+    sendingRef.current = true;
     setBusy(true);
+    setResult(null);
+
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const photo = data.get('photo');
+    const photoPart =
+      photo instanceof File && photo.size > 0 ? `${photo.name}:${photo.size}:${photo.lastModified}` : '';
+    const fingerprint = guestSubmitFingerprint([
+      String(data.get('category') || ''),
+      String(data.get('urgency') || ''),
+      String(data.get('guestName') || ''),
+      String(data.get('contact') || ''),
+      String(data.get('description') || ''),
+      String(data.get('siteNumber') || ''),
+      photoPart,
+    ]);
+    idempotencyRef.current = nextIdempotencyKey(idempotencyRef.current, fingerprint);
+    data.set(IDEMPOTENCY_FIELD, idempotencyRef.current.key);
+
     try {
       const res = await fetch('/api/guest/request', {
         method: 'POST',
-        body: new FormData(event.currentTarget),
+        body: data,
       });
-      const data = (await res.json().catch(() => ({}))) as SubmitResult & { error?: string };
+      const payload = (await res.json().catch(() => ({}))) as SubmitResult & { error?: string };
       if (!res.ok) {
-        setResult({ ok: false, error: data.error || 'Could not send your request. Please call the office.' });
+        sendingRef.current = false;
+        setBusy(false);
+        setResult({
+          ok: false,
+          error: guestSubmitError('Could not send your request.', payload.error),
+        });
         return;
       }
-      setResult({ ok: true, referenceId: data.referenceId });
-      event.currentTarget.reset();
+      setResult({ ok: true, referenceId: payload.referenceId });
+      form.reset();
       setCategory('');
       setUrgency('');
       clearPhoto();
     } catch {
-      setResult({ ok: false, error: `Network error. Please call ${PHONE_DISPLAY}.` });
-    } finally {
+      sendingRef.current = false;
       setBusy(false);
+      setResult({ ok: false, error: `Network error. Please call ${PHONE_DISPLAY}.` });
+    }
+  }
+
+  function onFormKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+    if (sendingRef.current && event.key === 'Enter') {
+      event.preventDefault();
     }
   }
 
   if (result?.ok) {
     return (
       <div className="gp-stack">
-        <div className="gp-success">
-          <span className="gp-success-mark">
-            <IconCheck />
-          </span>
-          <h1>Request sent</h1>
-          <p>The office has your note. Keep this reference if you call to follow up.</p>
-          <p className="gp-ref">{result.referenceId}</p>
-          <button type="button" className="gp-btn gp-btn-primary" onClick={() => setResult(null)}>
-            Send another request
-          </button>
-        </div>
+        <GuestSubmitSuccess
+          title="Request received — thank you!"
+          referenceId={result.referenceId}
+          againLabel="Send another request"
+          onAgain={resetForm}
+        />
       </div>
     );
   }
@@ -103,7 +152,12 @@ export function RequestsTab() {
         <p>Tell us what’s going on. We’ll get it to the office.</p>
       </header>
 
-      <form className="gp-form" onSubmit={(e) => void onSubmit(e)} data-clarity-mask="true">
+      <form
+        className="gp-form"
+        onSubmit={(e) => void onSubmit(e)}
+        onKeyDown={onFormKeyDown}
+        data-clarity-mask="true"
+      >
         <input className="gp-honeypot" type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" />
 
         <fieldset className="gp-fieldset" data-clarity-mask="true">
@@ -193,11 +247,9 @@ export function RequestsTab() {
           />
         </div>
 
-        {result?.error && <p className="gp-error" role="alert">{result.error}</p>}
+        {result?.error && <GuestSubmitError message={result.error} />}
 
-        <button type="submit" className="gp-btn gp-btn-primary" disabled={busy}>
-          {busy ? 'Sending…' : 'Send to the office'}
-        </button>
+        <GuestSendButton busy={busy} idleLabel="Send to the office" />
         <a className="gp-text-link" href={PHONE_TEL}>
           <IconPhone size={16} />
           Or call {PHONE_DISPLAY}

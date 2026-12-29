@@ -200,6 +200,7 @@ describe('guest portal review integrity and address', () => {
     const feedback = read('src/components/react/guest/FeedbackTab.tsx');
     assert.match(feedback, /GOOGLE_REVIEWS_URL/);
     assert.match(feedback, /Leave a Google Review/);
+    assert.match(feedback, /data-clarity-mask="true"/);
   });
 
   it('floats the Privacy Choices banner above the mobile tab bar', () => {

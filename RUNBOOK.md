@@ -128,6 +128,7 @@ Guests can report a maintenance issue or send the office a private note from the
 3. Optional photo attachments come through on maintenance requests (5 MB max)
 4. A short reference ID is in the subject (e.g. `CRR-R-A1B2C3`)
 5. If the `guest_requests` / `guest_feedback` tables exist in Supabase, a copy is stored there. Apply `supabase/migrations/20261228_guest_portal.sql` when you want that. The email still sends if the tables are missing.
+6. Repeat taps of the same message reuse the original reference and do **not** send a second office email. The Guest Portal stores a short-lived idempotency key and content hash in the Netlify Blobs store `guest-portal-dedupe` (about 5 minutes). If that store is unavailable, the email still sends.
 
 Urgent water/power issues: guests are told to call **541-923-1441**.
 

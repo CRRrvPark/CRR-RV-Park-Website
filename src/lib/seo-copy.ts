@@ -108,12 +108,12 @@ export const LANDING_PAGES: Record<string, LandingPageCopy> = {
     h1Line1: 'RV park near',
     h1Line2: 'Smith Rock.',
     heroSub:
-      'Crooked River Ranch RV Park is the closest full-hookup option to Smith Rock State Park — about 15 minutes from the canyon rim in Terrebonne.',
+      'Crooked River Ranch RV Park is a full-hookup base about 15 minutes from Smith Rock State Park, on the canyon rim in Terrebonne.',
     heroImage: '/images/smith_rock.jpg',
     heroAlt: 'Smith Rock State Park near Crooked River Ranch RV Park in Terrebonne, Oregon',
     introHeading: 'Camp close to Smith Rock, with hookups.',
     intro: [
-      'Smith Rock State Park is one of Central Oregon’s best-known climbing and hiking destinations. It does not permit RV camping. The park has walk-in tent camping at the Bivy, with limited sites, no hookups, and no dump facilities.',
+      'Smith Rock State Park is a Central Oregon climbing and hiking destination. It does not permit RV camping. The park has walk-in tent camping at the Bivy, with limited sites, no hookups, and no dump facilities.',
       'Crooked River Ranch RV Park sits on the Crooked River canyon rim at 14875 Hays Rd, Terrebonne, OR 97760. Guests use it as a full-hookup base for Smith Rock climbing, the Crooked River Loop, Misery Ridge, and nearby canyon trails.',
     ],
     sections: [
@@ -136,7 +136,7 @@ export const LANDING_PAGES: Record<string, LandingPageCopy> = {
       {
         question: 'Can I camp overnight at Smith Rock in an RV?',
         answer:
-          'No. Smith Rock State Park does not permit RV camping. Crooked River Ranch RV Park is the closest full-hookup option, about 15 minutes away.',
+          'No. Smith Rock State Park does not permit RV camping. Crooked River Ranch RV Park is a full-hookup base about 15 minutes away.',
       },
       {
         question: 'How far is the RV park from Smith Rock?',
@@ -176,7 +176,7 @@ export const LANDING_PAGES: Record<string, LandingPageCopy> = {
     heroAlt: 'Canyon rim campsites at Crooked River Ranch RV Park near Redmond, Oregon',
     introHeading: 'A canyon-rim campground a short drive from Redmond.',
     intro: [
-      'Crooked River Ranch RV Park is in Terrebonne, Oregon, not inside Redmond city limits. The area guide lists Redmond at about 15 minutes from the park. Roberts Field in Redmond is the closest commercial airport.',
+      'Crooked River Ranch RV Park is in Terrebonne, Oregon, not inside Redmond city limits. The area guide lists Redmond at about 15 minutes from the park. Roberts Field in Redmond is the region’s commercial airport.',
       'Guests who search for camping near Redmond use the park for full hookups, pull-throughs, golf next door, and a quieter canyon setting than an in-town lot. Nightly rates, monthly winter stays, and live availability are on the reservations page.',
     ],
     sections: [

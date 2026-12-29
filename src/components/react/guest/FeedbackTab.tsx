@@ -6,6 +6,7 @@ import {
   IDEMPOTENCY_FIELD,
   nextIdempotencyKey,
 } from '@lib/guest-submit-client';
+import { trackGuestMetric } from '@lib/guest-metrics-client';
 import { IconExternal, IconStar } from './icons';
 import {
   GuestSendButton,
@@ -69,6 +70,7 @@ export function FeedbackTab() {
         });
         return;
       }
+      trackGuestMetric('feedback_submitted');
       setResult({ ok: true, referenceId: payload.referenceId });
       form.reset();
       setTopic('');

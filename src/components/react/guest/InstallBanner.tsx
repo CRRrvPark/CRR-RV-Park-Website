@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { trackGuestMetric } from '@lib/guest-metrics-client';
 import { IconClose, IconDownload } from './icons';
 
 const DISMISS_KEY = 'crr-guest-install-dismissed';
@@ -36,13 +37,16 @@ export function InstallBanner() {
     }
     if (isStandalone()) return;
 
-    setIos(isIosDevice());
+    const iosDevice = isIosDevice();
+    setIos(iosDevice);
     setHidden(false);
+    if (iosDevice) trackGuestMetric('ios_install_help_viewed');
 
     const onPrompt = (event: Event) => {
       event.preventDefault();
       setDeferred(event as BeforeInstallPromptEvent);
       setHidden(false);
+      trackGuestMetric('install_prompt_shown');
     };
     window.addEventListener('beforeinstallprompt', onPrompt);
     return () => window.removeEventListener('beforeinstallprompt', onPrompt);
@@ -61,7 +65,8 @@ export function InstallBanner() {
     if (!deferred) return;
     await deferred.prompt();
     try {
-      await deferred.userChoice;
+      const choice = await deferred.userChoice;
+      trackGuestMetric(choice.outcome === 'accepted' ? 'install_prompt_accepted' : 'install_prompt_dismissed');
     } catch {
       /* ignore */
     }

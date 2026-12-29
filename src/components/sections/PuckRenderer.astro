@@ -21,6 +21,7 @@ import { fixPublicCopyDeep } from '@lib/public-copy-fixes';
 import { getRegionMapPins, REGION_PIN_CATEGORIES, type RegionPin } from '@lib/area-guide';
 import RegionMap from '@components/RegionMap.astro';
 import { FIREFLY_RESERVE_URL, PHONE_DISPLAY, PHONE_TEL } from '@lib/site';
+import { pageSeo } from '@lib/seo-copy';
 
 export interface Props {
   pageSlug: string;
@@ -414,6 +415,16 @@ function zoneHtml(atoms: any[] | null): string {
         const firstHeadingAtom = hasZones && Array.isArray(heroMainZone)
           ? heroMainZone.find((a) => a && a.type === 'EditableHeading')
           : null;
+        const seoH1 = pageSeo(pageSlug)?.h1;
+        if (seoH1 && firstHeadingAtom?.props) {
+          firstHeadingAtom.props.text = seoH1.line1;
+          firstHeadingAtom.props.line2Italic = seoH1.line2;
+          firstHeadingAtom.props.inlineItalic = '';
+        }
+        if (seoH1?.eyebrow && hasZones && Array.isArray(heroMainZone)) {
+          const eyebrowAtom = heroMainZone.find((a) => a && a.type === 'EditableEyebrow');
+          if (eyebrowAtom?.props) eyebrowAtom.props.text = seoH1.eyebrow;
+        }
         const firstHeadingText = firstHeadingAtom && firstHeadingAtom.props ? firstHeadingAtom.props.text : undefined;
         const pageAlts = {
           index: 'Full hookup RV sites on the Crooked River canyon rim at Crooked River Ranch RV Park in Terrebonne, Oregon',
@@ -458,10 +469,10 @@ function zoneHtml(atoms: any[] | null): string {
                 } />
               ) : (
                 <>
-                  {p.eyebrow && <div class="hero-eyebrow">{p.eyebrow}</div>}
+                  {(seoH1?.eyebrow || p.eyebrow) && <div class="hero-eyebrow">{seoH1?.eyebrow || p.eyebrow}</div>}
                   <h1 class="hero-hl">
-                    {p.headlineLine1}
-                    {p.headlineLine2Italic && <><br /><em>{p.headlineLine2Italic}</em></>}
+                    {seoH1?.line1 || p.headlineLine1}
+                    {(seoH1?.line2 || p.headlineLine2Italic) && <><br /><em>{seoH1?.line2 || p.headlineLine2Italic}</em></>}
                   </h1>
                   {p.subtitle && <div class="hero-sub" set:html={p.subtitle} />}
                   <div class="hero-ctas">

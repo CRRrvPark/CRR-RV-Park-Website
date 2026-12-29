@@ -12,7 +12,7 @@ import Base from '@layouts/Base.astro';
 import GoogleMap, { type Pin } from '@components/GoogleMap.astro';
 import { getThingBySlug, CATEGORY_LABELS } from '@lib/area-guide';
 import { resolvePlacePhotoSrc } from '@lib/place-photo';
-import { applyPublicCache } from '@lib/site';
+import { applyPublicCache, breadcrumbList, canonicalize } from '@lib/site';
 
 const { slug } = Astro.params;
 if (!slug) return Astro.redirect('/things-to-do', 302);
@@ -36,9 +36,16 @@ const pins: Pin[] =
 
 const title = `${thing.title} | Things to Do near Crooked River Ranch RV Park`;
 const description = thing.summary ?? `${thing.title} in Central Oregon, near Crooked River Ranch RV Park.`;
-const canonical = `https://www.crookedriverranchrv.com/things-to-do/${thing.slug}`;
+const canonical = canonicalize(`/things-to-do/${thing.slug}`);
+const schemas = [
+  breadcrumbList([
+    { name: 'Home', path: '/' },
+    { name: 'Things to Do', path: '/things-to-do' },
+    { name: thing.title, path: `/things-to-do/${thing.slug}` },
+  ]),
+];
 ---
-<Base title={title} description={description} canonical={canonical} ogImage={heroSrc ?? undefined}>
+<Base title={title} description={description} canonical={canonical} ogImage={heroSrc ?? undefined} schemas={schemas}>
   <section class="page-hero compact">
     <div class="hero-bg" style="background:linear-gradient(135deg,#2c1810 0%,#5A3D25 100%);">
       {heroSrc && (

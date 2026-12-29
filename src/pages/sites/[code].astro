@@ -46,8 +46,8 @@ const title = `Site ${site.site_number} — Loop ${site.loop} | Crooked River Ra
 const description = site.description
   ? site.description.slice(0, 155)
   : `Site ${site.site_number} in Loop ${site.loop} at Crooked River Ranch RV Park. ${site.amp_service ? site.amp_service + '-amp, ' : ''}${site.pull_through ? 'pull-through' : 'back-in'}${site.length_feet ? `, up to ${site.length_feet} ft` : ''}.`;
-const canonical = `https://www.crookedriverranchrv.com/sites/${encodeURIComponent(site.site_number)}`;
-const ogImage = site.hero_image_url || 'https://www.crookedriverranchrv.com/images/hero.jpg';
+const canonical = `https://crookedriverranchrv.com/sites/${encodeURIComponent(site.site_number)}`;
+const ogImage = site.hero_image_url || 'https://crookedriverranchrv.com/images/hero.jpg';
 
 // Photo list = hero first + gallery (dedupe just in case the hero is also
 // in the gallery array).

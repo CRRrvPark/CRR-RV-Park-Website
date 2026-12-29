@@ -40,7 +40,7 @@ export default [
         telephone: '+1-541-923-1441',
         address: {
           '@type': 'PostalAddress',
-          streetAddress: '14875 SW Hays Rd',
+          streetAddress: '14875 Hays Rd',
           addressLocality: 'Terrebonne',
           addressRegion: 'OR',
           postalCode: '97760',
@@ -80,7 +80,7 @@ export default [
         telephone: '+1-541-923-1441',
         address: {
           '@type': 'PostalAddress',
-          streetAddress: '14875 SW Hays Rd',
+          streetAddress: '14875 Hays Rd',
           addressLocality: 'Terrebonne',
           addressRegion: 'OR',
           postalCode: '97760',
@@ -624,7 +624,7 @@ export default [
         telephone: '+1-541-923-1441',
         address: {
           '@type': 'PostalAddress',
-          streetAddress: '14875 SW Hays Rd',
+          streetAddress: '14875 Hays Rd',
           addressLocality: 'Terrebonne',
           addressRegion: 'OR',
           postalCode: '97760',
@@ -811,7 +811,7 @@ export default [
         telephone: '541-923-1441',
         address: {
           '@type': 'PostalAddress',
-          streetAddress: '14875 SW Hays Rd',
+          streetAddress: '14875 Hays Rd',
           addressLocality: 'Terrebonne',
           addressRegion: 'OR',
           postalCode: '97760',
@@ -1019,7 +1019,7 @@ export default [
   <div class="container">
     <span class="section-label">Getting Here</span>
     <h2 class="st">Directions from <em>Highway 97.</em></h2>
-    <p class="section-body">From Highway 97, turn west onto SW Lower Bridge Way (between Redmond and Terrebonne). Follow Lower Bridge Way approximately 5 miles. Turn left onto SW Clubhouse Road, then right onto SW Hays Rd. The RV park entrance is on your left at <strong>14875 SW Hays Rd, Terrebonne, OR 97760</strong>.</p>
+    <p class="section-body">From Highway 97, turn west onto SW Lower Bridge Way (between Redmond and Terrebonne). Follow Lower Bridge Way approximately 5 miles. Turn left onto SW Clubhouse Road, then right onto Hays Rd. The RV park entrance is on your left at <strong>14875 Hays Rd, Terrebonne, OR 97760</strong>.</p>
     <p class="section-body">From Bend, head north on Highway 97 for about 20 minutes. From Redmond, head north on Highway 97 for about 10 minutes. The Lower Bridge Way turnoff is well-signed from either direction.</p>
 
     <div class="alert-box">
@@ -1027,7 +1027,7 @@ export default [
     </div>
 
     <div class="map-wrap">
-      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2845.5!2d-121.2055!3d44.3485!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x54b8c0a3f1a2d7e7%3A0x0!2s14875+SW+Hays+Rd%2C+Terrebonne%2C+OR+97760!5e0!3m2!1sen!2sus!4v1700000000000" title="Map showing Crooked River Ranch RV Park at 14875 SW Hays Rd, Terrebonne, OR 97760" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" style="width:100%;min-height:400px;border:0;"></iframe>
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2845.5!2d-121.2055!3d44.3485!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x54b8c0a3f1a2d7e7%3A0x0!2s14875+Hays+Rd%2C+Terrebonne%2C+OR+97760!5e0!3m2!1sen!2sus!4v1700000000000" title="Map showing Crooked River Ranch RV Park at 14875 Hays Rd, Terrebonne, OR 97760" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" style="width:100%;min-height:400px;border:0;"></iframe>
     </div>
   </div>
 </section>`,

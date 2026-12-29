@@ -173,6 +173,8 @@ section{padding:6.5rem 3rem;}
 h2.st{font-family:var(--serif);font-size:clamp(2rem,3.8vw,3.2rem);font-weight:300;line-height:1.08;color:var(--dark);margin-bottom:1.15rem;}
 h2.st em{font-style:italic;color:var(--rust);}
 .section-body{font-size:1rem;line-height:1.78;color:var(--muted);max-width:540px;}
+.section-body a{color:var(--rust);text-decoration:none;font-weight:500;}
+.section-body a:hover{text-decoration:underline;}
 
 /* ---- SETTING LAYOUT ---- */
 .sl{display:grid;grid-template-columns:1fr 1fr;gap:4.5rem;align-items:center;}

@@ -8,7 +8,7 @@ type RRuleType = InstanceType<typeof RRule>;
 
 const title = 'Upcoming Events | Crooked River Ranch RV Park';
 const description = 'Upcoming events at Crooked River Ranch RV Park — gatherings, group bookings, holidays, and seasonal happenings. Filter by date range.';
-const canonical = 'https://www.crookedriverranchrv.com/events';
+const canonical = 'https://crookedriverranchrv.com/events';
 
 type EventRow = {
   id: string;
@@ -121,8 +121,8 @@ const schemas = [
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     'itemListElement': [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.crookedriverranchrv.com/' },
-      { '@type': 'ListItem', position: 2, name: 'Events', item: 'https://www.crookedriverranchrv.com/events' },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://crookedriverranchrv.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Events', item: 'https://crookedriverranchrv.com/events' },
     ],
   },
 ];

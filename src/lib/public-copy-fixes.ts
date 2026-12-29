@@ -72,10 +72,16 @@ export function fixPublicCopy(input: string): string {
     ''
   );
 
-  // Canonical street: SW Hays Rd (never Lane). Includes Google Maps query encoding.
+  // Canonical street matches Google Maps: 14875 Hays Rd (no SW, never Lane).
   s = s.replace(/Hays Lane/g, 'Hays Rd');
   s = s.replace(/Hays\+Lane/g, 'Hays+Rd');
   s = s.replace(/Hays%20Lane/gi, 'Hays%20Rd');
+  s = s.replace(/14875 SW Hays Rd/g, '14875 Hays Rd');
+  s = s.replace(/14875\+SW\+Hays\+Rd/g, '14875+Hays+Rd');
+  s = s.replace(/14875%20SW%20Hays%20Rd/gi, '14875%20Hays%20Rd');
+  s = s.replace(/SW Hays Rd/g, 'Hays Rd');
+  s = s.replace(/SW\+Hays\+Rd/g, 'Hays+Rd');
+  s = s.replace(/SW%20Hays%20Rd/gi, 'Hays%20Rd');
 
   // Guest-facing site count is 109, not the older 113-unit Firefly report.
   s = s.replace(/113-site/g, '109-site');

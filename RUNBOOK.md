@@ -132,6 +132,14 @@ Guests can report a maintenance issue or send the office a private note from the
 
 Urgent water/power issues: guests are told to call **541-923-1441**.
 
+### Guest Portal usage stats
+
+The Guest App keeps anonymous daily counts only (event name + country/region). It does not store who did what.
+
+1. An admin sets `GUEST_STATS_TOKEN` on Netlify (Site configuration → Environment variables). Do not put the token in git.
+2. Read aggregates with `GET /api/guest/stats?days=30` and header `Authorization: Bearer <token>`.
+3. If the env var is missing, the stats endpoint returns 503. Preview deploys write to a separate counter store so they do not change production totals.
+
 ### Restore a previous version
 
 1. Admin → Versions / Restore

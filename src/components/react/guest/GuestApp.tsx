@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { LOGO_LIGHT_PATH, PARK_NAME, PHONE_DISPLAY, PHONE_TEL } from '@lib/park-facts';
+import {
+  classifyGuestTap,
+  isStandaloneDisplay,
+  markInstallSeen,
+  trackGuestMetric,
+} from '@lib/guest-metrics-client';
 import { ExploreTab } from './ExploreTab';
 import { FeedbackTab } from './FeedbackTab';
 import { HomeTab } from './HomeTab';
@@ -15,6 +21,13 @@ const TABS: { id: GuestTab; label: string; icon: typeof IconHome }[] = [
   { id: 'feedback', label: 'Feedback', icon: IconMessage },
 ];
 
+const TAB_EVENTS = {
+  home: 'tab_home',
+  explore: 'tab_explore',
+  requests: 'tab_requests',
+  feedback: 'tab_feedback',
+} as const;
+
 function parseTab(raw: string | null | undefined): GuestTab {
   const value = (raw || '').replace(/^#/, '').toLowerCase();
   if (value === 'explore' || value === 'requests' || value === 'feedback') return value;
@@ -28,14 +41,53 @@ function tabFromLocation(): GuestTab {
   return parseTab(new URLSearchParams(window.location.search).get('tab'));
 }
 
+let portalViewSent = false;
+
 export function GuestApp() {
   const [tab, setTab] = useState<GuestTab>('home');
 
   useEffect(() => {
-    setTab(tabFromLocation());
-    const onHash = () => setTab(tabFromLocation());
+    const initial = tabFromLocation();
+    setTab(initial);
+    if (!portalViewSent) {
+      portalViewSent = true;
+      trackGuestMetric('portal_view');
+      trackGuestMetric(TAB_EVENTS[initial]);
+      if (isStandaloneDisplay() && markInstallSeen()) {
+        trackGuestMetric('standalone_open');
+      }
+    }
+    const onHash = () => {
+      const next = tabFromLocation();
+      setTab((current) => {
+        if (current !== next) trackGuestMetric(TAB_EVENTS[next]);
+        return next;
+      });
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
+    const onInstalled = () => {
+      markInstallSeen();
+      trackGuestMetric('app_installed');
+    };
+    window.addEventListener('appinstalled', onInstalled);
+    return () => window.removeEventListener('appinstalled', onInstalled);
+  }, []);
+
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest('a');
+      if (!link) return;
+      const metric = classifyGuestTap(link.getAttribute('href'));
+      if (metric) trackGuestMetric(metric);
+    };
+    document.addEventListener('click', onClick, { capture: true });
+    return () => document.removeEventListener('click', onClick, { capture: true });
   }, []);
 
   useEffect(() => {
@@ -46,7 +98,10 @@ export function GuestApp() {
   }, []);
 
   const go = useCallback((next: GuestTab) => {
-    setTab(next);
+    setTab((current) => {
+      if (current !== next) trackGuestMetric(TAB_EVENTS[next]);
+      return next;
+    });
     const url = next === 'home' ? '/guest' : `/guest#${next}`;
     window.history.replaceState(null, '', url);
     window.scrollTo({ top: 0, behavior: 'smooth' });

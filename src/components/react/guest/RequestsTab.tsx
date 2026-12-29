@@ -13,6 +13,7 @@ import {
   IDEMPOTENCY_FIELD,
   nextIdempotencyKey,
 } from '@lib/guest-submit-client';
+import { trackGuestMetric } from '@lib/guest-metrics-client';
 import { IconCamera, IconClose, IconPhone } from './icons';
 import {
   GuestSendButton,
@@ -113,6 +114,7 @@ export function RequestsTab() {
         });
         return;
       }
+      trackGuestMetric('request_submitted');
       setResult({ ok: true, referenceId: payload.referenceId });
       form.reset();
       setCategory('');

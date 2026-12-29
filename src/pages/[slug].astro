@@ -12,13 +12,14 @@
 import Base from '@layouts/Base.astro';
 import PageRenderer from '@components/PageRenderer.astro';
 import ParkFaq from '@components/ParkFaq.astro';
-import NearbyDestinations from '@components/NearbyDestinations.astro';
+import LocalBase from '@components/LocalBase.astro';
 import { serverClient } from '@lib/supabase';
 import {
   breadcrumbList,
   canonicalize,
   isFileRoutedSlug,
   MARKETING_SLUGS,
+  RETIRED_PUBLIC_SLUGS,
 } from '@lib/site';
 import { faqPageSchema } from '@lib/faq';
 import { fixPublicCopy } from '@lib/public-copy-fixes';
@@ -46,6 +47,7 @@ export async function getStaticPaths() {
     const skipped: string[] = [];
     for (const row of data ?? []) {
       if (!row?.slug || row.slug === 'index') continue;
+      if ((RETIRED_PUBLIC_SLUGS as readonly string[]).includes(row.slug)) continue;
       if (isFileRoutedSlug(row.slug)) {
         skipped.push(row.slug);
         continue;
@@ -62,6 +64,10 @@ export async function getStaticPaths() {
 }
 
 const { slug } = Astro.params;
+
+if (slug && (RETIRED_PUBLIC_SLUGS as readonly string[]).includes(slug)) {
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
 
 interface PageRow {
   id: string;
@@ -124,5 +130,5 @@ const strongerDescription = fixPublicCopy(seo?.description ?? page.meta_descript
     </section>
   </PageRenderer>
   {page.slug === 'book-now' && <ParkFaq />}
-  {page.slug === 'area-guide' && <NearbyDestinations />}
+  {page.slug === 'area-guide' && <LocalBase />}
 </Base>

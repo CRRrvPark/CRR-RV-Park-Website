@@ -63,7 +63,7 @@ export const PARK_FAQ: FaqItem[] = [
   {
     question: 'Can I camp at Smith Rock?',
     answer:
-      'Smith Rock State Park does not permit RV camping. Crooked River Ranch RV Park is a full-hookup base about 15 minutes away.',
+      'Smith Rock State Park does not permit RV camping or hookups. Overnight camping there is walk-in tent camping at the Bivy. Crooked River Ranch RV Park is a full-hookup base about 15 minutes away.',
     href: '/area-guide',
   },
   {

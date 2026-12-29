@@ -93,6 +93,13 @@ export const MARKETING_SLUGS = [
   'area-guide',
 ];
 
+/** Retired public URLs. Netlify 301s these to /area-guide; do not prerender CMS rows for them. */
+export const RETIRED_PUBLIC_SLUGS = [
+  'rv-park-near-smith-rock',
+  'camping-near-redmond-oregon',
+  'rv-park-near-bend-sisters',
+] as const;
+
 export function absUrl(path = '/'): string {
   if (!path || path === '/') return `${SITE_ORIGIN}/`;
   const prefixed = path.startsWith('/') ? path : `/${path}`;

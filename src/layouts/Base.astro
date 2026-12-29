@@ -72,6 +72,7 @@ const enhanced = enhanceSchemas(schemas);
     referrerPolicy={referrerPolicy}
     stripSentinelSearch={stripSentinelSearch}
   />
+  <meta name="p:domain_verify" content="dcec93be66f659ffb7eb50b00e1ad46d" />
   {enhanced.length > 0 && <JsonLd schemas={enhanced} />}
   {/* Consent Mode v2 defaults MUST precede GTM so tags see denied storage
      until the guest accepts (or GPC already opted them out). */}

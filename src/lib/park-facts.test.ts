@@ -112,7 +112,7 @@ describe('canonical park facts', () => {
     assert.equal(reviews, listing);
   });
 
-  it('lists seven verified sameAs URLs and omits Hipcamp', () => {
+  it('lists nine verified sameAs URLs and omits Hipcamp', () => {
     const site = read('src/lib/site.ts');
     const availability = read('src/lib/availability.ts');
     assert.match(availability, /CROOKEDRIVERRANCHRVPARK/);
@@ -120,6 +120,8 @@ describe('canonical park facts', () => {
     const required = [
       'https://www.google.com/search?q=crooked+river+ranch+rv+park',
       'https://www.facebook.com/CRRanch',
+      'https://www.pinterest.com/crrrvpark/',
+      'https://x.com/CRRrvPark',
       'https://campgrounds.rvlife.com/regions/oregon/crooked-river-ranch/crooked-river-ranch-rv-park-7278',
       'https://www.goodsam.com/campgrounds-rv-parks/oregon/crooked-river-ranch/crooked-river-ranch-rv-park/cgid-840000729',
       'https://thedyrt.com/camping/oregon/crooked-river-ranch-rv-park',

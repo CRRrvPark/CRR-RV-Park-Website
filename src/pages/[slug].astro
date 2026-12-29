@@ -12,6 +12,7 @@
 import Base from '@layouts/Base.astro';
 import PageRenderer from '@components/PageRenderer.astro';
 import ParkFaq from '@components/ParkFaq.astro';
+import NearbyDestinations from '@components/NearbyDestinations.astro';
 import { serverClient } from '@lib/supabase';
 import {
   breadcrumbList,
@@ -123,4 +124,5 @@ const strongerDescription = fixPublicCopy(seo?.description ?? page.meta_descript
     </section>
   </PageRenderer>
   {page.slug === 'book-now' && <ParkFaq />}
+  {page.slug === 'area-guide' && <NearbyDestinations />}
 </Base>

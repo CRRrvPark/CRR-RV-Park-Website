@@ -145,6 +145,17 @@
       checkout.min = iso(tomorrow);
       checkout.value = iso(dayAfter);
     }
+    const mapLink = document.getElementById('avail-map-link');
+    const siteType = availForm.querySelector('#avail-type');
+    const updateMapLink = () => {
+      if (!mapLink) return;
+      const url = new URL('/park-map', window.location.origin);
+      if (checkin && checkin.value) url.searchParams.set('checkin', checkin.value);
+      if (checkout && checkout.value) url.searchParams.set('checkout', checkout.value);
+      if (siteType && siteType.value) url.searchParams.set('site', siteType.value);
+      mapLink.setAttribute('href', url.pathname + url.search);
+    };
+    updateMapLink();
     if (checkin && checkout) {
       checkin.addEventListener('change', () => {
         checkout.min = checkin.value || iso(tomorrow);
@@ -153,8 +164,11 @@
           next.setDate(next.getDate() + 1);
           checkout.value = iso(next);
         }
+        updateMapLink();
       });
+      checkout.addEventListener('change', updateMapLink);
     }
+    if (siteType) siteType.addEventListener('change', updateMapLink);
     availForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const url = new URL(availForm.getAttribute('action'), window.location.origin);

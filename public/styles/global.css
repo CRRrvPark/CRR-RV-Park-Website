@@ -138,6 +138,8 @@ h1.hero-hl em{font-style:italic;color:#F0C9A0;font-weight:500;}
 .avail-field input,.avail-field select{width:100%;min-height:46px;border:1px solid rgba(36,28,22,.12);border-radius:10px;padding:.55rem .75rem;font-family:var(--sans);font-size:.92rem;color:var(--dark);background:#fff;}
 .avail-submit{min-height:46px;border:0;cursor:pointer;border-radius:12px;padding:.7rem 1.15rem;white-space:nowrap;}
 .avail-note{grid-column:1/-1;font-size:.8rem;color:var(--muted);line-height:1.45;margin:0;}
+.avail-map-link{grid-column:1/-1;justify-self:start;color:var(--rust);font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;}
+.avail-map-link:hover{text-decoration:underline;}
 
 /* ---- BUTTONS ---- */
 .btn-p{background:var(--rust);color:#fff;text-decoration:none;padding:.82rem 1.5rem;border-radius:999px;font-size:.9rem;font-weight:500;letter-spacing:.02em;transition:background .2s,transform .15s;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:0;font-family:var(--sans);}
@@ -543,6 +545,7 @@ html.has-cookie-banner .page-hero.full .hero-content{padding-bottom:max(5.5rem,c
   .home-hero .avail-bar{grid-template-columns:1fr 1fr;}
   .home-hero .avail-field:nth-child(3),
   .home-hero .avail-submit,
+  .home-hero .avail-map-link,
   .home-hero .avail-note{grid-column:1/-1;}
   footer{padding:3rem 1.15rem 2rem;}
 }

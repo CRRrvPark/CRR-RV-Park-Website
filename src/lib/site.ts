@@ -38,6 +38,8 @@ export const GOLF_COURSE_URL = 'https://www.crookedriverranchgc.com/';
 export const GOOGLE_LISTING_URL =
   'https://www.google.com/search?q=crooked+river+ranch+rv+park&si=AL3DRZEsmMGCryMMFSHJ3StBhOdZ2-6yYkXd_doETEE1OR-qOaxz-Wa7jb_95ElogqVVpkGrvX3PFXXWIYQiDFelErQ9QQDbJjqpe8ig1hJV3mU4HLSnBpn_GB838KNAuGcAbLVBdoYGwl03XMluXbveXREDWKzs6g%3D%3D';
 export const FACEBOOK_URL = 'https://www.facebook.com/CRRanch';
+export const PINTEREST_URL = 'https://www.pinterest.com/crrrvpark/';
+export const X_URL = 'https://x.com/CRRrvPark';
 export const RVLIFE_URL =
   'https://campgrounds.rvlife.com/regions/oregon/crooked-river-ranch/crooked-river-ranch-rv-park-7278';
 export const GOODSAM_URL =
@@ -50,6 +52,8 @@ export const PARK_SAME_AS = [
   FIREFLY_RESERVE_URL,
   GOOGLE_LISTING_URL,
   FACEBOOK_URL,
+  PINTEREST_URL,
+  X_URL,
   RVLIFE_URL,
   GOODSAM_URL,
   THEDYRT_URL,

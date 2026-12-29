@@ -92,7 +92,53 @@ export function fixPublicCopy(input: string): string {
     /<p><strong>Cancellation Policy:<\/strong>\s*Review the cancellation policy when booking\.\s*Policies vary by season\.\s*Firefly Reservations provides clear terms at time of booking\.<\/p>/g,
     '<p><strong>Cancellation Policy:</strong> Deposits are required and non-refundable. Cancel with more than 72 hours\' notice and you lose only the deposit; less than 72 hours requires full payment. Holiday weekends need 10 days\' notice. No refunds for early departures. See <a href="/park-policies">Park Policies</a>.</p>'
   );
+
+  s = rewriteAreaGuidePassages(s);
   s = stripInternalHtmlHref(s);
+  return s;
+}
+
+const APOSTROPHE = `(?:'|\\u2019|&#39;|&apos;)`;
+const DASH = `(?:\\u2014|\\u2013|&mdash;|&ndash;|-)`;
+
+const SMITH_ROCK_CLIMBER_PARAGRAPH =
+  `The park sits on a bend in the Crooked River, with crags rising directly above the water\\. The rock is welcoming\\s*${DASH}\\s*large holds, positive placements, crimpy sections to sloppy depending on the formation\\. If you${APOSTROPHE}re a climber, Smith Rock is the main reason to be here\\.`;
+
+const SMITH_ROCK_TRAILS_OLD =
+  `The Crooked River Loop Trail \\(7\\.7 miles\\) circles the park and offers non-climbers excellent canyon hiking\\. Misery Ridge climbs 500 feet in roughly a mile and delivers views across the entire bend \\(3\\.7 miles round trip\\)\\. The River Trail provides a gentler, beginner-friendly option that hugs the water\\. Monkey Face, the iconic 350-foot formation, can be viewed from multiple angles without climbing\\. The Burma Road traverses the opposite side with spectacular formation views\\.`;
+
+const SMITH_ROCK_TRAILS_NEW =
+  "You don't have to be a climber to enjoy Smith Rock State Park. The River Trail is an easy walk right along the water, while Misery Ridge climbs 500 feet in about a mile for big canyon views and a great look at Monkey Face. If you want a longer hike around the state park, the 7.7-mile Crooked River Loop and Burma Road both give you wide-open views of the rock formations.";
+
+const BEND_BIKES_OLD =
+  `Mountain biking dominates recreation\\s*${DASH}\\s*Phil${APOSTROPHE}s trail, a flow trail with banked turns and berms, sits within minutes of downtown\\. Fly fishing on the Deschutes is excellent in summer and fall\\.`;
+
+const BEND_BIKES_NEW =
+  "It's easy to fill a day outdoors around Bend. If you brought bikes, Phil's Trail is minutes from downtown, and summer and fall bring great fly fishing right on the Deschutes.";
+
+const BEND_BREWERY_OLD =
+  `The brewery scene is the city${APOSTROPHE}s primary draw\\. Deschutes Brewery, 10 Barrel Brewing, and Crux Fermentation lead the pack, with dozens of smaller producers rounding out the scene\\. Follow the Ale Trail to visit multiple taprooms\\. Food quality is consistently high across the downtown and mill district\\.`;
+
+const BEND_BREWERY_NEW =
+  "Once you're ready to wind down, the town is hard to beat for food and beer. Well-known spots like Deschutes Brewery, 10 Barrel, and Crux Fermentation sit alongside dozens of smaller taprooms along the Bend Ale Trail, with solid places to eat all through downtown and the Old Mill District.";
+
+function wrappedOrPlain(inner: string): RegExp {
+  return new RegExp(`(?:<p(?:\\s[^>]*)?>\\s*)?${inner}(?:\\s*<\\/p>)?`, 'g');
+}
+
+function rewriteAreaGuidePassages(input: string): string {
+  let s = input;
+  // Drop the stale climber paragraph entirely, including its <p> wrapper.
+  s = s.replace(wrappedOrPlain(SMITH_ROCK_CLIMBER_PARAGRAPH), '');
+  s = s.replace(wrappedOrPlain(SMITH_ROCK_TRAILS_OLD), (match) =>
+    match.includes('<p') ? `<p>${SMITH_ROCK_TRAILS_NEW}</p>` : SMITH_ROCK_TRAILS_NEW,
+  );
+  s = s.replace(wrappedOrPlain(BEND_BIKES_OLD), (match) =>
+    match.includes('<p') ? `<p>${BEND_BIKES_NEW}</p>` : BEND_BIKES_NEW,
+  );
+  s = s.replace(wrappedOrPlain(BEND_BREWERY_OLD), (match) =>
+    match.includes('<p') ? `<p>${BEND_BREWERY_NEW}</p>` : BEND_BREWERY_NEW,
+  );
   return s;
 }
 

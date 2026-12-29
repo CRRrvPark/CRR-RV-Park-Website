@@ -258,3 +258,40 @@
   to = "https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK"
   status = 302
   force = true
+
+# Retired local landing pages. Useful stay context now lives on /area-guide.
+[[redirects]]
+  from = "/rv-park-near-smith-rock"
+  to = "/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/rv-park-near-smith-rock/"
+  to = "/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/camping-near-redmond-oregon"
+  to = "/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/camping-near-redmond-oregon/"
+  to = "/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/rv-park-near-bend-sisters"
+  to = "/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/rv-park-near-bend-sisters/"
+  to = "/area-guide"
+  status = 301
+  force = true

@@ -91,8 +91,8 @@ export function isGuestMetricEvent(value: unknown): value is GuestMetricEvent {
   return typeof value === 'string' && EVENT_SET.has(value);
 }
 
-export function metricsStoreName(context = process.env.CONTEXT || process.env.NETLIFY_CONTEXT): string {
-  return context === 'production' ? GUEST_METRICS_STORE : GUEST_METRICS_PREVIEW_STORE;
+export function metricsStoreName(mode: 'production' | 'preview' | string | undefined = process.env.CONTEXT): string {
+  return mode === 'production' ? GUEST_METRICS_STORE : GUEST_METRICS_PREVIEW_STORE;
 }
 
 export function noStoreHeaders(extra: Record<string, string> = {}): Record<string, string> {
@@ -251,6 +251,7 @@ export async function incrementMetric(
       : await store.setJSON(day, next, { onlyIfNew: true });
     if (result.modified) return;
   }
+  throw new Error('metrics write retries exhausted');
 }
 
 async function readBodyBytes(request: Request): Promise<Uint8Array | 'too_large'> {
@@ -300,11 +301,14 @@ export async function handleGuestMetrics(
   const geoKey = geoFromRequest(request, options.geo);
   const day = utcDay(options.now);
   const store = options.store;
-  if (store) {
+  if (!store) {
+    console.error('[guest-metrics] blobs store unavailable');
+  } else {
     try {
       await incrementMetric(store, day, event, geoKey);
-    } catch {
-      // Never break the portal on a metrics write failure.
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'unknown error';
+      console.error('[guest-metrics] write failed', message);
     }
   }
   return emptyResponse(204);
@@ -424,7 +428,9 @@ export async function handleGuestStats(
       try {
         const entry = await store.getWithMetadata(day, { type: 'json', consistency: 'strong' });
         docs[day] = sanitizeDayDoc(entry?.data);
-      } catch {
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'unknown error';
+        console.error('[guest-metrics] stats read failed', message);
         docs[day] = {};
       }
     }

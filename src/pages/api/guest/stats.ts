@@ -8,6 +8,7 @@
 import type { APIRoute } from 'astro';
 import { handleGuestStats } from '@lib/guest-metrics';
 import { guestMetricsStore } from '@lib/guest-metrics-store';
+import { netlifyDeployHint } from '@lib/netlify-blobs-store';
 
 export const prerender = false;
 
@@ -18,9 +19,9 @@ function statsToken(): string | null {
   return value || null;
 }
 
-export const GET: APIRoute = async ({ request }) => {
+export const GET: APIRoute = async ({ request, locals }) => {
   return handleGuestStats(request, {
-    store: guestMetricsStore(),
+    store: guestMetricsStore(netlifyDeployHint(locals, request)),
     token: statsToken(),
   });
 };

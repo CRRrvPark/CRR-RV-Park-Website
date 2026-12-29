@@ -139,6 +139,7 @@ The Guest App keeps anonymous daily counts only (event name + country/region). I
 1. An admin sets `GUEST_STATS_TOKEN` on Netlify (Site configuration → Environment variables). Do not put the token in git.
 2. Read aggregates with `GET /api/guest/stats?days=30` and header `Authorization: Bearer <token>`.
 3. If the env var is missing, the stats endpoint returns 503. Preview deploys write to a separate counter store so they do not change production totals.
+4. Counters and Guest Portal duplicate detection use Netlify Blobs through the automatic function environment. They do not use `NETLIFY_AUTH_TOKEN`. If counts stay at zero, check the function logs for `[guest-metrics]` or `[guest-dedupe]` errors.
 
 ### Restore a previous version
 

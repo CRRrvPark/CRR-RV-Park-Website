@@ -4,26 +4,16 @@
  * so they cannot increment production counters.
  */
 
-import { getStore, type Store } from '@netlify/blobs';
 import { metricsStoreName, type MetricsStore } from './guest-metrics';
+import {
+  openSiteBlobsStore,
+  resolveDeployMode,
+  type DeployHint,
+} from './netlify-blobs-store';
 
-function openStore(): Store | null {
-  try {
-    const name = metricsStoreName();
-    const siteID = process.env.SITE_ID || process.env.NETLIFY_SITE_ID;
-    const token = process.env.NETLIFY_AUTH_TOKEN;
-    if (siteID && token) {
-      return getStore({ name, siteID, token, consistency: 'strong' });
-    }
-    return getStore({ name, consistency: 'strong' });
-  } catch {
-    console.warn('[guest-metrics] blobs store unavailable');
-    return null;
-  }
-}
-
-export function guestMetricsStore(): MetricsStore | null {
-  const store = openStore();
+export function guestMetricsStore(hint: DeployHint = {}): MetricsStore | null {
+  const name = metricsStoreName(resolveDeployMode(hint));
+  const store = openSiteBlobsStore(name);
   if (!store) return null;
   return {
     async getWithMetadata(key, options) {

@@ -18,12 +18,13 @@ import {
 } from '@lib/guest-portal';
 import { readGuestPhoto } from '@lib/guest-portal-server';
 import { submitGuestRequest } from '@lib/guest-portal-submit';
+import { netlifyDeployHint } from '@lib/netlify-blobs-store';
 
 export const prerender = false;
 
 const limiter = createRateLimiter(RATE_LIMIT_WINDOW_MS, RATE_LIMIT_MAX);
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
   try {
     const ip = clientIp(request);
     if (!limiter.allow(`request:${ip}`)) {
@@ -51,7 +52,9 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
-    const result = await submitGuestRequest(record, photo);
+    const result = await submitGuestRequest(record, photo, {
+      deployHint: netlifyDeployHint(locals, request),
+    });
     if (!result.ok) return json({ error: result.error }, result.status);
     return json({
       ok: true,

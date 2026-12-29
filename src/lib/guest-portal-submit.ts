@@ -28,6 +28,7 @@ import {
   type GuestDedupeStore,
 } from './guest-portal-dedupe';
 import { createBlobsDedupeStore } from './guest-portal-dedupe-store';
+import type { DeployHint } from './netlify-blobs-store';
 import {
   MailNotConfiguredError,
   guestOfficeInbox,
@@ -59,12 +60,13 @@ export interface GuestSubmitDeps {
   insertFeedback?: InsertFeedback;
   insertRequest?: InsertRequest;
   store?: GuestDedupeStore | null;
+  deployHint?: DeployHint;
   now?: () => number;
 }
 
 function resolveStore(deps: GuestSubmitDeps): GuestDedupeStore | null {
   if (deps.store !== undefined) return deps.store;
-  return createBlobsDedupeStore();
+  return createBlobsDedupeStore(deps.deployHint);
 }
 
 async function withDedupe(options: {

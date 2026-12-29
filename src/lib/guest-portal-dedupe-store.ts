@@ -3,29 +3,24 @@
  * Shared across function instances. Failures return null so callers fail open.
  */
 
-import { getStore, type Store } from '@netlify/blobs';
+import type { Store } from '@netlify/blobs';
 import type { GuestDedupeRecord, GuestDedupeStore } from './guest-portal-dedupe';
+import {
+  openSiteBlobsStore,
+  resolveDeployMode,
+  type DeployHint,
+  type GetSiteStore,
+} from './netlify-blobs-store';
 
 const STORE = 'guest-portal-dedupe';
 
-function blobsStore(): Store | null {
-  try {
-    const siteID = process.env.SITE_ID || process.env.NETLIFY_SITE_ID;
-    const token = process.env.NETLIFY_AUTH_TOKEN;
-    if (siteID && token) {
-      return getStore({ name: STORE, siteID, token, consistency: 'strong' });
-    }
-    return getStore({ name: STORE, consistency: 'strong' });
-  } catch (err) {
-    console.warn('[guest-dedupe] blobs store unavailable', err);
-    return null;
-  }
+function blobsStore(getStoreFn?: GetSiteStore): Store | null {
+  return getStoreFn ? openSiteBlobsStore(STORE, getStoreFn) : openSiteBlobsStore(STORE);
 }
 
-function scopedKey(key: string): string {
-  const context = process.env.CONTEXT || 'dev';
-  if (context === 'production') return `production/${key}`;
-  const deploy = process.env.DEPLOY_ID || context;
+export function dedupeScopedKey(key: string, hint: DeployHint = {}): string {
+  if (resolveDeployMode(hint) === 'production') return `production/${key}`;
+  const deploy = hint.deployId || (typeof process !== 'undefined' ? process.env.DEPLOY_ID : undefined) || 'preview';
   return `${deploy}/${key}`;
 }
 
@@ -44,23 +39,26 @@ function asRecord(value: unknown): GuestDedupeRecord | null {
   };
 }
 
-export function createBlobsDedupeStore(): GuestDedupeStore | null {
-  const store = blobsStore();
+export function createBlobsDedupeStore(
+  hint: DeployHint = {},
+  getStoreFn?: GetSiteStore,
+): GuestDedupeStore | null {
+  const store = blobsStore(getStoreFn);
   if (!store) return null;
   return {
     async get(key) {
-      const value = await store.get(scopedKey(key), { type: 'json' });
+      const value = await store.get(dedupeScopedKey(key, hint), { type: 'json' });
       return asRecord(value);
     },
     async set(key, record) {
-      await store.setJSON(scopedKey(key), record);
+      await store.setJSON(dedupeScopedKey(key, hint), record);
     },
     async setIfNew(key, record) {
-      const result = await store.setJSON(scopedKey(key), record, { onlyIfNew: true });
+      const result = await store.setJSON(dedupeScopedKey(key, hint), record, { onlyIfNew: true });
       return Boolean(result.modified);
     },
     async delete(key) {
-      await store.delete(scopedKey(key));
+      await store.delete(dedupeScopedKey(key, hint));
     },
   };
 }

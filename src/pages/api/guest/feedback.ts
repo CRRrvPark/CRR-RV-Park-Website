@@ -17,12 +17,13 @@ import {
   RATE_LIMIT_WINDOW_MS,
 } from '@lib/guest-portal';
 import { submitGuestFeedback } from '@lib/guest-portal-submit';
+import { netlifyDeployHint } from '@lib/netlify-blobs-store';
 
 export const prerender = false;
 
 const limiter = createRateLimiter(RATE_LIMIT_WINDOW_MS, RATE_LIMIT_MAX);
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
   try {
     const ip = clientIp(request);
     if (!limiter.allow(`feedback:${ip}`)) {
@@ -41,7 +42,9 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
-    const result = await submitGuestFeedback(record);
+    const result = await submitGuestFeedback(record, {
+      deployHint: netlifyDeployHint(locals, request),
+    });
     if (!result.ok) return json({ error: result.error }, result.status);
     return json({
       ok: true,

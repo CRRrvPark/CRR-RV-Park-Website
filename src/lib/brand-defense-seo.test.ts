@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXTENDED_STAY_FAQ, extendedStayFaqSchema } from './extended-stays-faq.ts';
+import { migratePuckData } from './puck-data-migrate.ts';
 import { PAGE_SEO } from './seo-copy.ts';
 
 const root = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -70,6 +71,28 @@ describe('brand-defense SEO upgrades', () => {
     const puck = read('src/components/sections/PuckRenderer.astro');
     assert.match(puck, /extend their stay/);
     assert.match(puck, /href="\/extended-stays">monthly stays<\/a>/);
+    assert.match(puck, /twoColumnHeadingText/);
+    assert.match(puck, /inlineItalic/);
+    const migrated = migratePuckData({
+      content: [
+        {
+          type: 'TwoColumnSection',
+          props: {
+            id: 'home-extend',
+            label: 'The Community',
+            headline: 'Guests who',
+            headlineItalic: 'extend their stay.',
+            body: '',
+          },
+        },
+      ],
+    }) as { content: Array<{ props: Record<string, unknown> }>; zones: Record<string, Array<{ type: string; props: Record<string, unknown> }>> };
+    const chrome = migrated.zones['home-extend:section-chrome'];
+    const heading = chrome.find((atom) => atom.type === 'EditableHeading');
+    assert.equal(heading?.props.text, 'Guests who');
+    assert.equal(heading?.props.inlineItalic, 'extend their stay.');
+    assert.equal(migrated.content[0].props.headline, '');
+    assert.equal(migrated.content[0].props.headlineItalic, '');
   });
 
   it('301s trailing-slash public pages without touching / or /api', () => {

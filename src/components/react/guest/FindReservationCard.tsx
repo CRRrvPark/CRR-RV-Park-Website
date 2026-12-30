@@ -1,65 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { PHONE_DISPLAY, PHONE_TEL } from '@lib/park-facts';
+import type { GuestStayCard } from '@lib/guest-staff';
 import { IconCalendar } from './icons';
-
-interface PublicReservation {
-  id: string;
-  firstName: string;
-  site: string;
-  arrivalDate: string;
-  departureDate: string;
-  status: string;
-}
-
-function formatStayDate(iso: string): string {
-  const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) return iso;
-  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-  return date.toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-}
-
-function StayDetails({
-  stay,
-  onBack,
-  backLabel,
-}: {
-  stay: PublicReservation;
-  onBack: () => void;
-  backLabel: string;
-}) {
-  return (
-    <div className="gp-lookup-result" role="status">
-      <p className="gp-lookup-hello">Hello, {stay.firstName}</p>
-      <dl>
-        <div>
-          <dt>Site</dt>
-          <dd>{stay.site || 'Assigned at check-in'}</dd>
-        </div>
-        <div>
-          <dt>Arrival</dt>
-          <dd>{formatStayDate(stay.arrivalDate)}</dd>
-        </div>
-        <div>
-          <dt>Departure</dt>
-          <dd>{formatStayDate(stay.departureDate)}</dd>
-        </div>
-        <div>
-          <dt>Status</dt>
-          <dd>{stay.status}</dd>
-        </div>
-      </dl>
-      <button type="button" className="gp-btn gp-btn-ghost" onClick={onBack}>
-        {backLabel}
-      </button>
-    </div>
-  );
-}
+import { StayDetails, StayListButton } from './StayViews';
 
 export function FindReservationCard() {
   const [lastName, setLastName] = useState('');
@@ -68,7 +11,7 @@ export function FindReservationCard() {
   const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [stays, setStays] = useState<PublicReservation[] | null>(null);
+  const [stays, setStays] = useState<GuestStayCard[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   function resetLookup() {
@@ -98,7 +41,7 @@ export function FindReservationCard() {
       const data = (await response.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
-        reservations?: PublicReservation[];
+        reservations?: GuestStayCard[];
       };
       if (response.status === 429) {
         setError(data.error || 'Please wait a few minutes before trying again.');
@@ -140,7 +83,7 @@ export function FindReservationCard() {
       </div>
 
       <p className="gp-note">
-        Enter the last name, plus the email or phone on the reservation. Arrival date is optional.
+        Enter the last name plus the email or phone on the reservation. Arrival date is optional.
         We only show the first name, site, dates, and status. We never show email, phone, or anyone else’s stay.
       </p>
 
@@ -157,16 +100,7 @@ export function FindReservationCard() {
           <ul>
             {stays.map((stay) => (
               <li key={stay.id}>
-                <button
-                  type="button"
-                  className="gp-lookup-stay"
-                  onClick={() => setSelectedId(stay.id)}
-                >
-                  <span className="gp-lookup-stay-site">Site {stay.site || 'Assigned at check-in'}</span>
-                  <span className="gp-lookup-stay-dates">
-                    {formatStayDate(stay.arrivalDate)} – {formatStayDate(stay.departureDate)}
-                  </span>
-                </button>
+                <StayListButton stay={stay} onClick={() => setSelectedId(stay.id)} />
               </li>
             ))}
           </ul>

@@ -15,6 +15,8 @@ export const IMPORT_MAX_BODY_BYTES = 2 * 1024 * 1024;
 export const LOOKUP_MIN_MS = 350;
 export const LOOKUP_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 export const LOOKUP_RATE_LIMIT_MAX = 8;
+export const LOOKUP_TARGET_RATE_WINDOW_MS = 60 * 60 * 1000;
+export const LOOKUP_TARGET_RATE_MAX = 10;
 export const LOOKUP_MAX_RESULTS = 10;
 export const RETENTION_DAYS = 30;
 export const PARK_TIME_ZONE = 'America/Los_Angeles';
@@ -553,13 +555,28 @@ export function rowMatchesLookup(
   return true;
 }
 
+export function reservationVisibleToVerifiedEmail(
+  row: GuestReservationRow,
+  verifiedEmail: string,
+): boolean {
+  const email = normalizeEmail(verifiedEmail);
+  if (!looksLikeLookupEmail(email)) return false;
+  // Phone-only rows have no email on file, so a signed-in guest may still
+  // match them with last name + phone. Rows that do have an email must
+  // belong to the signed-in address.
+  if (!row.emailNormalized) return true;
+  return row.emailNormalized === email;
+}
+
 export function matchReservations(
   rows: GuestReservationRow[],
   query: LookupQuery,
   today = parkTodayIso(),
+  verifiedEmail?: string | null,
 ): GuestReservationRow[] {
   return rows
     .filter((row) => rowMatchesLookup(row, query, today))
+    .filter((row) => (verifiedEmail ? reservationVisibleToVerifiedEmail(row, verifiedEmail) : true))
     .sort((a, b) => {
       if (a.arrivalDate !== b.arrivalDate) return a.arrivalDate < b.arrivalDate ? -1 : 1;
       if (a.departureDate !== b.departureDate) return a.departureDate < b.departureDate ? -1 : 1;
@@ -588,6 +605,13 @@ export function publicReservationLeaks(value: unknown): boolean {
 
 export function hashLookupIp(ip: string): string {
   return createHash('sha256').update(`guest-reservation-lookup:${ip}`).digest('hex');
+}
+
+export function hashLookupTarget(query: LookupQuery): string {
+  const contact = `${query.emailNormalized || ''}|${query.phoneNormalized || ''}`;
+  return createHash('sha256')
+    .update(`guest-reservation-lookup-target:${query.lastNameNormalized}:${contact}`)
+    .digest('hex');
 }
 
 export function createMemoryLookupRateStore(now: () => number = Date.now): LookupRateStore {
@@ -621,11 +645,12 @@ export async function allowLookupAttempt(options: {
   now?: number;
   windowMs?: number;
   max?: number;
+  key?: string;
 }): Promise<boolean> {
   const now = options.now ?? Date.now();
   const windowMs = options.windowMs ?? LOOKUP_RATE_LIMIT_WINDOW_MS;
   const max = options.max ?? LOOKUP_RATE_LIMIT_MAX;
-  const key = hashLookupIp(options.ip || 'unknown');
+  const key = options.key ?? hashLookupIp(options.ip || 'unknown');
 
   const memoryBucket = await options.memory.get(key);
   if (memoryBucket && memoryBucket.resetAt > now && memoryBucket.count >= max) {

@@ -8,6 +8,7 @@ import {
   createMemoryLookupRateStore,
   LOOKUP_NOT_FOUND,
   LOOKUP_RATE_LIMIT_MAX,
+  LOOKUP_TARGET_RATE_MAX,
   LOOKUP_MAX_RESULTS,
   matchReservations,
   neutralizeCsvFormula,
@@ -93,6 +94,7 @@ describe('Firefly CSV ingest', () => {
 
   it('strips spreadsheet formula prefixes from imported names', () => {
     assert.equal(neutralizeCsvFormula('=Pat'), 'Pat');
+    assert.equal(neutralizeCsvFormula('+cmd'), 'cmd');
     const csv = [
       'Reservation Number,First Name,Last Name,Email,Phone,Unit,Arrival Date,Departure Date,Status',
       'FAKE-3002,=Pat,+Lookup,pat.lookup@example.test,5415550101,T1,2027-01-15,2027-01-18,Confirmed',
@@ -369,10 +371,29 @@ describe('lookup HTTP handler', () => {
   });
 
   it('returns every upcoming stay when no arrival date is given', async () => {
-    const res = await post({
-      lastName: 'Repeat',
-      email: 'jamie.repeat@example.test',
-    });
+    const res = await handleReservationLookup(
+      new Request('https://preview.example/api/guest/reservation-lookup', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-nf-client-connection-ip': '203.0.113.10',
+        },
+        body: JSON.stringify({
+          lastName: 'Repeat',
+          email: 'jamie.repeat@example.test',
+        }),
+      }),
+      {
+        memory: createMemoryLookupRateStore(),
+        blobs: null,
+        findCandidates: async (query) =>
+          rows.filter((row) => {
+            if (row.lastNameNormalized !== query.lastNameNormalized) return false;
+            if (query.emailNormalized && row.emailNormalized !== query.emailNormalized) return false;
+            return true;
+          }),
+      },
+    );
     assert.equal(res.status, 200);
     const json = await res.json() as { ok: boolean; reservations: Array<{ site: string; id: string }> };
     assert.equal(json.ok, true);
@@ -390,11 +411,25 @@ describe('lookup HTTP handler', () => {
   });
 
   it('excludes a past stay from the HTTP response', async () => {
-    const res = await post({
-      lastName: 'Repeat',
-      arrivalDate: '2026-12-18',
-      email: 'jamie.repeat@example.test',
-    });
+    const res = await handleReservationLookup(
+      new Request('https://preview.example/api/guest/reservation-lookup', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-nf-client-connection-ip': '203.0.113.10',
+        },
+        body: JSON.stringify({
+          lastName: 'Repeat',
+          arrivalDate: '2026-12-18',
+          email: 'jamie.repeat@example.test',
+        }),
+      }),
+      {
+        memory: createMemoryLookupRateStore(),
+        blobs: null,
+        findCandidates: async () => rows,
+      },
+    );
     assert.equal(res.status, 404);
     const json = await res.json() as { error: string };
     assert.equal(json.error, LOOKUP_NOT_FOUND);
@@ -426,6 +461,56 @@ describe('lookup HTTP handler', () => {
           body: JSON.stringify({
             lastName: 'Lookup',
             arrivalDate: '2027-01-15',
+            email: 'nobody@example.test',
+          }),
+        }),
+        {
+          memory,
+          blobs: null,
+          findCandidates: async () => [],
+        },
+      );
+      lastStatus = res.status;
+    }
+    assert.equal(lastStatus, 429);
+  });
+
+  it('allows unsigned lookup with last name and email', async () => {
+    const res = await post({
+      lastName: 'Lookup',
+      email: 'pat.lookup@example.test',
+    });
+    assert.equal(res.status, 200);
+    const json = await res.json() as { ok: boolean; reservations: Record<string, unknown>[] };
+    assert.equal(json.ok, true);
+    assert.equal(json.reservations[0].firstName, 'Pat');
+    assert.equal(publicReservationLeaks(json.reservations[0]), false);
+  });
+
+  it('allows unsigned phone-only lookup', async () => {
+    const res = await post({
+      lastName: 'phoneonly',
+      phone: '1-541-555-0107',
+    });
+    assert.equal(res.status, 200);
+    const json = await res.json() as { ok: boolean; reservations: Record<string, unknown>[] };
+    assert.equal(json.reservations[0].firstName, 'Quinn');
+    assert.equal(publicReservationLeaks(json.reservations[0]), false);
+  });
+
+  it('rate-limits repeated probes of the same last name and contact', async () => {
+    const memory = createMemoryLookupRateStore();
+    let lastStatus = 0;
+    for (let i = 0; i < LOOKUP_TARGET_RATE_MAX + 1; i += 1) {
+      const res = await handleReservationLookup(
+        new Request('https://preview.example/api/guest/reservation-lookup', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'x-nf-client-connection-ip': `198.51.100.${i + 1}`,
+          },
+          body: JSON.stringify({
+            lastName: 'Lookup',
             email: 'nobody@example.test',
           }),
         }),

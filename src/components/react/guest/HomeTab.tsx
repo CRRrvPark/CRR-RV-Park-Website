@@ -13,8 +13,11 @@ import {
   PHONE_DISPLAY,
   PHONE_TEL,
 } from '@lib/park-facts';
+import { guestSigninEnabled } from '@lib/guest-auth-public';
 import { FindReservationCard } from './FindReservationCard';
+import { GuestStaysCard } from './GuestStaysCard';
 import { InstallBanner } from './InstallBanner';
+import { StaffLookupCard } from './StaffLookupCard';
 import {
   IconChevron,
   IconClock,
@@ -32,9 +35,10 @@ import {
 
 interface Props {
   onTab: (tab: 'home' | 'explore' | 'requests' | 'feedback') => void;
+  staffToken?: string | null;
 }
 
-export function HomeTab({ onTab }: Props) {
+export function HomeTab({ onTab, staffToken }: Props) {
   return (
     <div className="gp-stack">
       <section className="gp-welcome">
@@ -89,7 +93,9 @@ export function HomeTab({ onTab }: Props) {
         </a>
       </section>
 
-      <FindReservationCard />
+      {guestSigninEnabled() ? <GuestStaysCard /> : null}
+
+      {staffToken ? <StaffLookupCard token={staffToken} /> : <FindReservationCard />}
 
       <section>
         <h2 className="gp-section-label">Quick actions</h2>

@@ -1,14 +1,18 @@
 /**
  * HTTP handler for POST /api/guest/reservation-lookup.
  * Never logs lookup inputs. Misses share one generic body.
+ * Unsigned lookup is intentional: last name plus email or phone.
  */
 
 import { clientIp, jsonRecord } from './guest-portal';
 import {
   allowLookupAttempt,
   createMemoryLookupRateStore,
+  hashLookupTarget,
   LOOKUP_MAX_BODY_BYTES,
   LOOKUP_NOT_FOUND,
+  LOOKUP_TARGET_RATE_MAX,
+  LOOKUP_TARGET_RATE_WINDOW_MS,
   matchReservations,
   padLookupTiming,
   parseLookupInput,
@@ -22,7 +26,10 @@ import type { DeployHint } from './netlify-blobs-store';
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+    },
   });
 }
 
@@ -75,9 +82,10 @@ export async function handleReservationLookup(
     const store = await import('./guest-reservations-store');
     blobs = store.createBlobsLookupRateStore(options.deployHint ?? {});
   }
+  const memory = options.memory ?? memoryLimiter;
   const allowed = await allowLookupAttempt({
     ip,
-    memory: options.memory ?? memoryLimiter,
+    memory,
     blobs,
   });
   if (!allowed) {
@@ -89,6 +97,18 @@ export async function handleReservationLookup(
 
   const parsed = parseLookupInput(body.value);
   if (!parsed.ok) return finish({ error: parsed.error }, parsed.status);
+
+  const targetAllowed = await allowLookupAttempt({
+    ip,
+    memory,
+    blobs,
+    key: hashLookupTarget(parsed.value),
+    windowMs: LOOKUP_TARGET_RATE_WINDOW_MS,
+    max: LOOKUP_TARGET_RATE_MAX,
+  });
+  if (!targetAllowed) {
+    return finish({ error: 'Please wait a few minutes before trying again.' }, 429);
+  }
 
   const finder = options.findCandidates ?? (await import('./guest-reservations-store')).findLookupCandidates;
   const candidates = await finder(parsed.value);

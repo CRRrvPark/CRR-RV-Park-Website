@@ -97,8 +97,76 @@ export function fixPublicCopy(input: string): string {
   );
 
   s = rewriteAreaGuidePassages(s);
+  s = rewriteRetiredTradingPostAmenityCopy(s);
   s = stripInternalHtmlHref(s);
   return s;
+}
+
+/** Guest-facing camp store card. The Trading Post is a separate community business. */
+export const CAMP_STORE_CARD_NAME = 'Camp Store in the Office';
+export const CAMP_STORE_CARD_DESC =
+  "Our little camp store is right in the RV Park office lobby. We keep the basics on hand: ice, ice cream, sewer hose connectors, toilet treatment, and jack pads. You'll also find park souvenirs: stickers, magnets, koozies, coffee mugs, shirts, hoodies, and hats, with new park merch on the way. Store items are sold in person at the office during office hours; we can't take store orders online yet.";
+export const CAMP_STORE_CARD_NOTE =
+  "Need propane, groceries, or a deli? The Crooked River Ranch Trading Post is about half a mile up the road. It's a separate community business, not part of the RV park.";
+
+const TRADING_POST_CARD_NAME = new RegExp(
+  String.raw`(?:🛒\s*)?Trading\s+Post\s*(?:&|&amp;|and)\s*Propane`,
+  'gi',
+);
+const TRADING_POST_CARD_DESC =
+  /On-site shop for RV supplies and convenience items\.\s*Propane refill available\.\s*Hours posted at office\.?/gi;
+const TRADING_POST_CARD_NAME_TEST = /(?:🛒\s*)?Trading\s+Post\s*(?:&|&amp;|and)\s*Propane/i;
+const TRADING_POST_CARD_DESC_TEST =
+  /On-site shop for RV supplies and convenience items\.\s*Propane refill available\.\s*Hours posted at office\.?/i;
+const PARK_PROPANE_AMENITY_NAME = /^(?:on-site\s+)?propane(?:\s+refills?)?$/i;
+
+function rewriteRetiredTradingPostAmenityCopy(input: string): string {
+  let s = input;
+  s = s.replace(TRADING_POST_CARD_NAME, CAMP_STORE_CARD_NAME);
+  s = s.replace(TRADING_POST_CARD_DESC, CAMP_STORE_CARD_DESC);
+  return s;
+}
+
+function isRetiredTradingPostAmenityCard(card: Record<string, unknown>): boolean {
+  const name = typeof card.name === 'string' ? card.name : '';
+  const desc = typeof card.desc === 'string' ? card.desc : '';
+  if (TRADING_POST_CARD_NAME_TEST.test(name) || TRADING_POST_CARD_DESC_TEST.test(desc)) {
+    return true;
+  }
+  return name === CAMP_STORE_CARD_NAME && desc === CAMP_STORE_CARD_DESC;
+}
+
+function rewriteAmenityCardObject(card: Record<string, unknown>): Record<string, unknown> {
+  if (!isRetiredTradingPostAmenityCard(card)) return card;
+  return {
+    ...card,
+    icon: typeof card.icon === 'string' && card.icon ? card.icon : '🛒',
+    name: CAMP_STORE_CARD_NAME,
+    desc: CAMP_STORE_CARD_DESC,
+    note: CAMP_STORE_CARD_NOTE,
+  };
+}
+
+function rewriteAmenityFeatureObject(feature: Record<string, unknown>): Record<string, unknown> {
+  const name = typeof feature.name === 'string' ? feature.name : '';
+  if (!name) return feature;
+  if (TRADING_POST_CARD_NAME_TEST.test(name) || PARK_PROPANE_AMENITY_NAME.test(name)) {
+    return { ...feature, name: CAMP_STORE_CARD_NAME };
+  }
+  return feature;
+}
+
+function rewriteMaybeAmenityJsonString(input: string): string | null {
+  if (!/(Trading\s+Post|Propane refill available|On-site shop for RV supplies)/i.test(input)) {
+    return null;
+  }
+  const trimmed = input.trim();
+  if (!(trimmed.startsWith('[') || trimmed.startsWith('{'))) return null;
+  try {
+    return JSON.stringify(fixPublicCopyDeep(JSON.parse(trimmed)));
+  } catch {
+    return null;
+  }
 }
 
 const APOSTROPHE = `(?:'|\\u2019|&#39;|&apos;)`;
@@ -192,7 +260,8 @@ const HREF_KEYS = /^(href|url|.*[Uu]rl)$/;
 
 export function fixPublicCopyDeep<T>(value: T, key?: string): T {
   if (typeof value === 'string') {
-    let s = fixPublicCopy(value);
+    const rewrittenJson = rewriteMaybeAmenityJsonString(value);
+    let s = rewrittenJson ?? fixPublicCopy(value);
     if (key && HREF_KEYS.test(key)) s = stripInternalHtmlHref(s);
     return s as T;
   }
@@ -201,6 +270,12 @@ export function fixPublicCopyDeep<T>(value: T, key?: string): T {
     const out: Record<string, unknown> = {};
     for (const [childKey, child] of Object.entries(value as Record<string, unknown>)) {
       out[childKey] = fixPublicCopyDeep(child, childKey);
+    }
+    if (key === 'amenityFeature' || out['@type'] === 'LocationFeatureSpecification') {
+      return rewriteAmenityFeatureObject(out) as T;
+    }
+    if (typeof out.desc === 'string' || typeof out.icon === 'string' || typeof out.note === 'string') {
+      return rewriteAmenityCardObject(out) as T;
     }
     return out as T;
   }

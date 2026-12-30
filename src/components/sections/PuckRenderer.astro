@@ -635,6 +635,7 @@ function zoneHtml(atoms: any[] | null): string {
                       {c.icon && <span class="am-icon">{c.icon}</span>}
                       {c.name && <div class="am-name">{c.name}</div>}
                       {c.desc && <div class="am-desc">{c.desc}</div>}
+                      {c.note && <div class="am-note">{c.note}</div>}
                     </>
                   );
                   const ext = typeof c.href === 'string' && c.href.startsWith('http');
@@ -1093,6 +1094,7 @@ function zoneHtml(atoms: any[] | null): string {
                       {c.icon && <span class="am-icon">{c.icon}</span>}
                       {c.name && <div class="am-name">{c.name}</div>}
                       {c.desc && <div class="am-desc">{c.desc}</div>}
+                      {c.note && <div class="am-note">{c.note}</div>}
                     </>
                   );
                   const ext = typeof c.href === 'string' && c.href.startsWith('http');

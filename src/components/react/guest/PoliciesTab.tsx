@@ -144,11 +144,40 @@ export function PoliciesTab() {
           referenceId={result.referenceId}
           againLabel="Sign again"
           onAgain={resetForm}
-          message="Keep this reference number. The park office has your signed copy."
+          message="Keep this reference number. The park office has your signed copy. Download or print a copy for yourself."
         />
         {result.stored ? (
           <p className="gp-fine">Your signed copy is saved for the park office.</p>
         ) : null}
+        <div className="gp-success-actions">
+          <button type="button" className="gp-btn gp-btn-primary" onClick={() => window.print()}>
+            Print copy
+          </button>
+          <button
+            type="button"
+            className="gp-btn gp-btn-ghost"
+            onClick={() => {
+              const lines = [
+                'Crooked River Ranch RV Park — signed policies',
+                result.referenceId ? `Reference: ${result.referenceId}` : '',
+                `Name: ${guestName}`,
+                `Site: ${siteNumber}`,
+                `Arrival: ${arrivalDate}`,
+                '',
+                ...(policies || []).map((policy) => `Agreed: ${policy.title}`),
+              ].filter(Boolean);
+              const blob = new Blob([`${lines.join('\n')}\n`], { type: 'text/plain' });
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = `${result.referenceId || 'signed-policies'}.txt`;
+              link.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            Download copy
+          </button>
+        </div>
         {result.emailedOffice === false ? (
           <p className="gp-fine">
             The office email copy could not be sent just now. Your signature is still saved. Call{' '}
@@ -210,7 +239,7 @@ export function PoliciesTab() {
             />
           </label>
           <label className="gp-field" data-clarity-mask="true">
-            <span>Email <em>optional, for your copy</em></span>
+            <span>Email <em>optional, for the office</em></span>
             <input
               type="email"
               name="guestEmail"

@@ -270,6 +270,8 @@
   cursor:pointer;min-height:44px;
 }
 .gp-again:hover,.gp-again:focus-visible{color:var(--gp-forest);}
+.gp-success-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.4rem 0 0;}
+.gp-success-actions .gp-btn{flex:1 1 10rem;}
 
 .gp-install{
   display:flex;align-items:flex-start;gap:.75rem;

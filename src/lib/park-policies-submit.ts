@@ -1,7 +1,8 @@
 /**
  * Guest policy signature submit path: parse → version capture → save → email.
- * Storage is required. Email is best-effort: a mail failure still leaves the
- * signed record in place.
+ * Storage is required. Email goes only to the office inbox. A typed guest
+ * address is never a send target. A mail failure still leaves the signed
+ * record in place.
  */
 
 import {
@@ -135,7 +136,7 @@ export async function submitPolicySignature(
   };
 
   let emailedOffice = false;
-  let emailedGuest = false;
+  const emailedGuest = false;
   try {
     await sendEmail({
       to: guestOfficeInbox(),
@@ -149,33 +150,6 @@ export async function submitPolicySignature(
     emailedOffice = true;
   } catch (err) {
     console.error('[park-policies] office email failed; signature already saved', err);
-  }
-
-  if (parsed.value.guestEmail) {
-    const guestLetter = formatPolicySignatureEmail({
-      guestName: parsed.value.guestName,
-      siteNumber: parsed.value.siteNumber,
-      arrivalDate: parsed.value.arrivalDate,
-      guestEmail: parsed.value.guestEmail,
-      agreed: captured.agreed,
-      policies,
-      referenceId,
-      signedAt,
-      forGuest: true,
-    });
-    try {
-      await sendEmail({
-        to: parsed.value.guestEmail,
-        from: mailFrom(),
-        subject: guestLetter.subject,
-        html: guestLetter.html,
-        text: guestLetter.text,
-        attachments: [attachment],
-      });
-      emailedGuest = true;
-    } catch (err) {
-      console.error('[park-policies] guest email failed; signature already saved', err);
-    }
   }
 
   const markEmail =

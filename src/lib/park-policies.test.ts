@@ -305,8 +305,30 @@ describe('office email payload', () => {
       markEmail: async () => {},
     });
     assert.equal(result.ok, true);
-    assert.equal(sent.length, 2);
+    if (!result.ok) return;
+    assert.equal(result.emailedGuest, false);
+    assert.equal(sent.length, 1);
     assert.equal(sent[0]?.attachments?.[0]?.contentType, 'image/png');
-    assert.equal(sent[1]?.to, 'pat@example.com');
+    assert.notEqual(sent[0]?.to, 'pat@example.com');
+  });
+
+  it('never emails a typed guest address', async () => {
+    const sent: OfficeEmail[] = [];
+    const result = await submitPolicySignature(completeRecord(await inkPng()), {
+      now: () => new Date('2026-12-30T20:15:00Z'),
+      loadPolicies: async () => POLICIES,
+      signatureHasInk: async () => true,
+      insertSignature: async () => 'saved',
+      sendEmail: async (msg) => {
+        sent.push(msg);
+      },
+      markEmail: async () => {},
+    });
+    assert.equal(result.ok, true);
+    assert.equal(sent.some((msg) => msg.to === 'pat@example.com'), false);
+    const tab = fs.readFileSync(path.join(path.resolve(fileURLToPath(new URL('../..', import.meta.url))), 'src/components/react/guest/PoliciesTab.tsx'), 'utf8');
+    assert.match(tab, /Print copy/);
+    assert.match(tab, /Download copy/);
+    assert.equal(tab.includes('for your copy'), false);
   });
 });

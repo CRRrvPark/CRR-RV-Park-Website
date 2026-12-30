@@ -88,7 +88,7 @@ function hideTooltip() {
 
 function photoMarkup(site) {
   if (!site.heroImage) return '';
-  return `<img class="lpm-photo" src="${escapeHtml(site.heroImage)}" alt="Site ${escapeHtml(site.code)} at Crooked River Ranch RV Park" width="640" height="320" />`;
+  return `<img class="lpm-photo" src="${escapeHtml(site.heroImage)}" alt="Site ${escapeHtml(site.code)} at Crooked River Ranch RV Park" width="640" height="320" loading="lazy" />`;
 }
 
 function openDrawer(site) {

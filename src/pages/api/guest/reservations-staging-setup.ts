@@ -17,7 +17,8 @@ import {
   stagingStatus,
 } from '@lib/guest-reservations-staging';
 
-import { productionHost } from '@lib/netlify-blobs-store';
+import { netlifyDeployHint, openSiteBlobsStore, productionHost } from '@lib/netlify-blobs-store';
+import { lookupRateScopedKey } from '@lib/guest-reservations-store';
 
 export const prerender = false;
 
@@ -97,6 +98,25 @@ async function handle(request: Request): Promise<Response> {
     if (action === 'purge') {
       const purged = await runStagingPurge();
       return json({ ok: true, ...purged });
+    }
+    if (action === 'blobs-check') {
+      const store = openSiteBlobsStore('guest-reservation-lookup');
+      if (!store) return json({ ok: false, error: 'blobs store unavailable' }, 500);
+      const hint = netlifyDeployHint(undefined, request);
+      const key = lookupRateScopedKey(`staging-check-${Date.now()}`, hint);
+      const first = await store.setJSON(key, { n: 1 }, { onlyIfNew: true });
+      const second = await store.setJSON(key, { n: 2 }, { onlyIfNew: true });
+      const stored = await store.get(key, { type: 'json' });
+      await store.delete(key);
+      return json({
+        ok: true,
+        hint,
+        first,
+        second,
+        stored,
+        envDeployId: runtimeEnv('DEPLOY_ID') || null,
+        context: runtimeEnv('CONTEXT') || runtimeEnv('DEPLOY_CONTEXT') || null,
+      });
     }
     return json({ error: 'Unknown action.' }, 400);
   } catch (err) {

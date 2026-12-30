@@ -70,6 +70,10 @@ export function createBlobsLookupRateStore(
     async set(key, bucket) {
       await store.setJSON(lookupRateScopedKey(key, hint), bucket);
     },
+    async setIfNew(key, bucket) {
+      const result = await store.setJSON(lookupRateScopedKey(key, hint), bucket, { onlyIfNew: true });
+      return Boolean(result.modified);
+    },
   };
 }
 

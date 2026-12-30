@@ -86,6 +86,8 @@ export interface RateBucket {
 export interface LookupRateStore {
   get(key: string): Promise<RateBucket | null>;
   set(key: string, bucket: RateBucket): Promise<void>;
+  /** Claim a key only when it is absent. Used for cross-instance rate-limit slots. */
+  setIfNew?(key: string, bucket: RateBucket): Promise<boolean>;
 }
 
 const HEADER_ALIASES: Record<FireflyCanonicalColumn, string[]> = {
@@ -556,6 +558,12 @@ export function createMemoryLookupRateStore(now: () => number = Date.now): Looku
     async set(key, bucket) {
       data.set(key, bucket);
     },
+    async setIfNew(key, bucket) {
+      const existing = data.get(key);
+      if (existing && existing.resetAt > now()) return false;
+      data.set(key, bucket);
+      return true;
+    },
   };
 }
 
@@ -573,6 +581,37 @@ export async function allowLookupAttempt(options: {
   const key = hashLookupIp(options.ip || 'unknown');
 
   const memoryBucket = await options.memory.get(key);
+  if (memoryBucket && memoryBucket.resetAt > now && memoryBucket.count >= max) {
+    return false;
+  }
+
+  if (options.blobs?.setIfNew) {
+    const windowId = Math.floor(now / windowMs);
+    const resetAt = (windowId + 1) * windowMs;
+    let claimedSlot = 0;
+    for (let slot = 1; slot <= max; slot += 1) {
+      const slotKey = `${key}:${windowId}:${slot}`;
+      try {
+        const claimed = await options.blobs.setIfNew(slotKey, { count: slot, resetAt });
+        if (claimed) {
+          claimedSlot = slot;
+          break;
+        }
+      } catch {
+        claimedSlot = -1;
+        break;
+      }
+    }
+    if (claimedSlot > 0) {
+      await options.memory.set(key, { count: claimedSlot, resetAt });
+      return true;
+    }
+    if (claimedSlot === 0) {
+      await options.memory.set(key, { count: max, resetAt });
+      return false;
+    }
+  }
+
   let blobsBucket: RateBucket | null = null;
   if (options.blobs) {
     try {

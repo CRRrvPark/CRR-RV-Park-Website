@@ -21,6 +21,12 @@ import {
   type GuestReservationRow,
 } from './guest-reservations.ts';
 import { handleReservationLookup } from './guest-reservations-lookup.ts';
+import {
+  assertAdditiveGuestReservationsSql,
+  assertFakeStagingSeed,
+  FAKE_STAGING_SEEDS,
+  GUEST_RESERVATIONS_SCHEMA_STATEMENTS,
+} from './guest-reservations-staging-guards.ts';
 
 const root = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const TODAY = new Date('2026-12-30T12:00:00Z');
@@ -301,5 +307,63 @@ describe('rate limiter store', () => {
       assert.equal(await allowLookupAttempt({ ip: '198.51.100.9', memory, blobs: null }), true);
     }
     assert.equal(await allowLookupAttempt({ ip: '198.51.100.9', memory, blobs: null }), false);
+  });
+
+  it('blocks the ninth attempt across instances that share blob slots', async () => {
+    const blobs = createMemoryLookupRateStore();
+    const now = Date.now();
+    for (let i = 0; i < LOOKUP_RATE_LIMIT_MAX; i += 1) {
+      const memory = createMemoryLookupRateStore();
+      assert.equal(
+        await allowLookupAttempt({ ip: '198.51.100.44', memory, blobs, now }),
+        true,
+      );
+    }
+    const memory = createMemoryLookupRateStore();
+    assert.equal(
+      await allowLookupAttempt({ ip: '198.51.100.44', memory, blobs, now }),
+      false,
+    );
+  });
+});
+
+describe('public lookup never runs DDL', () => {
+  it('keeps exec_sql off the lookup path', () => {
+    const lookupRoute = read('src/pages/api/guest/reservation-lookup.ts');
+    const lookupHandler = read('src/lib/guest-reservations-lookup.ts');
+    const store = read('src/lib/guest-reservations-store.ts');
+    assert.equal(lookupRoute.includes('exec_sql'), false);
+    assert.equal(lookupHandler.includes('exec_sql'), false);
+    assert.equal(store.includes('exec_sql'), false);
+    assert.equal(lookupHandler.includes('guest-reservations-staging'), false);
+  });
+});
+
+describe('temporary staging seed guards', () => {
+  it('accepts only FAKE / example.test / 555 rows', () => {
+    for (const row of FAKE_STAGING_SEEDS) {
+      assertFakeStagingSeed(row);
+    }
+    assert.throws(() =>
+      assertFakeStagingSeed({
+        reservationId: 'REAL-1',
+        firstName: 'Pat',
+        lastName: 'Lookup',
+        email: 'pat.lookup@example.test',
+        phone: '5415550101',
+        site: 'T1',
+        arrivalDate: '2027-01-15',
+        departureDate: '2027-01-18',
+        status: 'Confirmed',
+      }),
+    );
+  });
+
+  it('allows only additive guest_reservations statements', () => {
+    for (const sql of GUEST_RESERVATIONS_SCHEMA_STATEMENTS) {
+      assertAdditiveGuestReservationsSql(sql);
+    }
+    assert.throws(() => assertAdditiveGuestReservationsSql('drop table park_sites'));
+    assert.throws(() => assertAdditiveGuestReservationsSql('alter table park_sites add column x text'));
   });
 });

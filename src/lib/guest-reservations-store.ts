@@ -16,6 +16,13 @@ import {
   type RateBucket,
 } from './guest-reservations';
 import {
+  escapeIlike,
+  STAFF_PAGE_SIZE,
+  toStaffReservation,
+  type StaffSearchQuery,
+  type StaffSearchResult,
+} from './guest-reservations-admin';
+import {
   openSiteBlobsStore,
   resolveDeployMode,
   type DeployHint,
@@ -108,6 +115,70 @@ export async function findLookupCandidates(query: LookupQuery): Promise<GuestRes
     console.error('[guest-reservation-lookup] query failed');
     return [];
   }
+}
+
+export async function searchStaffReservations(query: StaffSearchQuery): Promise<StaffSearchResult> {
+  const empty: StaffSearchResult = {
+    lastImportedAt: null,
+    page: query.page,
+    pageSize: STAFF_PAGE_SIZE,
+    total: 0,
+    rows: [],
+  };
+  if (!hasSupabaseAdmin()) return empty;
+  const sb = serverClient();
+  const { data: latest, error: latestError } = await sb
+    .from('guest_reservations')
+    .select('imported_at')
+    .order('imported_at', { ascending: false })
+    .limit(1);
+  if (latestError && !isMissingRelationError(latestError)) throw latestError;
+  const lastImportedAt = latest?.[0] && typeof (latest[0] as { imported_at?: string }).imported_at === 'string'
+    ? String((latest[0] as { imported_at: string }).imported_at)
+    : null;
+
+  let request = sb
+    .from('guest_reservations')
+    .select(
+      'reservation_id, first_name, last_name, first_name_normalized, last_name_normalized, email_normalized, phone_normalized, site_name, arrival_date, departure_date, status',
+      { count: 'exact' },
+    )
+    .order('arrival_date', { ascending: true })
+    .order('last_name', { ascending: true });
+
+  if (query.from) request = request.gte('arrival_date', query.from);
+  if (query.to) request = request.lte('arrival_date', query.to);
+  if (query.q) {
+    const safe = escapeIlike(query.q);
+    const digits = query.q.replace(/\D+/g, '');
+    const filters = [
+      `first_name.ilike.%${safe}%`,
+      `last_name.ilike.%${safe}%`,
+      `email_normalized.ilike.%${safe}%`,
+      `site_name.ilike.%${safe}%`,
+      `reservation_id.ilike.%${safe}%`,
+    ];
+    if (digits.length >= 3) filters.push(`phone_normalized.ilike.%${digits}%`);
+    request = request.or(filters.join(','));
+  }
+
+  const start = (query.page - 1) * STAFF_PAGE_SIZE;
+  const { data, error, count } = await request.range(start, start + STAFF_PAGE_SIZE - 1);
+  if (error) {
+    if (isMissingRelationError(error)) return { ...empty, lastImportedAt };
+    throw error;
+  }
+  const rows = (data ?? [])
+    .map((row) => dbRowToReservation(row as Record<string, unknown>))
+    .filter((row): row is GuestReservationRow => Boolean(row))
+    .map(toStaffReservation);
+  return {
+    lastImportedAt,
+    page: query.page,
+    pageSize: STAFF_PAGE_SIZE,
+    total: count ?? rows.length,
+    rows,
+  };
 }
 
 export async function upsertGuestReservations(rows: GuestReservationRow[]): Promise<number> {

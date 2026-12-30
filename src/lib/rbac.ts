@@ -60,8 +60,9 @@ export const CAPABILITY: Record<string, UserRole> = {
   change_user_role: 'owner',
   remove_user: 'owner',
 
-  // Guest Portal reservation lookup ingest
+  // Guest Portal reservation lookup ingest + staff search
   import_guest_reservations: 'editor',
+  view_guest_reservations: 'editor',
 
   // System
   view_audit_log: 'viewer',

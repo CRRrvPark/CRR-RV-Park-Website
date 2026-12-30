@@ -320,6 +320,7 @@ export function parseCsv(text: string): string[][] {
 export function mapFireflyHeaders(
   headers: string[],
   overrides: Partial<Record<FireflyCanonicalColumn, string>> = {},
+  options: { requireContactColumns?: boolean } = {},
 ): {
   index: Partial<Record<FireflyCanonicalColumn, number>>;
   fullNameIndex: number | null;
@@ -353,7 +354,7 @@ export function mapFireflyHeaders(
   if (index.lastName == null && fullNameIndex == null) missingColumns.push('lastName');
   if (index.arrivalDate == null) missingColumns.push('arrivalDate');
   if (index.departureDate == null) missingColumns.push('departureDate');
-  if (index.email == null && index.phone == null) {
+  if (options.requireContactColumns !== false && index.email == null && index.phone == null) {
     missingColumns.push('email');
     missingColumns.push('phone');
   }
@@ -378,6 +379,7 @@ export function parseFireflyCsv(
   options: {
     overrides?: Partial<Record<FireflyCanonicalColumn, string>>;
     today?: Date;
+    allowMissingContact?: boolean;
   } = {},
 ): FireflyParseResult {
   const table = parseCsv(text);
@@ -385,7 +387,9 @@ export function parseFireflyCsv(
     return { rows: [], cancelledIds: [], skipped: 0, missingColumns: [...FIREFLY_CANONICAL_COLUMNS] };
   }
 
-  const mapped = mapFireflyHeaders(table[0], options.overrides);
+  const mapped = mapFireflyHeaders(table[0], options.overrides, {
+    requireContactColumns: !options.allowMissingContact,
+  });
   if (mapped.missingColumns.length > 0) {
     return { rows: [], cancelledIds: [], skipped: 0, missingColumns: mapped.missingColumns };
   }
@@ -432,7 +436,7 @@ export function parseFireflyCsv(
       !arrivalDate ||
       !departureDate ||
       departureDate < arrivalDate ||
-      (!emailNormalized && !phoneNormalized)
+      (!options.allowMissingContact && !emailNormalized && !phoneNormalized)
     ) {
       skipped += 1;
       continue;

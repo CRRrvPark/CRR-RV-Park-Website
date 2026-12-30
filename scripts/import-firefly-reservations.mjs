@@ -5,6 +5,7 @@
  * Usage:
  *   node scripts/import-firefly-reservations.mjs path/to/export.csv
  *   node scripts/import-firefly-reservations.mjs path/to/export.csv --full
+ *   node scripts/import-firefly-reservations.mjs path/to/export.csv --guests path/to/guests.csv
  *   node scripts/import-firefly-reservations.mjs --fixture
  *
  * Requires PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.
@@ -18,6 +19,11 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import { parseFireflyCsv } from '../src/lib/guest-reservations.ts';
+import {
+  dropRowsMissingContact,
+  fillEmailsFromGuests,
+  parseReservationGuestsCsv,
+} from '../src/lib/guest-reservations-admin.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -27,7 +33,9 @@ loadDotenv(resolve(ROOT, '.env'));
 const args = process.argv.slice(2);
 const full = args.includes('--full');
 const fixture = args.includes('--fixture');
-const fileArg = args.find((arg) => !arg.startsWith('--'));
+const guestsFlag = args.indexOf('--guests');
+const guestsArg = guestsFlag >= 0 ? args[guestsFlag + 1] : '';
+const fileArg = args.find((arg, idx) => !arg.startsWith('--') && idx !== guestsFlag + 1);
 
 if (!fixture && !fileArg) {
   console.error('Usage: node scripts/import-firefly-reservations.mjs <export.csv> [--full]');
@@ -47,10 +55,20 @@ if (!url || !key) {
 }
 
 const csv = readFileSync(csvPath, 'utf8');
-const parsed = parseFireflyCsv(csv);
+const parsed = parseFireflyCsv(csv, { allowMissingContact: Boolean(guestsArg) });
 if (parsed.missingColumns.length > 0) {
   console.error('CSV is missing required columns:', parsed.missingColumns.join(', '));
   process.exit(1);
+}
+
+let importRows = parsed.rows;
+if (guestsArg) {
+  const guests = parseReservationGuestsCsv(readFileSync(resolve(process.cwd(), guestsArg), 'utf8'));
+  if (guests.missingColumns.length > 0) {
+    console.error('Reservation Guests CSV is missing required columns:', guests.missingColumns.join(', '));
+    process.exit(1);
+  }
+  importRows = dropRowsMissingContact(fillEmailsFromGuests(parsed.rows, guests.guests).rows).rows;
 }
 
 if (fixture) {
@@ -63,7 +81,7 @@ if (fixture) {
 
 const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 const importedAt = new Date().toISOString();
-const payload = parsed.rows.map((row) => ({
+const payload = importRows.map((row) => ({
   reservation_id: row.reservationId,
   first_name: row.firstName,
   last_name: row.lastName,
@@ -101,7 +119,7 @@ if (full) {
     console.error('Full-sync list failed:', error.message);
     process.exit(1);
   }
-  const keep = new Set(parsed.rows.map((row) => row.reservationId));
+  const keep = new Set(importRows.map((row) => row.reservationId));
   const stale = (data ?? []).map((row) => row.reservation_id).filter((id) => id && !keep.has(id));
   if (stale.length > 0) {
     const del = await sb.from('guest_reservations').delete().in('reservation_id', stale);

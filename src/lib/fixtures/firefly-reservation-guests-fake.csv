@@ -1,0 +1,5 @@
+First,Last,Organization,Address,Apt,City,State,Zip,Phone,Email,Subscribed
+Pat,Lookup,,123 Fake St,,Terrebonne,OR,97760,5415550101,pat.lookup@example.test,Yes
+Jamie,Repeat,,456 Fake Ave,,Terrebonne,OR,97760,5415550111,jamie.repeat@example.test,No
+Alex,Twin,,789 Fake Rd,,Terrebonne,OR,97760,5415550191,alex.one@example.test,Yes
+Alex,Twin,,790 Fake Rd,,Terrebonne,OR,97760,5415550192,alex.two@example.test,No

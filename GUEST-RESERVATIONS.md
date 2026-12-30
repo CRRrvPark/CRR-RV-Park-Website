@@ -47,7 +47,21 @@ npm run import:firefly-reservations -- path/to/export.csv
 npm run import:firefly-reservations -- path/to/export.csv --full
 ```
 
-Optional JSON body: `{ "csv": "...", "full": false, "mapping": { "reservationId": "Conf #" } }`.
+Optional JSON body: `{ "csv": "...", "guestsCsv": "...", "full": false, "mapping": { "reservationId": "Conf #" } }`.
+
+Staff can also import from `/admin/reservations`. That page is limited to owner and editor sessions.
+
+### Reservation Guests email join
+
+Firefly's **Reservation Guests** CSV uses columns `First`, `Last`, `Organization`, `Address`, `Apt`, `City`, `State`, `Zip`, `Phone`, `Email`, `Subscribed`. Address fields (`Organization`, `Address`, `Apt`, `City`, `State`, `Zip`) and `Subscribed` are ignored and never stored.
+
+Join rule:
+1. Match a reservation to guest rows on normalized first + last name.
+2. When the reservation and a guest row both have a phone, keep only guests whose phone digits match.
+3. Fill a missing reservation email only when that leaves exactly one email: the name match is unique, or the phone confirms a single guest.
+4. If two guests share the same name and the phone does not confirm one row, leave the email blank.
+
+A fake guests fixture lives at `src/lib/fixtures/firefly-reservation-guests-fake.csv`.
 
 ## Database
 
@@ -72,3 +86,7 @@ or run `scripts/sql/seed-guest-reservations-fake.sql`. Never load real guest dat
 ```
 
 Phone may replace email. `arrivalDate` is optional. A successful response is `{ "ok": true, "reservations": [ ... ] }` with up to 10 stays, sorted by arrival. If nothing matches, the API returns `{ "error": "not found" }`. Rate limit: 8 requests per IP per 10 minutes. Payload max 2 KB. Lookup inputs are not written to logs.
+
+## Staff search
+
+`POST /api/admin/reservations` requires an admin session (editor or owner). Unauthenticated requests get 401. Body: `{ "q": "Lookup", "from": "2027-01-01", "to": "2027-01-31", "page": 1 }`. Search matches last name, first name, email, phone digits, site, or Firefly lookup code. Results are paginated at 50 rows and include first name, last name, email, phone, site, arrival, departure, status, and lookup code. Search terms are not written to logs.

@@ -4,7 +4,10 @@
  * Auth: admin session with import_guest_reservations, OR
  * Authorization: Bearer $GUEST_RESERVATIONS_IMPORT_TOKEN.
  *
- * Body: raw CSV text, or JSON `{ csv, full?, mapping? }`.
+ * Body: raw CSV text, or JSON `{ csv, guestsCsv?, full?, mapping? }`.
+ * Optional `guestsCsv` is Firefly's Reservation Guests report. Emails are
+ * joined onto reservation rows by normalized first+last name, confirmed by
+ * phone digits when both sides have a phone. Address fields are ignored.
  * Upserts by reservation id. Cancelled and stale rows are removed.
  */
 
@@ -23,6 +26,11 @@ import {
   purgeExpiredGuestReservations,
   upsertGuestReservations,
 } from '@lib/guest-reservations-store';
+import {
+  dropRowsMissingContact,
+  fillEmailsFromGuests,
+  parseReservationGuestsCsv,
+} from '@lib/guest-reservations-admin';
 
 export const prerender = false;
 
@@ -45,7 +53,7 @@ async function requireImportAuth(request: Request): Promise<void> {
 }
 
 async function readImportBody(request: Request): Promise<
-  | { ok: true; csv: string; full: boolean; mapping?: Partial<Record<FireflyCanonicalColumn, string>> }
+  | { ok: true; csv: string; guestsCsv: string; full: boolean; mapping?: Partial<Record<FireflyCanonicalColumn, string>> }
   | { ok: false; status: number; error: string }
 > {
   const declared = Number(request.headers.get('content-length') || '0');
@@ -62,24 +70,26 @@ async function readImportBody(request: Request): Promise<
     try {
       const parsed = JSON.parse(text) as {
         csv?: unknown;
+        guestsCsv?: unknown;
         full?: unknown;
         mapping?: unknown;
       };
       if (typeof parsed.csv !== 'string' || !parsed.csv.trim()) {
         return { ok: false, status: 400, error: 'JSON body must include a csv string.' };
       }
+      const guestsCsv = typeof parsed.guestsCsv === 'string' ? parsed.guestsCsv : '';
       const mapping =
         parsed.mapping && typeof parsed.mapping === 'object' && !Array.isArray(parsed.mapping)
           ? (parsed.mapping as Partial<Record<FireflyCanonicalColumn, string>>)
           : undefined;
-      return { ok: true, csv: parsed.csv, full: Boolean(parsed.full), mapping };
+      return { ok: true, csv: parsed.csv, guestsCsv, full: Boolean(parsed.full), mapping };
     } catch {
       return { ok: false, status: 400, error: 'Invalid JSON body.' };
     }
   }
   if (!text.trim()) return { ok: false, status: 400, error: 'CSV body is empty.' };
   const url = new URL(request.url);
-  return { ok: true, csv: text, full: url.searchParams.get('full') === '1' };
+  return { ok: true, csv: text, guestsCsv: '', full: url.searchParams.get('full') === '1' };
 }
 
 export const POST: APIRoute = async ({ request }) => {
@@ -88,7 +98,10 @@ export const POST: APIRoute = async ({ request }) => {
     const body = await readImportBody(request);
     if (!body.ok) return json({ error: body.error }, body.status);
 
-    const parsed = parseFireflyCsv(body.csv, { overrides: body.mapping });
+    const parsed = parseFireflyCsv(body.csv, {
+      overrides: body.mapping,
+      allowMissingContact: Boolean(body.guestsCsv.trim()),
+    });
     if (parsed.missingColumns.length > 0) {
       return json({
         error: 'CSV is missing required columns.',
@@ -96,10 +109,29 @@ export const POST: APIRoute = async ({ request }) => {
       }, 400);
     }
 
-    const upserted = await upsertGuestReservations(parsed.rows);
+    let rows = parsed.rows;
+    let filledEmails = 0;
+    let skippedAmbiguous = 0;
+    if (body.guestsCsv.trim()) {
+      const guests = parseReservationGuestsCsv(body.guestsCsv);
+      if (guests.missingColumns.length > 0) {
+        return json({
+          error: 'Reservation Guests CSV is missing required columns.',
+          missingColumns: guests.missingColumns,
+        }, 400);
+      }
+      const joined = fillEmailsFromGuests(rows, guests.guests);
+      const kept = dropRowsMissingContact(joined.rows);
+      rows = kept.rows;
+      filledEmails = joined.filled;
+      skippedAmbiguous = joined.skippedAmbiguous;
+      parsed.skipped += kept.skipped;
+    }
+
+    const upserted = await upsertGuestReservations(rows);
     const removedCancelled = await deleteGuestReservations(parsed.cancelledIds);
     const removedMissing = body.full
-      ? await deleteReservationsNotIn(parsed.rows.map((row) => row.reservationId))
+      ? await deleteReservationsNotIn(rows.map((row) => row.reservationId))
       : 0;
     const purged = await purgeExpiredGuestReservations();
 
@@ -110,6 +142,8 @@ export const POST: APIRoute = async ({ request }) => {
       removedMissing,
       purged,
       skipped: parsed.skipped,
+      filledEmails,
+      skippedAmbiguous,
     });
   } catch (err) {
     return handleError(err);

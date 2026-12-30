@@ -1,0 +1,74 @@
+# Guest Portal reservation lookup
+
+Privacy-first stay lookup on `/guest`. Guests enter last name, arrival date, and either email or phone. The site returns one matching stay: first name, site, arrival, departure, and status. Email, phone, reservation id, and other guests are never returned.
+
+Firefly has no public API. Office staff export a Reservations CSV and import it.
+
+## Expected Firefly CSV columns
+
+Export **Reports → Reservations** (include cancelled rows if you want those stays removed on import). Column order does not matter. Header spelling is matched loosely.
+
+| Canonical field | Accepted headers (examples) | Stored as |
+|---|---|---|
+| Reservation id | `Confirmation Number`, `Confirmation #`, `Reservation Number`, `Reservation ID`, `Conf #` | `reservation_id` |
+| First name | `First Name`, `Guest First Name` | `first_name` + lowercase `first_name_normalized` |
+| Last name | `Last Name`, `Guest Last Name`, `Surname` | `last_name` + lowercase `last_name_normalized` |
+| Combined name | `Guest`, `Guest Name`, `Name` | Split into first + last when those columns are absent |
+| Email | `Email`, `Email Address`, `Guest Email`, `E-mail Address` | lowercase `email_normalized` only |
+| Phone | `Phone`, `Phone Number`, `Mobile`, `Mobile Phone`, `Cell` | digits-only `phone_normalized` (leading US `1` dropped) |
+| Site | `Unit`, `Unit Name`, `Site`, `Site Number`, `Site Name` | `site_name` |
+| Arrival | `Arrival`, `Arrival Date`, `Check In`, `Check-In Date` | `arrival_date` |
+| Departure | `Departure`, `Departure Date`, `Check Out`, `Check-Out` | `departure_date` |
+| Status | `Status`, `Reservation Status` | `status` |
+
+Required to import a row: reservation id, first name, last name, arrival, departure, and at least one of email or phone.
+
+Cancelled / void / no-show / incomplete rows are deleted, not stored. Rows whose departure is more than 30 days ago are treated as stale and removed.
+
+A fake fixture lives at `src/lib/fixtures/firefly-reservations-fake.csv`. Do not commit real Firefly exports.
+
+## Import
+
+Admin session (`editor` or `owner`) or `Authorization: Bearer $GUEST_RESERVATIONS_IMPORT_TOKEN`:
+
+```bash
+curl -X POST "$SITE_URL/api/guest/reservations-import" \
+  -H "Authorization: Bearer $GUEST_RESERVATIONS_IMPORT_TOKEN" \
+  -H "Content-Type: text/csv" \
+  --data-binary @reservations.csv
+```
+
+Add `?full=1` only when the CSV is a complete current-and-upcoming export. Full mode deletes reservation ids that are not in the file.
+
+Manual CLI (needs Supabase service role in `.env`):
+
+```bash
+npm run import:firefly-reservations -- path/to/export.csv
+npm run import:firefly-reservations -- path/to/export.csv --full
+```
+
+Optional JSON body: `{ "csv": "...", "full": false, "mapping": { "reservationId": "Conf #" } }`.
+
+## Database
+
+Apply `supabase/migrations/20261230_guest_reservations.sql` (`npm run db:migrate` or the SQL editor). The table has RLS enabled and no policies. Only the service role can read or write it.
+
+Retention: SQL function `purge_guest_reservations()` plus the scheduled Netlify function `guest-reservations-purge` (`41 8 * * *` UTC). Manual fallback: `POST /api/guest/reservations-purge` with an admin session or `x-cron-secret: $SCHEDULED_FN_SECRET`.
+
+Staging seed (fake rows only):
+
+```bash
+npm run seed:guest-reservations-fake
+```
+
+or run `scripts/sql/seed-guest-reservations-fake.sql`. Never load real guest data into git or fixtures.
+
+## Lookup API
+
+`POST /api/guest/reservation-lookup`
+
+```json
+{ "lastName": "Lookup", "arrivalDate": "2027-01-15", "email": "pat.lookup@example.test" }
+```
+
+Phone may replace email. If nothing matches, or more than one row matches, the API returns `{ "error": "not found" }`. Rate limit: 8 requests per IP per 10 minutes. Payload max 2 KB. Lookup inputs are not written to logs.

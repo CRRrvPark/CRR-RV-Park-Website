@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build && tsx scripts/ensure-monthly-application-mail.ts",
+    "build": "astro build && tsx scripts/ensure-monthly-application-mail.ts && tsx scripts/ensure-guest-reservations-purge.ts",
     "preview": "astro preview",
     "astro": "astro",
     "test": "node --import tsx --test src/lib/*.test.ts",
@@ -15,7 +15,9 @@
     "db:migrate": "node scripts/supabase-migrate.mjs",
     "seed:legacy-pages": "node scripts/seed-legacy-pages.mjs",
     "bootstrap:first-owner": "node scripts/bootstrap-first-owner.mjs",
-    "ensure:monthly-mail": "tsx scripts/ensure-monthly-application-mail.ts"
+    "ensure:monthly-mail": "tsx scripts/ensure-monthly-application-mail.ts",
+    "import:firefly-reservations": "node --import tsx scripts/import-firefly-reservations.mjs",
+    "seed:guest-reservations-fake": "node scripts/seed-guest-reservations-fake.mjs --i-understand-this-is-fake-data"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",

@@ -45,6 +45,8 @@ cp .env.example .env
 # Edit .env — paste in the 3 Supabase values from step 2
 
 npm run db:migrate
+# Guest reservation lookup also needs 20261230_guest_reservations.sql.
+# Import a Firefly CSV later with: npm run import:firefly-reservations -- path/to/export.csv
 ```
 
 Expected output:

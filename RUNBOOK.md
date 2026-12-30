@@ -132,6 +132,17 @@ Guests can report a maintenance issue or send the office a private note from the
 
 Urgent water/power issues: guests are told to call **541-923-1441**.
 
+### Guest Portal reservation lookup
+
+Guests can look up a stay on `/guest` with last name, arrival date, and the email or phone on the booking. The card shows first name, site, dates, and status only.
+
+1. Apply `supabase/migrations/20261230_guest_reservations.sql` in Supabase (`npm run db:migrate` or the SQL editor). Do not alter other tables.
+2. In Firefly, export **Reports → Reservations** as CSV. Expected columns are listed in `GUEST-RESERVATIONS.md`.
+3. Import with `npm run import:firefly-reservations -- path/to/export.csv`, or `POST /api/guest/reservations-import` using an admin session or `GUEST_RESERVATIONS_IMPORT_TOKEN`.
+4. Use `--full` / `?full=1` only when the CSV is a complete current-and-upcoming export.
+5. Rows are deleted 30 days after departure by `purge_guest_reservations()` and the scheduled function `guest-reservations-purge`. Manual fallback: `POST /api/guest/reservations-purge` with `x-cron-secret`.
+6. Staging checks must use the fake fixture only (`src/lib/fixtures/firefly-reservations-fake.csv`). Never commit or load real guest exports.
+
 ### Guest Portal usage stats
 
 The Guest App keeps anonymous daily counts only (event name + country/region). It does not store who did what.

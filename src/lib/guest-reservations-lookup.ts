@@ -1,0 +1,103 @@
+/**
+ * HTTP handler for POST /api/guest/reservation-lookup.
+ * Never logs lookup inputs. Misses and duplicate matches share one generic body.
+ */
+
+import { clientIp, jsonRecord } from './guest-portal';
+import {
+  allowLookupAttempt,
+  createMemoryLookupRateStore,
+  LOOKUP_MAX_BODY_BYTES,
+  LOOKUP_NOT_FOUND,
+  matchReservations,
+  padLookupTiming,
+  parseLookupInput,
+  toPublicReservation,
+  type GuestReservationRow,
+  type LookupQuery,
+  type LookupRateStore,
+} from './guest-reservations';
+import type { DeployHint } from './netlify-blobs-store';
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+const memoryLimiter = createMemoryLookupRateStore();
+
+async function readLimitedJson(request: Request): Promise<
+  { ok: true; value: Record<string, unknown> } | { ok: false; status: number; error: string }
+> {
+  const declared = Number(request.headers.get('content-length') || '0');
+  if (Number.isFinite(declared) && declared > LOOKUP_MAX_BODY_BYTES) {
+    return { ok: false, status: 413, error: 'Request is too large.' };
+  }
+  const buf = new Uint8Array(await request.arrayBuffer());
+  if (buf.byteLength > LOOKUP_MAX_BODY_BYTES) {
+    return { ok: false, status: 413, error: 'Request is too large.' };
+  }
+  if (buf.byteLength === 0) {
+    return { ok: false, status: 400, error: 'Invalid request body.' };
+  }
+  try {
+    const parsed = JSON.parse(new TextDecoder().decode(buf));
+    return { ok: true, value: jsonRecord(parsed) };
+  } catch {
+    return { ok: false, status: 400, error: 'Invalid request body.' };
+  }
+}
+
+export async function handleReservationLookup(
+  request: Request,
+  options: {
+    deployHint?: DeployHint;
+    memory?: LookupRateStore;
+    blobs?: LookupRateStore | null;
+    findCandidates?: (query: LookupQuery) => Promise<GuestReservationRow[]>;
+  } = {},
+): Promise<Response> {
+  const started = Date.now();
+  const finish = async (body: unknown, status: number) => {
+    await padLookupTiming(started);
+    return json(body, status);
+  };
+
+  if (request.method !== 'POST') {
+    return finish({ error: LOOKUP_NOT_FOUND }, 405);
+  }
+
+  const ip = clientIp(request);
+  let blobs = options.blobs;
+  if (blobs === undefined) {
+    const store = await import('./guest-reservations-store');
+    blobs = store.createBlobsLookupRateStore(options.deployHint ?? {});
+  }
+  const allowed = await allowLookupAttempt({
+    ip,
+    memory: options.memory ?? memoryLimiter,
+    blobs,
+  });
+  if (!allowed) {
+    return finish({ error: 'Please wait a few minutes before trying again.' }, 429);
+  }
+
+  const body = await readLimitedJson(request);
+  if (!body.ok) return finish({ error: body.error }, body.status);
+
+  const parsed = parseLookupInput(body.value);
+  if (!parsed.ok) return finish({ error: parsed.error }, parsed.status);
+
+  const finder = options.findCandidates ?? (await import('./guest-reservations-store')).findLookupCandidates;
+  const candidates = await finder(parsed.value);
+  const match = matchReservations(candidates, parsed.value);
+  if (!match) {
+    console.info('[guest-reservation-lookup] miss');
+    return finish({ error: LOOKUP_NOT_FOUND }, 404);
+  }
+
+  console.info('[guest-reservation-lookup] hit');
+  return finish({ ok: true, reservation: toPublicReservation(match) }, 200);
+}

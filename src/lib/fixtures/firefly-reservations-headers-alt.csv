@@ -1,0 +1,2 @@
+Reservation #,Guest First Name,Guest Last Name,E-mail Address,Mobile Phone,Site Number,Check-In Date,Check Out,Reservation Status
+FAKE-2001,Alex,Header,alex.header@example.test,1-541-555-0201,T19,1/15/2027,1/17/2027,confirmed

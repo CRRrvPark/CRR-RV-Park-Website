@@ -13,7 +13,11 @@ import {
   PHONE_DISPLAY,
   PHONE_TEL,
 } from '@lib/park-facts';
+import { guestSigninEnabled } from '@lib/guest-auth-public';
+import { FindReservationCard } from './FindReservationCard';
+import { GuestStaysCard } from './GuestStaysCard';
 import { InstallBanner } from './InstallBanner';
+import { StaffLookupCard } from './StaffLookupCard';
 import {
   IconChevron,
   IconClock,
@@ -30,10 +34,11 @@ import {
 } from './icons';
 
 interface Props {
-  onTab: (tab: 'home' | 'explore' | 'requests' | 'feedback') => void;
+  onTab: (tab: 'home' | 'explore' | 'policies' | 'requests' | 'feedback') => void;
+  staffToken?: string | null;
 }
 
-export function HomeTab({ onTab }: Props) {
+export function HomeTab({ onTab, staffToken }: Props) {
   return (
     <div className="gp-stack">
       <section className="gp-welcome">
@@ -88,9 +93,17 @@ export function HomeTab({ onTab }: Props) {
         </a>
       </section>
 
+      {guestSigninEnabled() ? <GuestStaysCard /> : null}
+
+      {staffToken ? <StaffLookupCard token={staffToken} /> : <FindReservationCard />}
+
       <section>
         <h2 className="gp-section-label">Quick actions</h2>
         <div className="gp-tiles">
+          <button type="button" className="gp-tile" onClick={() => onTab('policies')}>
+            <IconPolicy />
+            <span>Read and sign park rules</span>
+          </button>
           <button type="button" className="gp-tile" onClick={() => onTab('requests')}>
             <IconWrench />
             <span>Report a maintenance issue</span>
@@ -134,9 +147,14 @@ export function HomeTab({ onTab }: Props) {
             </p>
           </div>
         </details>
+        <button type="button" className="gp-row-link" onClick={() => onTab('policies')}>
+          <IconPolicy />
+          Read and sign park rules
+          <IconChevron />
+        </button>
         <a className="gp-row-link" href="/park-policies" target="_blank" rel="noopener noreferrer">
           <IconPolicy />
-          Park rules &amp; policies
+          Full park rules page
           <IconChevron />
         </a>
         <a className="gp-row-link" href={PHONE_TEL}>

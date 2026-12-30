@@ -1,0 +1,13 @@
+---
+export const prerender = false;
+
+import AdminBase from '@layouts/AdminBase.astro';
+import { PoliciesAdmin } from '@components/react/PoliciesAdmin.tsx';
+---
+<AdminBase
+  title="Park policies"
+  subtitle="Edit the rules guests read and sign in the Guest Portal. Changes appear without a site deploy."
+  active="policies"
+>
+  <PoliciesAdmin client:only="react" />
+</AdminBase>

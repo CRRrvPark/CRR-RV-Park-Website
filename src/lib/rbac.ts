@@ -49,6 +49,10 @@ export const CAPABILITY: Record<string, UserRole> = {
   view_area_guide: 'viewer',
   manage_area_guide: 'editor',
 
+  // Guest Portal park policies (signed acknowledgements)
+  view_policies: 'viewer',
+  manage_policies: 'editor',
+
   // Code editor (DANGEROUS — owner only)
   view_code: 'owner',
   edit_code: 'owner',
@@ -59,6 +63,10 @@ export const CAPABILITY: Record<string, UserRole> = {
   invite_user: 'owner',
   change_user_role: 'owner',
   remove_user: 'owner',
+
+  // Guest Portal reservation lookup ingest + staff search
+  import_guest_reservations: 'editor',
+  view_guest_reservations: 'editor',
 
   // System
   view_audit_log: 'viewer',

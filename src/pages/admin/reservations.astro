@@ -1,0 +1,13 @@
+---
+export const prerender = false;
+
+import AdminBase from '@layouts/AdminBase.astro';
+import { ReservationsAdmin } from '@components/react/ReservationsAdmin.tsx';
+---
+<AdminBase
+  title="Reservations"
+  subtitle="Look up a guest stay from the latest Firefly import. Read-only."
+  active="reservations"
+>
+  <ReservationsAdmin client:only="react" />
+</AdminBase>

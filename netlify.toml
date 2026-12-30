@@ -158,6 +158,11 @@
 [functions."email-monthly-applications"]
   schedule = "*/5 * * * *"
 
+# 41 8 * * * UTC = 12:41 AM Pacific (PST) / 1:41 AM Pacific (PDT).
+# Deletes guest_reservations rows 30 days after departure.
+[functions."guest-reservations-purge"]
+  schedule = "41 8 * * *"
+
 # ---------- Pretty URLs (extensionless) ----------
 # With output:'server', Astro emits pages at their slug (no .html suffix)
 # so these redirects keep any old inbound links working. Harmless if the

@@ -27,11 +27,13 @@ export function GuestSubmitSuccess({
   referenceId,
   againLabel,
   onAgain,
+  message = 'The office will get back to you soon. No need to send again.',
 }: {
   title: string;
   referenceId?: string;
   againLabel: string;
   onAgain: () => void;
+  message?: string;
 }) {
   return (
     <div className="gp-success" role="status" aria-live="polite">
@@ -40,7 +42,7 @@ export function GuestSubmitSuccess({
       </span>
       <h2>{title}</h2>
       {referenceId ? <p className="gp-ref">{referenceId}</p> : null}
-      <p>The office will get back to you soon. No need to send again.</p>
+      <p>{message}</p>
       <button type="button" className="gp-again" onClick={onAgain}>
         {againLabel}
       </button>

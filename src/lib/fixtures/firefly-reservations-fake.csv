@@ -1,0 +1,12 @@
+Confirmation Number,First Name,Last Name,Email,Phone,Unit,Arrival,Departure,Status
+FAKE-1001,Pat,Lookup,pat.lookup@example.test,541-555-0101,T1,2027-01-15,2027-01-18,Confirmed
+FAKE-1002,Riley,Sample,riley.sample@example.test,(541) 555-0102,A12,01/20/2027,01/22/2027,Reserved
+FAKE-1003,Casey,Twin,casey.twin@example.test,5415550103,B3,2027-02-01,2027-02-03,Confirmed
+FAKE-1004,Jordan,Twin,jordan.twin@example.test,5415550104,B4,2027-02-01,2027-02-03,Confirmed
+FAKE-1005,Morgan,Cancel,morgan.cancel@example.test,5415550105,C2,2027-01-20,2027-01-22,Cancelled
+FAKE-1006,Avery,Stale,avery.stale@example.test,5415550106,D8,2025-01-02,2025-01-05,Checked Out
+FAKE-1007,Quinn,Phoneonly,,541.555.0107,MAGIC,2027-03-15,2027-03-18,Confirmed
+FAKE-1100,Jamie,Repeat,jamie.repeat@example.test,5415550111,C4,2026-12-18,2026-12-20,Checked Out
+FAKE-1101,Jamie,Repeat,jamie.repeat@example.test,5415550111,T2,2027-04-10,2027-04-12,Confirmed
+FAKE-1102,Jamie,Repeat,jamie.repeat@example.test,5415550111,A9,2027-05-01,2027-05-04,Reserved
+FAKE-1103,Jamie,Repeat,jamie.repeat@example.test,5415550111,B7,2027-06-15,2027-06-18,Confirmed

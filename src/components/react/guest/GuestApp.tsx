@@ -6,17 +6,23 @@ import {
   markInstallSeen,
   trackGuestMetric,
 } from '@lib/guest-metrics-client';
+import { browserClient } from '@lib/supabase';
+import { guestBrowserClient } from '@lib/guest-supabase';
+import { readStaffSession, signOutStaffSession, type StaffSession } from '@lib/guest-staff-client';
 import { ExploreTab } from './ExploreTab';
 import { FeedbackTab } from './FeedbackTab';
 import { HomeTab } from './HomeTab';
+import { PoliciesTab } from './PoliciesTab';
 import { RequestsTab } from './RequestsTab';
-import { IconCompass, IconHome, IconMessage, IconPhone, IconWrench } from './icons';
+import { StaffSignInSheet } from './StaffSignInSheet';
+import { IconCompass, IconHome, IconMessage, IconPhone, IconPolicy, IconWrench } from './icons';
 
-export type GuestTab = 'home' | 'explore' | 'requests' | 'feedback';
+export type GuestTab = 'home' | 'explore' | 'policies' | 'requests' | 'feedback';
 
 const TABS: { id: GuestTab; label: string; icon: typeof IconHome }[] = [
   { id: 'home', label: 'Home', icon: IconHome },
   { id: 'explore', label: 'Explore', icon: IconCompass },
+  { id: 'policies', label: 'Rules', icon: IconPolicy },
   { id: 'requests', label: 'Requests', icon: IconWrench },
   { id: 'feedback', label: 'Feedback', icon: IconMessage },
 ];
@@ -24,13 +30,14 @@ const TABS: { id: GuestTab; label: string; icon: typeof IconHome }[] = [
 const TAB_EVENTS = {
   home: 'tab_home',
   explore: 'tab_explore',
+  policies: 'tab_policies',
   requests: 'tab_requests',
   feedback: 'tab_feedback',
 } as const;
 
 function parseTab(raw: string | null | undefined): GuestTab {
   const value = (raw || '').replace(/^#/, '').toLowerCase();
-  if (value === 'explore' || value === 'requests' || value === 'feedback') return value;
+  if (value === 'explore' || value === 'policies' || value === 'requests' || value === 'feedback') return value;
   return 'home';
 }
 
@@ -45,6 +52,8 @@ let portalViewSent = false;
 
 export function GuestApp() {
   const [tab, setTab] = useState<GuestTab>('home');
+  const [staff, setStaff] = useState<StaffSession | null>(null);
+  const [staffSheetOpen, setStaffSheetOpen] = useState(false);
 
   useEffect(() => {
     const initial = tabFromLocation();
@@ -97,6 +106,37 @@ export function GuestApp() {
     });
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = () => {
+      void readStaffSession().then((session) => {
+        if (!cancelled) setStaff(session);
+      });
+    };
+    refresh();
+    const unsubscribers: Array<() => void> = [];
+    try {
+      const admin = browserClient().auth.onAuthStateChange(() => {
+        setTimeout(refresh, 0);
+      });
+      unsubscribers.push(() => admin.data.subscription.unsubscribe());
+    } catch {
+      /* admin client may be unavailable */
+    }
+    try {
+      const guest = guestBrowserClient().auth.onAuthStateChange(() => {
+        setTimeout(refresh, 0);
+      });
+      unsubscribers.push(() => guest.data.subscription.unsubscribe());
+    } catch {
+      /* guest client may be unavailable */
+    }
+    return () => {
+      cancelled = true;
+      unsubscribers.forEach((stop) => stop());
+    };
+  }, []);
+
   const go = useCallback((next: GuestTab) => {
     setTab((current) => {
       if (current !== next) trackGuestMetric(TAB_EVENTS[next]);
@@ -141,6 +181,20 @@ export function GuestApp() {
       </nav>
 
       <div className="gp-main">
+        {staff && (
+          <div className="gp-staff-bar" role="status">
+            <span>Staff mode ·</span>
+            <button
+              type="button"
+              onClick={() => {
+                setStaff(null);
+                void signOutStaffSession();
+              }}
+            >
+              Sign out
+            </button>
+          </div>
+        )}
         <nav className="gp-pills" aria-label="Guest portal">
           {TABS.map(({ id, label }) => (
             <button
@@ -156,12 +210,29 @@ export function GuestApp() {
         </nav>
 
         <main id="guest-main" className="gp-content" tabIndex={-1}>
-          {tab === 'home' && <HomeTab onTab={go} />}
+          {tab === 'home' && <HomeTab onTab={go} staffToken={staff?.token ?? null} />}
           {tab === 'explore' && <ExploreTab />}
+          {tab === 'policies' && <PoliciesTab />}
           {tab === 'requests' && <RequestsTab />}
           {tab === 'feedback' && <FeedbackTab />}
+          {!staff && (
+            <p className="gp-staff-link-wrap">
+              <button type="button" className="gp-staff-link" onClick={() => setStaffSheetOpen(true)}>
+                Staff sign in
+              </button>
+            </p>
+          )}
         </main>
       </div>
+
+      <StaffSignInSheet
+        open={staffSheetOpen}
+        onClose={() => setStaffSheetOpen(false)}
+        onSignedIn={(token) => {
+          setStaff({ token, source: 'admin' });
+          setStaffSheetOpen(false);
+        }}
+      />
 
       <nav className="gp-tabbar" aria-label="Guest portal">
         {TABS.map(({ id, label, icon: Icon }) => (

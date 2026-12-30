@@ -42,6 +42,8 @@ const NAV: NavItem[] = [
   { slug: 'media',     href: '/admin/media', label: 'Media Library', icon: <IconMedia />, capability: 'view_media', group: 'main', description: 'Upload photos & manage galleries' },
   { slug: 'events',    href: '/admin/events', label: 'Events', icon: <IconCalendar />, capability: 'view_events', group: 'main', description: 'Schedule events visible on the site' },
   { slug: 'area-guide', href: '/admin/area-guide', label: 'Area Guide', icon: <IconGlobe />, capability: 'view_area_guide', group: 'main', description: 'Trails, things to do, local places, and the park site map' },
+  { slug: 'reservations', href: '/admin/reservations', label: 'Reservations', icon: <IconSearch />, capability: 'view_guest_reservations', group: 'main', description: 'Look up a guest stay from the Firefly import' },
+  { slug: 'policies', href: '/admin/policies', label: 'Park policies', icon: <IconBook />, capability: 'view_policies', group: 'main', description: 'Rules guests read and sign in the Guest Portal' },
 
   { slug: 'audit',     href: '/admin/audit',    label: 'Change Log', icon: <IconAudit />, capability: 'view_audit_log', group: 'advanced', description: 'Who changed what, and when' },
   { slug: 'versions',  href: '/admin/versions', label: 'Versions',   icon: <IconHistory />, capability: 'view_snapshots', group: 'advanced', description: 'Restore the site from a prior snapshot' },

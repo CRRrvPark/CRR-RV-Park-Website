@@ -480,5 +480,7 @@ describe('public lookup never runs DDL', () => {
     assert.equal(lookupHandler.includes('exec_sql'), false);
     assert.equal(store.includes('exec_sql'), false);
     assert.equal(lookupHandler.includes('guest-reservations-staging'), false);
+    assert.equal(lookupRoute.includes('reservations-staging-seed'), false);
+    assert.equal(lookupHandler.includes('guest-reservations-staging-seed'), false);
   });
 });

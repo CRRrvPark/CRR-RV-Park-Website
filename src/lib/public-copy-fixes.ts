@@ -98,6 +98,7 @@ export function fixPublicCopy(input: string): string {
 
   s = rewriteAreaGuidePassages(s);
   s = rewriteRetiredTradingPostAmenityCopy(s);
+  s = rewriteGroupSitesGazeboCopy(s);
   s = stripInternalHtmlHref(s);
   return s;
 }
@@ -105,9 +106,21 @@ export function fixPublicCopy(input: string): string {
 /** Guest-facing camp store card. The Trading Post is a separate community business. */
 export const CAMP_STORE_CARD_NAME = 'Camp Store in the Office';
 export const CAMP_STORE_CARD_DESC =
+  'Ice, ice cream, RV basics, and park souvenirs, right in the office lobby.';
+export const CAMP_STORE_CARD_LINK_HREF = '/amenities#camp-store';
+export const CAMP_STORE_CARD_LINK_LABEL = "See what's in the store →";
+export const CAMP_STORE_FULL_DESC =
   "Our little camp store is right in the RV Park office lobby. We keep the basics on hand: ice, ice cream, sewer hose connectors, toilet treatment, and jack pads. You'll also find park souvenirs: stickers, magnets, koozies, coffee mugs, shirts, hoodies, and hats, with new park merch on the way. Store items are sold in person at the office during office hours; we can't take store orders online yet.";
 export const CAMP_STORE_CARD_NOTE =
   "Need propane, groceries, or a deli? The Crooked River Ranch Trading Post is about half a mile up the road. It's a separate community business, not part of the RV park.";
+
+const GROUP_SITES_GAZEBO_OLD = 'Arrange gazebo or amenity reservations';
+const GROUP_SITES_GAZEBO_NEW =
+  'Arrange <a href="/amenities#gazebo">gazebo rental</a> (4 hours $25 or 8 hours $50) or amenity reservations';
+
+function rewriteGroupSitesGazeboCopy(input: string): string {
+  return input.replaceAll(GROUP_SITES_GAZEBO_OLD, GROUP_SITES_GAZEBO_NEW);
+}
 
 const TRADING_POST_CARD_NAME = new RegExp(
   String.raw`(?:🛒\s*)?Trading\s+Post\s*(?:&|&amp;|and)\s*Propane`,
@@ -118,6 +131,8 @@ const TRADING_POST_CARD_DESC =
 const TRADING_POST_CARD_NAME_TEST = /(?:🛒\s*)?Trading\s+Post\s*(?:&|&amp;|and)\s*Propane/i;
 const TRADING_POST_CARD_DESC_TEST =
   /On-site shop for RV supplies and convenience items\.\s*Propane refill available\.\s*Hours posted at office\.?/i;
+const CAMP_STORE_FULL_DESC_TEST =
+  /Our little camp store is right in the RV Park office lobby/i;
 const PARK_PROPANE_AMENITY_NAME = /^(?:on-site\s+)?propane(?:\s+refills?)?$/i;
 
 function rewriteRetiredTradingPostAmenityCopy(input: string): string {
@@ -127,23 +142,26 @@ function rewriteRetiredTradingPostAmenityCopy(input: string): string {
   return s;
 }
 
-function isRetiredTradingPostAmenityCard(card: Record<string, unknown>): boolean {
+function isCampStoreAmenityCard(card: Record<string, unknown>): boolean {
   const name = typeof card.name === 'string' ? card.name : '';
   const desc = typeof card.desc === 'string' ? card.desc : '';
   if (TRADING_POST_CARD_NAME_TEST.test(name) || TRADING_POST_CARD_DESC_TEST.test(desc)) {
     return true;
   }
-  return name === CAMP_STORE_CARD_NAME && desc === CAMP_STORE_CARD_DESC;
+  if (name === CAMP_STORE_CARD_NAME) return true;
+  return CAMP_STORE_FULL_DESC_TEST.test(desc);
 }
 
 function rewriteAmenityCardObject(card: Record<string, unknown>): Record<string, unknown> {
-  if (!isRetiredTradingPostAmenityCard(card)) return card;
+  if (!isCampStoreAmenityCard(card)) return card;
+  const { note: _removedNote, ...rest } = card;
   return {
-    ...card,
+    ...rest,
     icon: typeof card.icon === 'string' && card.icon ? card.icon : '🛒',
     name: CAMP_STORE_CARD_NAME,
     desc: CAMP_STORE_CARD_DESC,
-    note: CAMP_STORE_CARD_NOTE,
+    moreHref: CAMP_STORE_CARD_LINK_HREF,
+    moreLabel: CAMP_STORE_CARD_LINK_LABEL,
   };
 }
 
@@ -157,7 +175,7 @@ function rewriteAmenityFeatureObject(feature: Record<string, unknown>): Record<s
 }
 
 function rewriteMaybeAmenityJsonString(input: string): string | null {
-  if (!/(Trading\s+Post|Propane refill available|On-site shop for RV supplies)/i.test(input)) {
+  if (!/(Trading\s+Post|Propane refill available|On-site shop for RV supplies|Camp Store in the Office|Our little camp store)/i.test(input)) {
     return null;
   }
   const trimmed = input.trim();

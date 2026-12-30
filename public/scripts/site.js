@@ -131,58 +131,38 @@
   /* ---- CHECK AVAILABILITY → Firefly ---- */
   const availForm = document.getElementById('check-availability');
   if (availForm) {
-    const checkin = availForm.querySelector('#avail-checkin');
-    const checkout = availForm.querySelector('#avail-checkout');
-    const iso = (d) => d.toISOString().slice(0, 10);
-    const today = new Date();
-    const tomorrow = new Date(today.getTime() + 86400000);
-    const dayAfter = new Date(today.getTime() + 2 * 86400000);
-    if (checkin && !checkin.value) {
-      checkin.min = iso(today);
-      checkin.value = iso(tomorrow);
-    }
-    if (checkout && !checkout.value) {
-      checkout.min = iso(tomorrow);
-      checkout.value = iso(dayAfter);
-    }
     const mapLink = document.getElementById('avail-map-link');
     const siteType = availForm.querySelector('#avail-type');
-    const updateMapLink = () => {
-      if (!mapLink) return;
-      const url = new URL('/park-map', window.location.origin);
-      if (checkin && checkin.value) url.searchParams.set('checkin', checkin.value);
-      if (checkout && checkout.value) url.searchParams.set('checkout', checkout.value);
-      if (siteType && siteType.value) url.searchParams.set('site', siteType.value);
-      mapLink.setAttribute('href', url.pathname + url.search);
+    const nudgeEl = document.getElementById('avail-nudge');
+    const defaultNudge = nudgeEl ? nudgeEl.textContent : '';
+    const nudgeFor = (site) => {
+      if (site === 'full-hookup') return availForm.getAttribute('data-nudge-full') || '';
+      if (site === 'water-electric') return availForm.getAttribute('data-nudge-we') || '';
+      if (site === 'tent-dry') return availForm.getAttribute('data-nudge-tent') || '';
+      return '';
     };
-    updateMapLink();
-    if (checkin && checkout) {
-      checkin.addEventListener('change', () => {
-        checkout.min = checkin.value || iso(tomorrow);
-        if (checkout.value && checkout.value <= checkin.value) {
-          const next = new Date(checkin.value + 'T12:00:00');
-          next.setDate(next.getDate() + 1);
-          checkout.value = iso(next);
-        }
-        updateMapLink();
-      });
-      checkout.addEventListener('change', updateMapLink);
-    }
-    if (siteType) siteType.addEventListener('change', updateMapLink);
+    const updateAvailabilityUi = () => {
+      const site = siteType ? siteType.value : '';
+      if (mapLink) {
+        const url = new URL('/park-map', window.location.origin);
+        if (site) url.searchParams.set('site', site);
+        mapLink.setAttribute('href', url.pathname + url.search);
+      }
+      if (nudgeEl) {
+        const nudge = nudgeFor(site);
+        nudgeEl.textContent = nudge || defaultNudge;
+      }
+    };
+    updateAvailabilityUi();
+    if (siteType) siteType.addEventListener('change', updateAvailabilityUi);
     availForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const url = new URL(availForm.getAttribute('action'), window.location.origin);
-      const data = new FormData(availForm);
-      const arrival = String(data.get('arrival') || '');
-      const departure = String(data.get('departure') || '');
-      const site = String(data.get('site') || '');
-      if (arrival) url.searchParams.set('ArrivalDate', arrival);
-      if (departure) url.searchParams.set('DepartureDate', departure);
-      if (site === 'tent-dry') url.searchParams.set('UnitType', 'T');
-      else if (site === 'full-hookup' || site === 'water-electric') url.searchParams.set('UnitType', 'RV');
+      const site = siteType ? siteType.value : '';
+      const nudge = nudgeFor(site);
       const hop = document.createElement('a');
-      hop.href = url.toString();
+      hop.href = availForm.getAttribute('action');
       hop.rel = 'noopener';
+      if (nudge) hop.setAttribute('data-firefly-nudge', nudge);
       document.body.appendChild(hop);
       hop.click();
       hop.remove();

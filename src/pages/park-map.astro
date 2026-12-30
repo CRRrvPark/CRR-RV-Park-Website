@@ -1,20 +1,16 @@
 ---
 /**
- * /park-map — preview mockup of a live site map and on-site booking flow.
- *
- * Polygons and the base map are the published park-map geometry, snapshotted
- * so this preview stays aligned even when the local CMS is unavailable.
- * Availability is a deterministic simulation for the Newbook demo. It is
- * not live inventory.
+ * /park-map — explore the RV park layout, then book on Firefly.
+ * Firefly asks for the site, dates, and unit type on its own form.
  */
 export const prerender = true;
 
 import Base from '@layouts/Base.astro';
 import parkMap from '../data/park-map-sites.json';
-import { breadcrumbList, canonicalize, mapWebPageSchema, PHONE_DISPLAY, PHONE_TEL } from '@lib/site';
+import { breadcrumbList, canonicalize, FIREFLY_RESERVE_URL, mapWebPageSchema, PHONE_DISPLAY, PHONE_TEL } from '@lib/site';
 
 const title = 'RV Park Site Map | Crooked River Ranch RV Park, Terrebonne';
-const description = 'Interactive map of 109 RV sites at Crooked River Ranch RV Park in Terrebonne, Oregon. See dimensions, amp service, rates, and book a site directly.';
+const description = 'Map of sites at Crooked River Ranch RV Park in Terrebonne, Oregon. See site type, size, and hookups, then book on Firefly.';
 const canonical = canonicalize('/park-map');
 
 const schemas = [
@@ -32,32 +28,25 @@ const schemas = [
 const sitesJson = JSON.stringify(parkMap.sites).replace(/</g, '\\u003c');
 ---
 <Base title={title} description={description} canonical={canonical} schemas={schemas}>
-  <link rel="stylesheet" href="/styles/live-park-map.css?v=1" />
+  <link rel="stylesheet" href="/styles/live-park-map.css?v=2" />
   <section class="page-hero compact">
     <div class="hero-bg" style="background:linear-gradient(135deg,#2c1810 0%,#4a2e1a 100%);"></div>
     <div class="hero-overlay"></div>
     <div class="hero-content hero-content-center">
-      <div class="hero-eyebrow">Pick your site</div>
-      <h1 class="hero-hl">Crooked River Ranch<br /><em>park map.</em></h1>
-      <p class="hero-sub">Choose your dates, then tap an open site. This preview keeps booking on the park site.</p>
+      <div class="hero-eyebrow">Crooked River Ranch RV Park</div>
+      <h1 class="hero-hl">RV park<br /><em>site map.</em></h1>
+      <p class="hero-sub">Tap a site to see the type, size, and hookups. Booking happens on Firefly.</p>
     </div>
   </section>
 
   <section class="lpm-page">
     <div class="container lpm-shell">
       <div class="lpm-intro">
-        <p class="lpm-badge">Interactive Preview · Simulated Live Newbook Availability</p>
-        <h2 class="st">See which sites are open, then reserve one here.</h2>
-        <p class="section-body">The map uses the park’s real site layout. Availability below is a preview of what a live Newbook connection could show. It is not tonight’s actual inventory. The park lists 109 sites; this map draws every published polygon, including four office-only sites.</p>
+        <h2 class="st">Find a site, then book it on Firefly.</h2>
+        <p class="section-body">This map is the RV park layout. It does not show which sites are open. The RV park lists 109 sites; this map draws every published polygon, including four office-only sites. Firefly is where you pick dates and finish the reservation.</p>
       </div>
 
       <form class="lpm-filters" id="lpm-filters">
-        <label>Check-in
-          <input id="lpm-checkin" name="checkin" type="date" required />
-        </label>
-        <label>Check-out
-          <input id="lpm-checkout" name="checkout" type="date" required />
-        </label>
         <label>RV length
           <select id="lpm-length" name="length">
             <option value="">Any</option>
@@ -85,10 +74,10 @@ const sitesJson = JSON.stringify(parkMap.sites).replace(/</g, '\\u003c');
       </form>
 
       <div class="lpm-toolbar">
-        <p class="lpm-count" id="lpm-count">Checking sites…</p>
+        <p class="lpm-count" id="lpm-count">Loading sites…</p>
         <ul class="lpm-legend" aria-label="Map legend">
-          <li><span class="lpm-swatch lpm-swatch-available"></span>Available</li>
-          <li><span class="lpm-swatch lpm-swatch-booked"></span>Booked</li>
+          <li><span class="lpm-swatch lpm-swatch-open"></span>Matches filters</li>
+          <li><span class="lpm-swatch lpm-swatch-office"></span>Call the office</li>
           <li><span class="lpm-swatch lpm-swatch-filtered"></span>Doesn’t match filters</li>
           <li><span class="lpm-swatch lpm-swatch-selected"></span>Selected</li>
         </ul>
@@ -103,7 +92,7 @@ const sitesJson = JSON.stringify(parkMap.sites).replace(/</g, '\\u003c');
             height="928"
             decoding="async"
           />
-          <svg id="lpm-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Interactive park site map"></svg>
+          <svg id="lpm-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Interactive RV park site map"></svg>
           <div class="lpm-tooltip" id="lpm-tooltip" hidden></div>
         </div>
 
@@ -119,7 +108,7 @@ const sitesJson = JSON.stringify(parkMap.sites).replace(/</g, '\\u003c');
     <div class="container">
       <h2 class="st">Not sure which site?</h2>
       <p class="section-body">
-        Call us at <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
+        Call the RV park at <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
         and we’ll walk you through the options. Or <a href="/book-now#contact-form">send us a message</a>
         with your rig details.
       </p>
@@ -127,5 +116,6 @@ const sitesJson = JSON.stringify(parkMap.sites).replace(/</g, '\\u003c');
   </section>
 
   <script type="application/json" id="lpm-sites" set:html={sitesJson}></script>
-  <script type="module" src="/scripts/live-park-map.js?v=1"></script>
+  <p id="lpm-firefly-url" hidden>{FIREFLY_RESERVE_URL}</p>
+  <script type="module" src="/scripts/live-park-map.js?v=2"></script>
 </Base>

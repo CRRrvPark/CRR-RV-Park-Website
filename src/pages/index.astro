@@ -17,8 +17,11 @@ import {
   websiteSchema,
   HOME_META_DESCRIPTION,
   HOME_TITLE,
+  PHONE_DISPLAY,
+  PHONE_TEL,
 } from '@lib/site';
 import { faqPageSchema } from '@lib/faq';
+import { fireflyNudge } from '@lib/firefly-handoff';
 
 const title = HOME_TITLE;
 const description = HOME_META_DESCRIPTION;
@@ -81,7 +84,7 @@ const reviews = [
   <section class="rates-section" id="rates">
     <div class="container">
       <span class="section-label">Sites &amp; rates</span>
-      <h2 class="st">Clear prices. Pick the site that fits.</h2>
+      <h2 class="st">109 sites. Find your fit.</h2>
       <p class="section-body">Nightly rates exclude tax. Every online booking has a $6 reservation fee. Pull-throughs take rigs up to 65 feet. Good Sam, military/first responder, and Harvest Hosts members get 10% off nightly rates.</p>
       <div class="rate-cards">
         <article class="rate-card featured">
@@ -94,7 +97,8 @@ const reviews = [
             <li>Slide-outs on both sides at most sites</li>
             <li>Pets welcome, 2 max</li>
           </ul>
-          <a class="btn-p" href={FIREFLY_RESERVE_URL}>Book full hookup</a>
+          <p class="firefly-nudge">{fireflyNudge({ hookup: 'full-hookup' })}</p>
+          <a class="btn-p" href={FIREFLY_RESERVE_URL} data-cta="home_rate_full_hookup" data-firefly-nudge={fireflyNudge({ hookup: 'full-hookup' })}>Book this site type</a>
         </article>
         <article class="rate-card">
           <p class="rate-kicker">Shorter stays</p>
@@ -103,10 +107,11 @@ const reviews = [
           <ul>
             <li>Water and 30/50 amp</li>
             <li>Back-in sites up to 50 ft</li>
-            <li>Dump station on site</li>
+            <li>Dump station at the RV park</li>
             <li>No sewer at the pedestal</li>
           </ul>
-          <a class="btn-p" href={FIREFLY_RESERVE_URL}>Book water &amp; electric</a>
+          <p class="firefly-nudge">{fireflyNudge({ hookup: 'water-electric' })}</p>
+          <a class="btn-p" href={FIREFLY_RESERVE_URL} data-cta="home_rate_water_electric" data-firefly-nudge={fireflyNudge({ hookup: 'water-electric' })}>Book this site type</a>
         </article>
         <article class="rate-card">
           <p class="rate-kicker">Tents &amp; small rigs</p>
@@ -118,7 +123,8 @@ const reviews = [
             <li>No hookups</li>
             <li>Dump station available</li>
           </ul>
-          <a class="btn-p" href={FIREFLY_RESERVE_URL}>Book tent or dry camp</a>
+          <p class="firefly-nudge">{fireflyNudge({ hookup: 'tent-dry' })}</p>
+          <a class="btn-p" href={FIREFLY_RESERVE_URL} data-cta="home_rate_tent" data-firefly-nudge={fireflyNudge({ hookup: 'tent-dry' })}>Book this site type</a>
         </article>
         <article class="rate-card winter">
           <p class="rate-kicker">October–April</p>
@@ -133,15 +139,15 @@ const reviews = [
           <a class="btn-p" href="/extended-stays">See winter stays</a>
         </article>
       </div>
-      <p class="rates-foot"><a href="/park-map">See the park map</a> · <a href="/book-now">More booking details</a></p>
+      <p class="rates-foot"><a href="/park-map">See the RV park map</a> · <a href="/book-now">More booking details</a></p>
     </div>
   </section>
 
   <section class="life-section">
     <div class="container">
       <span class="section-label">Life on the canyon rim</span>
-      <h2 class="st">Stay for the park. Use what’s right here.</h2>
-      <p class="section-body">The RV park sits on Crooked River Ranch, with the canyon, golf course, and everyday amenities close enough to walk.</p>
+      <h2 class="st">Stay at the RV park. Use what’s right here.</h2>
+      <p class="section-body">Crooked River Ranch RV Park sits on the canyon rim, with the golf course and everyday amenities close enough to walk.</p>
       <div class="bento">
         <a class="bento-card bento-lg" href="/golf-course">
           <picture>
@@ -162,7 +168,7 @@ const reviews = [
           </picture>
           <div class="bento-copy">
             <h3>Canyon rim trails</h3>
-            <p>The gorge is right off the park. Smith Rock State Park hiking is a 15-minute drive.</p>
+            <p>The gorge is right off the RV park. Smith Rock State Park hiking is a 15-minute drive.</p>
           </div>
         </a>
         <a class="bento-card" href="/amenities">
@@ -198,6 +204,10 @@ const reviews = [
             <p>Renovated bathhouse, tennis and pickleball courts, and a lawn gazebo for slower evenings.</p>
           </div>
         </a>
+      </div>
+      <div class="home-cta-row">
+        <a class="btn-p" href={FIREFLY_RESERVE_URL} data-cta="home_amenities_check_availability">Check Availability</a>
+        <p class="section-body">You’ll choose UNIT TYPE and dates on Firefly.</p>
       </div>
     </div>
   </section>
@@ -267,7 +277,7 @@ const reviews = [
         <div>
           <span class="section-label">Google reviews</span>
           <h2 class="st">What guests already said.</h2>
-          <p class="section-body">These quotes are from reviews already published for the park. Read the full set on Google.</p>
+          <p class="section-body">These quotes are from reviews already published for the RV park. Read the full set on Google.</p>
         </div>
         <div class="rev-overall">
           <div class="rev-big-score">4.3</div>
@@ -289,11 +299,25 @@ const reviews = [
     </div>
   </section>
 
+  <section class="book-band">
+    <div class="container book-band-inner">
+      <div>
+        <span class="section-label">Reservations</span>
+        <h2 class="st">Ready to book?</h2>
+        <p class="section-body">Book a site at Crooked River Ranch RV Park on Firefly, or call the office. The address is 14875 Hays Rd, Terrebonne, OR 97760.</p>
+      </div>
+      <div class="book-band-actions">
+        <a class="btn-p" href={FIREFLY_RESERVE_URL} data-cta="home_reviews_ready_to_book">Book on Firefly</a>
+        <a class="btn-g" href={PHONE_TEL} data-cta="home_reviews_ready_to_call">Call {PHONE_DISPLAY}</a>
+      </div>
+    </div>
+  </section>
+
   <section class="guest-spot">
     <div class="container guest-spot-inner">
       <div>
         <span class="section-label">Guest App</span>
-        <h2 class="st">The park, on your phone. No App Store.</h2>
+        <h2 class="st">The RV park, on your phone. No App Store.</h2>
         <p class="section-body">Once you’re booked, open the Guest App for directions, a local guide, and office requests. It runs in the browser and can be added to your home screen.</p>
         <a class="btn-p" href="/guest">Open the Guest App</a>
       </div>

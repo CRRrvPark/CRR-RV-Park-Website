@@ -1,6 +1,6 @@
 /**
- * Simulated live availability for the park-map preview.
- * Same inputs always produce the same booked/available set.
+ * Park map explore helpers.
+ * Guests check open sites on Firefly.
  */
 
 export const HOOKUP_GROUPS = {
@@ -31,44 +31,8 @@ export function nightlyRate(site) {
   return 62;
 }
 
-export function nightsBetween(checkin, checkout) {
-  const start = Date.parse(`${checkin}T12:00:00`);
-  const end = Date.parse(`${checkout}T12:00:00`);
-  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return 0;
-  return Math.round((end - start) / 86400000);
-}
-
-export function stayIncludesWeekend(checkin, checkout) {
-  const nights = nightsBetween(checkin, checkout);
-  const start = new Date(`${checkin}T12:00:00`);
-  for (let i = 0; i < nights; i += 1) {
-    const day = new Date(start.getTime() + i * 86400000).getDay();
-    if (day === 5 || day === 6) return true;
-  }
-  return false;
-}
-
-function hash32(text) {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i += 1) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
 export function isStaffOnly(site) {
   return site.status === 'staff_only';
-}
-
-export function isBookedForStay(site, checkin, checkout) {
-  if (isStaffOnly(site)) return true;
-  if (!checkin || !checkout || nightsBetween(checkin, checkout) < 1) return false;
-  const weekend = stayIncludesWeekend(checkin, checkout);
-  // Midweek stays land around 65–80% available. Weekends book tighter.
-  const bookedShare = weekend ? 0.46 : 0.27;
-  const roll = (hash32(`${site.code}|${checkin}|${checkout}`) % 1000) / 1000;
-  return roll < bookedShare;
 }
 
 export function matchesLength(site, lengthFt) {
@@ -94,22 +58,13 @@ export function siteFitsFilters(site, filters) {
   );
 }
 
-export function siteState(site, stay, filters, selectedCode) {
+export function siteState(site, filters, selectedCode) {
   if (!siteFitsFilters(site, filters)) return 'filtered';
-  if (isBookedForStay(site, stay.checkin, stay.checkout)) return 'booked';
   if (selectedCode && site.code === selectedCode) return 'selected';
-  return 'available';
+  if (isStaffOnly(site)) return 'office';
+  return 'open';
 }
 
-export function countAvailable(sites, stay, filters) {
-  return sites.filter((site) => siteState(site, stay, filters, null) === 'available').length;
-}
-
-export function fallbackPhoto(site) {
-  const group = hookupClass(site.type);
-  if (site.code === 'MAGIC') return '/images/gazebo_fall.jpg';
-  if (group === 'tent-dry') return '/images/canyon_day.jpg';
-  if (site.pullThrough) return '/images/aerial_aloop.jpg';
-  if (site.loop === 'A' || site.loop === 'B') return '/images/aerial_canyon_rim.jpg';
-  return '/images/winter_sunset.jpg';
+export function countMatching(sites, filters) {
+  return sites.filter((site) => siteFitsFilters(site, filters)).length;
 }

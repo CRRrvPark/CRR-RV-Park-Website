@@ -4,21 +4,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  countAvailable,
+  countMatching,
   hookupClass,
-  isBookedForStay,
   matchesLength,
   nightlyRate,
-  nightsBetween,
   siteFitsFilters,
   siteState,
-  stayIncludesWeekend,
 } from '../../public/scripts/park-map-booking.js';
 
 const root = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const snapshot = JSON.parse(fs.readFileSync(path.join(root, 'src/data/park-map-sites.json'), 'utf8'));
 
-describe('park map booking preview', () => {
+describe('park map explore tool', () => {
   it('keeps every published polygon point string from the live map snapshot', () => {
     assert.equal(snapshot.sites.length, 111);
     assert.equal(snapshot.mapImage, '/images/park-map-live.jpg');
@@ -48,34 +45,30 @@ describe('park map booking preview', () => {
     assert.equal(siteFitsFilters(tent, { lengthFt: 0, hookup: 'tent-dry', pullOnly: false }), true);
   });
 
-  it('keeps simulated availability deterministic and tighter on weekends', () => {
-    const sites = snapshot.sites;
-    const midweek = { checkin: '2027-01-05', checkout: '2027-01-07' };
-    const weekend = { checkin: '2027-01-08', checkout: '2027-01-10' };
-    assert.equal(stayIncludesWeekend(midweek.checkin, midweek.checkout), false);
-    assert.equal(stayIncludesWeekend(weekend.checkin, weekend.checkout), true);
-    assert.equal(nightsBetween(midweek.checkin, midweek.checkout), 2);
-
+  it('does not simulate booked or available inventory', () => {
     const open = { lengthFt: 0, hookup: 'all', pullOnly: false };
-    const midCount = countAvailable(sites, midweek, open);
-    const weekendCount = countAvailable(sites, weekend, open);
-    const again = countAvailable(sites, midweek, open);
-    assert.equal(midCount, again);
-    assert.ok(midCount / 107 > 0.65 && midCount / 107 < 0.82, `midweek ${midCount}`);
-    assert.ok(weekendCount < midCount, `weekend ${weekendCount} midweek ${midCount}`);
-
-    const staff = sites.find((site: { status: string }) => site.status === 'staff_only');
-    assert.equal(isBookedForStay(staff, midweek.checkin, midweek.checkout), true);
-    assert.equal(siteState(staff, midweek, open, staff.code), 'booked');
+    assert.equal(countMatching(snapshot.sites, open), snapshot.sites.length);
+    const staff = snapshot.sites.find((site: { status: string }) => site.status === 'staff_only');
+    assert.equal(siteState(staff, open, null), 'office');
+    const mapPage = fs.readFileSync(path.join(root, 'src/pages/park-map.astro'), 'utf8');
+    const mapScript = fs.readFileSync(path.join(root, 'public/scripts/live-park-map.js'), 'utf8');
+    const booking = fs.readFileSync(path.join(root, 'public/scripts/park-map-booking.js'), 'utf8');
+    for (const source of [mapPage, mapScript, booking]) {
+      assert.equal(/Newbook|simulated|demo checkout|Complete Demo Booking/i.test(source), false);
+    }
+    assert.match(mapPage, /Book on Firefly|book it on Firefly/);
+    assert.match(mapScript, /Book on Firefly/);
+    assert.match(mapScript, /Look for Site|fireflyNudge/);
   });
 
-  it('sends homepage dates and site type to the live map preview', () => {
+  it('sends a homepage site-type filter to the park map without promising Firefly prefill', () => {
     const home = fs.readFileSync(path.join(root, 'src/components/CheckAvailability.astro'), 'utf8');
     const script = fs.readFileSync(path.join(root, 'public/scripts/site.js'), 'utf8');
-    assert.match(home, /Pick Your Site on the Live Map/);
+    assert.match(home, /See the RV park map/);
     assert.match(home, /id="avail-map-link"/);
-    assert.match(script, /searchParams\.set\('checkin'/);
-    assert.match(script, /searchParams\.set\('checkout'/);
     assert.match(script, /searchParams\.set\('site'/);
+    assert.equal(script.includes('ArrivalDate'), false);
+    assert.equal(script.includes('DepartureDate'), false);
+    assert.equal(script.includes('UnitType'), false);
   });
 });

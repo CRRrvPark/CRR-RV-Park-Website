@@ -291,6 +291,7 @@
 .gp-stay-card dd{margin:0;font-weight:500;font-size:1.05rem;text-align:right;}
 .gp-stays-empty{margin:1rem 0;}
 .gp-stays-empty p{margin:0;color:var(--gp-ink);font-size:1.02rem;line-height:1.5;}
+#my-stays .gp-btn{width:100%;}
 #my-stays > .gp-btn + .gp-btn,
 #my-stays > .gp-row-link{margin-top:.7rem;}
 #my-stays .gp-fine{margin-top:.75rem;}

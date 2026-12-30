@@ -238,7 +238,7 @@ describe('guest portal review integrity and address', () => {
       },
     });
     assert.equal(clientIp(spoofed), 'unknown');
-    const netlify = new Request('https://preview.example/api/guest/reservation-lookup', {
+    const netlify = new Request('https://preview.example/api/guest/policies/sign', {
       headers: {
         'x-nf-client-connection-ip': '203.0.113.50',
         'x-forwarded-for': '198.51.100.10',

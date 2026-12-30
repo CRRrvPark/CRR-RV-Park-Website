@@ -143,6 +143,17 @@ Guests can look up stays on `/guest` with last name and the email or phone on th
 5. Rows are deleted 30 days after departure by `purge_guest_reservations()` and the scheduled function `guest-reservations-purge`. Manual fallback: `POST /api/guest/reservations-purge` with `x-cron-secret`.
 6. Staging checks must use the fake fixture only (`src/lib/fixtures/firefly-reservations-fake.csv`). Never commit or load real guest exports.
 
+### Guest Portal park-policy signatures (`/guest#policies`)
+
+Guests read the active park policies, check each one, and sign on a phone or computer.
+
+1. Apply `supabase/migrations/20261230_park_policy_signatures.sql` in Supabase before guests can sign. This adds `park_policies` and `guest_policy_signatures` only. It does not change existing tables. If those tables are missing, `/api/guest/policies` returns 503 and logs the missing table. The Guest Portal API does not create or alter tables.
+2. Apply `supabase/migrations/20261231_park_policies_from_published_page.sql` to replace the four PLACEHOLDER rows with the ten substantive sections from `/park-policies`. The same sync is `npm run policies:import-from-page`. That script reads `src/content/park-policies-page-source.astro`, upserts each section, bumps `version` when title or body changes, and removes leftover PLACEHOLDER rows. `--bootstrap` only fills missing slugs and does not overwrite later CMS edits. Netlify builds run the bootstrap import when `PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are present.
+3. `/park-policies` and `/guest` both read `park_policies`. Edit a rule in Admin → Park policies. Changing a title or body raises the version. Guests and the public page load the current wording from the database, so a site deploy is not required. “Call the office for clarification” stays a footer note and is not a signable policy.
+4. Signed copies are stored in `guest_policy_signatures` with a UTC timestamp, the policy ids and versions agreed to, and the signature PNG. RLS denies anon and authenticated access; the server uses the service-role key.
+5. The office copy goes to `rvpark@crookedriverranch.com` (or `GUEST_EMAIL_TO` / `APPLICATIONS_EMAIL_TO`). A typed guest email is stored for the office record and is never a send target. After signing, the guest sees an on-screen confirmation and can download or print a copy. Mail uses the existing `RESEND_API_KEY`, or `SMTP_HOST` + `SMTP_USER` + `SMTP_PASS`. If email fails, the signature is still saved.
+6. IP addresses are used only for rate limiting and are not stored on the signature record.
+
 ### Guest Portal usage stats
 
 The Guest App keeps anonymous daily counts only (event name + country/region). It does not store who did what.

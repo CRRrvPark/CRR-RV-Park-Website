@@ -20,6 +20,7 @@ export const GUEST_METRIC_EVENTS = [
   'ios_install_help_viewed',
   'tab_home',
   'tab_explore',
+  'tab_policies',
   'tab_requests',
   'tab_feedback',
   'directions_tap',
@@ -28,6 +29,7 @@ export const GUEST_METRIC_EVENTS = [
   'review_tap',
   'request_submitted',
   'feedback_submitted',
+  'policy_signed',
 ] as const;
 
 export type GuestMetricEvent = (typeof GUEST_METRIC_EVENTS)[number];

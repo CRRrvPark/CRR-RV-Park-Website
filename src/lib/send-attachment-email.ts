@@ -28,6 +28,7 @@ export interface OfficeAttachment {
   filename: string;
   content: Uint8Array;
   contentType?: string;
+  contentId?: string;
 }
 
 export interface OfficeEmail {
@@ -85,6 +86,7 @@ async function sendViaResend(apiKey: string, msg: OfficeEmail): Promise<void> {
     filename: att.filename,
     content: Buffer.from(att.content).toString('base64'),
     content_type: att.contentType,
+    content_id: att.contentId,
   }));
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -127,6 +129,7 @@ async function sendViaSmtp(msg: OfficeEmail, host: string, user: string, pass: s
       filename: att.filename,
       content: Buffer.from(att.content),
       contentType: att.contentType,
+      cid: att.contentId,
     })),
   });
 }

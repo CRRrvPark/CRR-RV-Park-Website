@@ -6,6 +6,7 @@
  */
 
 import { browserClient, serverClient } from './supabase';
+import { adminUserFromRecords, type GuestAuthUser } from './guest-auth-public';
 import type { UserRole } from './rbac';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 
@@ -49,16 +50,11 @@ async function loadUserProfile(sb: SupabaseClient, user: User): Promise<AuthedUs
     .select('id, email, display_name, role, is_active')
     .eq('id', user.id)
     .single();
-  if (error || !data) {
+  const profile = adminUserFromRecords(user as GuestAuthUser, data);
+  if (error || !profile) {
     throw new Error('No app_users row found. Contact an owner — your account may not be fully provisioned.');
   }
-  return {
-    id: data.id,
-    email: data.email,
-    displayName: data.display_name,
-    role: data.role,
-    isActive: data.is_active,
-  };
+  return profile;
 }
 
 /** Server-side: verify the JWT from a request and return the user. */
@@ -76,7 +72,8 @@ export async function verifyRequestUser(req: Request): Promise<AuthedUser | null
     .select('id, email, display_name, role, is_active, last_login_at')
     .eq('id', user.id)
     .single();
-  if (!data || !data.is_active) return null;
+  const profile = adminUserFromRecords(user as GuestAuthUser, data);
+  if (!data || !profile) return null;
 
   // Throttled last-seen touch. Updates last_login_at at most once every
   // 2 minutes per user so the Users admin screen reflects active sessions
@@ -91,11 +88,5 @@ export async function verifyRequestUser(req: Request): Promise<AuthedUser | null
       .then(() => {}, () => {});
   }
 
-  return {
-    id: data.id,
-    email: data.email,
-    displayName: data.display_name,
-    role: data.role,
-    isActive: data.is_active,
-  };
+  return profile;
 }

@@ -270,6 +270,30 @@
 .gp-lookup-stay-site{font-weight:600;font-size:1.1rem;color:var(--gp-ink);}
 .gp-lookup-stay-dates{color:var(--gp-muted);font-size:.98rem;}
 .gp-lookup-list .gp-btn{width:100%;}
+.gp-code-input{
+  letter-spacing:.35em;font-size:1.45rem!important;text-align:center;font-weight:600;
+  min-height:56px;
+}
+.gp-stay-list{display:grid;gap:.85rem;margin:1rem 0;}
+.gp-stay-card{
+  background:var(--gp-stone);border:1px solid var(--gp-line);border-radius:14px;padding:.95rem 1rem;
+}
+.gp-stay-hello{
+  font-family:var(--gp-serif);font-weight:300;font-size:1.45rem;line-height:1.2;margin:0 0 .55rem;
+}
+.gp-stay-card dl{margin:0;display:grid;gap:.45rem;}
+.gp-stay-card dl div{
+  display:flex;justify-content:space-between;gap:1rem;align-items:baseline;
+  padding:.45rem 0;border-bottom:1px solid var(--gp-line);
+}
+.gp-stay-card dl div:last-child{border-bottom:0;}
+.gp-stay-card dt{color:var(--gp-muted);font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;}
+.gp-stay-card dd{margin:0;font-weight:500;font-size:1.05rem;text-align:right;}
+.gp-stays-empty{margin:1rem 0;}
+.gp-stays-empty p{margin:0;color:var(--gp-ink);font-size:1.02rem;line-height:1.5;}
+#my-stays > .gp-btn + .gp-btn,
+#my-stays > .gp-row-link{margin-top:.7rem;}
+#my-stays .gp-fine{margin-top:.75rem;}
 
 .gp-success{
   background:var(--gp-white);border:1px solid var(--gp-line);border-radius:var(--gp-radius);

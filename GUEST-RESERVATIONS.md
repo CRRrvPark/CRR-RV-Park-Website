@@ -1,5 +1,7 @@
 # Guest Portal reservation lookup
 
+Signed-in guests can also open **My stays** on `/guest`. That flow is documented in `GUEST-AUTH.md`.
+
 Privacy-first stay lookup on `/guest`. Guests enter last name and either email or phone. Arrival date is optional and only narrows the result. The site returns that guest’s current and upcoming stays (departure on or after today in America/Los_Angeles): a hashed reference, first name, site, arrival, departure, and status. Email, phone, last name, the raw Firefly code, and other guests are never returned.
 
 Firefly has no public API. Office staff export a Reservations CSV and import it.

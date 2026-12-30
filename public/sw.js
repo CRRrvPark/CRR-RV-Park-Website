@@ -1,12 +1,14 @@
-/* Minimal Guest Portal service worker — installability only.
-   Network-first for navigations. Never cache /api/*, /booking-confirmed,
-   /guest, or any Firefly handoff / booking-return URL. Precache only the
-   web app manifest and PWA icons. */
-const CACHE = 'crr-guest-pwa-v2';
+/* Guest Portal service worker — installability only, scoped to /guest.
+   Network-only for navigations. Never cache /api/*, guest HTML, reservation
+   lookups, /booking-confirmed, or any Firefly handoff / booking-return URL.
+   Precache only the web app manifest and PWA icons. */
+const CACHE = 'crr-guest-pwa-v3';
 const PRECACHE = [
   '/manifest.webmanifest',
   '/brand/pwa-192.png',
   '/brand/pwa-512.png',
+  '/brand/pwa-192-maskable.png',
+  '/brand/pwa-512-maskable.png',
   '/brand/pwa-180.png',
 ];
 

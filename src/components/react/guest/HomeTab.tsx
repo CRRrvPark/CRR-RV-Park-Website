@@ -16,7 +16,6 @@ import {
 import { guestSigninEnabled } from '@lib/guest-auth-public';
 import { FindReservationCard } from './FindReservationCard';
 import { GuestStaysCard } from './GuestStaysCard';
-import { InstallBanner } from './InstallBanner';
 import { StaffLookupCard } from './StaffLookupCard';
 import {
   IconChevron,
@@ -163,8 +162,6 @@ export function HomeTab({ onTab, staffToken }: Props) {
           <IconChevron />
         </a>
       </section>
-
-      <InstallBanner />
     </div>
   );
 }

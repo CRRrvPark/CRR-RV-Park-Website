@@ -114,7 +114,7 @@
   for = "/sw.js"
   [headers.values]
     Cache-Control = "no-cache, no-store, must-revalidate"
-    Service-Worker-Allowed = "/"
+    Service-Worker-Allowed = "/guest"
 
 [[headers]]
   for = "/manifest.webmanifest"

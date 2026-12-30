@@ -81,8 +81,8 @@ function PoliciesAdminInner() {
   return (
     <div style={{ display: 'grid', gap: 'var(--sp-4)' }}>
       <p>
-        Edits here update the Guest Portal immediately. Changing the title or body raises the
-        version number so signed copies keep the wording the guest agreed to.
+        Edits here update /park-policies and the Guest Portal immediately. Changing the title or body
+        raises the version number so signed copies keep the wording the guest agreed to.
       </p>
       {canEdit ? (
         <div>

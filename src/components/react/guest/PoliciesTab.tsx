@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { PHONE_DISPLAY, PHONE_TEL } from '@lib/park-facts';
 import { HONEYPOT_FIELD } from '@lib/guest-portal-options';
 import { trackGuestMetric } from '@lib/guest-metrics-client';
+import { PARK_POLICY_CLARIFICATION } from '@lib/park-policies-published';
 import { SignaturePad } from './SignaturePad';
 import {
   GuestSubmitError,
@@ -23,6 +24,18 @@ interface SubmitResult {
   stored?: boolean;
   emailedOffice?: boolean;
   error?: string;
+}
+
+function ClarificationBody({ body }: { body: string }) {
+  const parts = body.split(PHONE_DISPLAY);
+  if (parts.length === 1) return <>{body}</>;
+  return (
+    <>
+      {parts[0]}
+      <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
+      {parts.slice(1).join(PHONE_DISPLAY)}
+    </>
+  );
 }
 
 export function PoliciesTab() {
@@ -231,6 +244,11 @@ export function PoliciesTab() {
               </label>
             </section>
           ))}
+
+          <p className="gp-note">
+            <strong>{PARK_POLICY_CLARIFICATION.title}</strong>{' '}
+            <ClarificationBody body={PARK_POLICY_CLARIFICATION.body} />
+          </p>
 
           <section className="gp-card">
             <h2 className="gp-form-title">Sign here</h2>

@@ -263,7 +263,21 @@ describe('additive schema SQL', () => {
     assert.match(blob, /create table if not exists guest_policy_signatures/);
     assert.equal(/\bdrop\b/.test(blob), false);
     assert.equal(/\balter table (?!park_policies|guest_policy_signatures)/.test(blob), false);
-    assert.match(blob, /placeholder/);
+    assert.equal(blob.includes('placeholder'), false);
+    assert.match(blob, /arrival-and-departure-times/);
+    assert.match(blob, /park-management-authority/);
+  });
+
+  it('replaces placeholder rows with the published page sections', async () => {
+    const { readFileSync } = await import('node:fs');
+    const blob = readFileSync('supabase/migrations/20261231_park_policies_from_published_page.sql', 'utf8')
+      .replace(/--.*$/gm, '')
+      .toLowerCase();
+    assert.match(blob, /delete from park_policies/);
+    assert.equal(/\bdrop\b/.test(blob), false);
+    assert.match(blob, /arrival-and-departure-times/);
+    assert.match(blob, /pets-are-welcome-with-conditions/);
+    assert.equal(blob.includes('call the office for clarification'), false);
   });
 });
 

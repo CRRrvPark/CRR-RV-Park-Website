@@ -137,10 +137,11 @@ Urgent water/power issues: guests are told to call **541-923-1441**.
 Guests read the active park policies, check each one, and sign on a phone or computer.
 
 1. Apply `supabase/migrations/20261230_park_policy_signatures.sql` in Supabase before guests can sign. This adds `park_policies` and `guest_policy_signatures` only. It does not change existing tables. If those tables are missing, `/api/guest/policies` returns 503 and logs the missing table. The Guest Portal API does not create or alter tables.
-2. Edit the placeholder rules in Admin → Park policies. Changing a title or body raises the version. Guests load the current wording from the database, so a site deploy is not required.
-3. Signed copies are stored in `guest_policy_signatures` with a UTC timestamp, the policy ids and versions agreed to, and the signature PNG. RLS denies anon and authenticated access; the server uses the service-role key.
-4. The office copy goes to `rvpark@crookedriverranch.com` (or `GUEST_EMAIL_TO` / `APPLICATIONS_EMAIL_TO`). If the guest typed an email, they get a copy too. Mail uses the existing `RESEND_API_KEY`, or `SMTP_HOST` + `SMTP_USER` + `SMTP_PASS`. If email fails, the signature is still saved.
-5. IP addresses are used only for rate limiting and are not stored on the signature record.
+2. Apply `supabase/migrations/20261231_park_policies_from_published_page.sql` to replace the four PLACEHOLDER rows with the ten substantive sections from `/park-policies`. The same sync is `npm run policies:import-from-page`. That script reads `src/content/park-policies-page-source.astro`, upserts each section, bumps `version` when title or body changes, and removes leftover PLACEHOLDER rows. `--bootstrap` only fills missing slugs and does not overwrite later CMS edits. Netlify builds run the bootstrap import when `PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are present.
+3. `/park-policies` and `/guest` both read `park_policies`. Edit a rule in Admin → Park policies. Changing a title or body raises the version. Guests and the public page load the current wording from the database, so a site deploy is not required. “Call the office for clarification” stays a footer note and is not a signable policy.
+4. Signed copies are stored in `guest_policy_signatures` with a UTC timestamp, the policy ids and versions agreed to, and the signature PNG. RLS denies anon and authenticated access; the server uses the service-role key.
+5. The office copy goes to `rvpark@crookedriverranch.com` (or `GUEST_EMAIL_TO` / `APPLICATIONS_EMAIL_TO`). If the guest typed an email, they get a copy too. Mail uses the existing `RESEND_API_KEY`, or `SMTP_HOST` + `SMTP_USER` + `SMTP_PASS`. If email fails, the signature is still saved.
+6. IP addresses are used only for rate limiting and are not stored on the signature record.
 
 ### Guest Portal usage stats
 

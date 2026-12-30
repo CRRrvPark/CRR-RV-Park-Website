@@ -138,6 +138,8 @@ describe('guest view stays unchanged', () => {
     assert.match(app, /Staff sign in/);
     assert.match(app, /Staff mode ·/);
     assert.equal(app.includes('/admin'), false);
+    const css = read('public/styles/guest.css');
+    assert.match(css, /\.gp-sheet-backdrop\{[^}]*z-index:\s*220/);
   });
 });
 

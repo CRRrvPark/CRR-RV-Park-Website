@@ -291,7 +291,7 @@
 }
 .gp-staff-link:hover,.gp-staff-link:focus-visible{color:var(--gp-forest);}
 .gp-sheet-backdrop{
-  position:fixed;inset:0;z-index:80;
+  position:fixed;inset:0;z-index:220;
   background:rgba(22,40,33,.46);
   display:flex;align-items:flex-end;justify-content:center;
   padding:1rem 1rem calc(var(--gp-tab-h) + env(safe-area-inset-bottom,0px) + 1rem);

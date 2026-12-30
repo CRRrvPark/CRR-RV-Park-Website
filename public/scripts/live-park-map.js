@@ -6,7 +6,7 @@ import {
   nightlyRate,
   siteState,
 } from '/scripts/park-map-booking.js';
-import { fireflyNudge } from '/scripts/firefly-handoff.js';
+import { fireflyNudge } from '/scripts/firefly-handoff.js?v=2';
 
 const sites = JSON.parse(document.getElementById('lpm-sites').textContent);
 const fireflyUrl = document.getElementById('lpm-firefly-url').textContent.trim();
@@ -100,24 +100,28 @@ function openDrawer(site) {
   const rate = nightlyRate(site);
   const staff = isStaffOnly(site);
   const nudge = fireflyNudge({ hookup, siteCode: site.code });
+  const note = staff
+    ? `<p class="lpm-fine">${escapeHtml(site.statusNote || 'Call the RV park office at 541-923-1441 to book this site.')}</p>`
+    : `<p class="firefly-nudge">${escapeHtml(nudge)}</p>`;
   const action = staff
-    ? `<p class="lpm-fine">${escapeHtml(site.statusNote || 'Call the RV park office at 541-923-1441 to book this site.')}</p>
-       <a class="btn-p" href="tel:5419231441" data-cta="park_map_call_office">Call 541-923-1441</a>`
-    : `<p class="firefly-nudge">${escapeHtml(nudge)}</p>
-       <a class="btn-p" href="${escapeHtml(fireflyUrl)}" data-cta="park_map_book_site" data-firefly-nudge="${escapeHtml(nudge)}">Book on Firefly</a>`;
+    ? `<a class="btn-p" href="tel:5419231441" data-cta="park_map_call_office">Call 541-923-1441</a>`
+    : `<a class="btn-p" href="${escapeHtml(fireflyUrl)}" data-cta="park_map_book_site" data-firefly-nudge="${escapeHtml(nudge)}">Book on Firefly</a>`;
 
   drawerBody.innerHTML = `
-    ${photoMarkup(site)}
-    <p class="lpm-kicker">Loop ${escapeHtml(site.loop)}</p>
-    <h2>Site ${escapeHtml(site.code)}</h2>
-    <ul class="lpm-specs">
-      <li>${escapeHtml(hookupLabel(site.type))}</li>
-      <li>${escapeHtml(length)}</li>
-      <li>${escapeHtml(amp)}</li>
-      <li>${site.pullThrough ? 'Pull-through' : 'Back-in'}</li>
-      <li>$${rate}/night</li>
-    </ul>
-    <p class="lpm-fine">This map shows the RV park layout. Open sites and dates are on Firefly.</p>
+    <div class="lpm-drawer-scroll">
+      ${photoMarkup(site)}
+      <p class="lpm-kicker">Loop ${escapeHtml(site.loop)}</p>
+      <h2>Site ${escapeHtml(site.code)}</h2>
+      <ul class="lpm-specs">
+        <li>${escapeHtml(hookupLabel(site.type))}</li>
+        <li>${escapeHtml(length)}</li>
+        <li>${escapeHtml(amp)}</li>
+        <li>${site.pullThrough ? 'Pull-through' : 'Back-in'}</li>
+        <li>$${rate}/night</li>
+      </ul>
+      <p class="lpm-fine">This map shows the RV park layout. Open sites and dates are on Firefly.</p>
+      ${note}
+    </div>
     ${action}
   `;
   renderMap();

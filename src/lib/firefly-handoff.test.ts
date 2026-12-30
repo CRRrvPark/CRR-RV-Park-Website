@@ -25,7 +25,7 @@ describe('Firefly handoff nudges', () => {
     assert.match(fireflyNudge({ hookup: 'full-hookup' }), /choose RV Site under UNIT TYPE/);
     assert.match(fireflyNudge({ hookup: 'water-electric' }), /choose RV Site under UNIT TYPE/);
     assert.match(fireflyNudge({ hookup: 'tent-dry' }), new RegExp(`${FIREFLY_ARRIVING} and ${FIREFLY_DEPARTING}`));
-    assert.match(fireflyNudge({ hookup: 'tent-dry' }), new RegExp(FIREFLY_SEARCH));
+    assert.equal(FIREFLY_SEARCH, 'SEARCH AVAILABILITY');
   });
 
   it('names the map site the guest should look for', () => {

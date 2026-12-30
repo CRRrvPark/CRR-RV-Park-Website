@@ -28,7 +28,7 @@ const schemas = [
 const sitesJson = JSON.stringify(parkMap.sites).replace(/</g, '\\u003c');
 ---
 <Base title={title} description={description} canonical={canonical} schemas={schemas}>
-  <link rel="stylesheet" href="/styles/live-park-map.css?v=4" />
+  <link rel="stylesheet" href="/styles/live-park-map.css?v=6" />
   <section class="page-hero compact">
     <div class="hero-bg" style="background:linear-gradient(135deg,#2c1810 0%,#4a2e1a 100%);"></div>
     <div class="hero-overlay"></div>
@@ -117,5 +117,5 @@ const sitesJson = JSON.stringify(parkMap.sites).replace(/</g, '\\u003c');
 
   <script type="application/json" id="lpm-sites" set:html={sitesJson}></script>
   <p id="lpm-firefly-url" hidden>{FIREFLY_RESERVE_URL}</p>
-  <script type="module" src="/scripts/live-park-map.js?v=3"></script>
+  <script type="module" src="/scripts/live-park-map.js?v=5"></script>
 </Base>

@@ -16,10 +16,10 @@ export function fireflyUnitLabel(hookup) {
 export function fireflyNudge(options = {}) {
   const unit = fireflyUnitLabel(options.hookup);
   const parts = [
-    `On the next screen, choose ${unit} under ${FIREFLY_UNIT_TYPE_LABEL}, then your ${FIREFLY_ARRIVING} and ${FIREFLY_DEPARTING} dates, then ${FIREFLY_SEARCH}.`,
+    `On the next screen, choose ${unit} under ${FIREFLY_UNIT_TYPE_LABEL}, then your ${FIREFLY_ARRIVING} and ${FIREFLY_DEPARTING} dates.`,
   ];
   if (options.hookup === 'full-hookup' || options.hookup === 'water-electric') {
-    parts.push('Firefly lists both full hookup and water & electric as RV Site. After you search, pick a site with the hookups you want.');
+    parts.push('Full hookup and water & electric both use RV Site.');
   }
   if (options.siteCode) {
     parts.push(`Look for Site ${options.siteCode}.`);

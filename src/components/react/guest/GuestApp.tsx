@@ -12,6 +12,7 @@ import { readStaffSession, signOutStaffSession, type StaffSession } from '@lib/g
 import { ExploreTab } from './ExploreTab';
 import { FeedbackTab } from './FeedbackTab';
 import { HomeTab } from './HomeTab';
+import { InstallBanner } from './InstallBanner';
 import { PoliciesTab } from './PoliciesTab';
 import { RequestsTab } from './RequestsTab';
 import { StaffSignInSheet } from './StaffSignInSheet';
@@ -101,9 +102,22 @@ export function GuestApp() {
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
-      /* installability still works on later visits */
-    });
+    void (async () => {
+      try {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(
+          registrations.map(async (registration) => {
+            const scopePath = new URL(registration.scope).pathname;
+            if (scopePath === '/' || scopePath === '') {
+              await registration.unregister();
+            }
+          }),
+        );
+        await navigator.serviceWorker.register('/sw.js', { scope: '/guest' });
+      } catch {
+        /* installability still works on later visits */
+      }
+    })();
   }, []);
 
   useEffect(() => {
@@ -181,6 +195,9 @@ export function GuestApp() {
       </nav>
 
       <div className="gp-main">
+        <div className="gp-install-entry">
+          <InstallBanner />
+        </div>
         {staff && (
           <div className="gp-staff-bar" role="status">
             <span>Staff mode ·</span>

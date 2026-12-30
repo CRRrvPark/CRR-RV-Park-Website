@@ -34,7 +34,7 @@ const canonicalUrl = canonicalize(canonical);
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : absUrl(ogImage);
 const productionAnalytics = isProductionDeploy();
 const enhanced = enhanceSchemas(schemas);
-const CSS_VERSION = 9;
+const CSS_VERSION = 10;
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -50,6 +50,15 @@ const CSS_VERSION = 9;
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="CRR RV Park">
   <meta name="application-name" content={PARK_NAME}>
+  <script is:inline>
+    (function () {
+      try {
+        var standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+        var ios = window.navigator.standalone === true;
+        if (standalone || ios) document.documentElement.classList.add('gp-standalone');
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
 
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>

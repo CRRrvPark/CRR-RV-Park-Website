@@ -228,6 +228,47 @@ describe('guest portal review integrity and address', () => {
     assert.match(sw, /PRECACHE/);
     assert.match(sw, /\/guest/);
     assert.match(sw, /firefly/);
+    assert.match(sw, /pathname\.startsWith\('\/api\/'\)/);
+  });
+
+  it('scopes the guest PWA to /guest and keeps marketing pages off that manifest', () => {
+    const manifest = JSON.parse(read('public/manifest.webmanifest')) as {
+      name: string;
+      short_name: string;
+      start_url: string;
+      scope: string;
+      display: string;
+      icons: Array<{ src: string; sizes: string; purpose?: string }>;
+    };
+    assert.equal(manifest.name, 'Crooked River Ranch RV Park');
+    assert.equal(manifest.short_name, 'CRR RV Park');
+    assert.equal(manifest.start_url, '/guest');
+    assert.equal(manifest.scope, '/guest');
+    assert.equal(manifest.display, 'standalone');
+    assert.equal(manifest.icons.some((icon) => icon.sizes === '192x192' && icon.purpose !== 'maskable'), true);
+    assert.equal(manifest.icons.some((icon) => icon.sizes === '512x512' && icon.purpose !== 'maskable'), true);
+    assert.equal(manifest.icons.some((icon) => icon.purpose === 'maskable'), true);
+
+    const guestBase = read('src/layouts/GuestBase.astro');
+    assert.match(guestBase, /rel="manifest" href="\/manifest\.webmanifest"/);
+    assert.match(guestBase, /apple-touch-icon/);
+    assert.match(guestBase, /apple-mobile-web-app-capable/);
+
+    const headMeta = read('src/components/HeadMeta.astro');
+    assert.equal(headMeta.includes('/manifest.webmanifest'), false);
+    assert.match(headMeta, /rel="manifest" href="\/site\.webmanifest"/);
+
+    const guestApp = read('src/components/react/guest/GuestApp.tsx');
+    assert.match(guestApp, /register\('\/sw\.js', \{ scope: '\/guest' \}\)/);
+    assert.match(guestApp, /How to install|InstallBanner/);
+
+    const install = read('src/components/react/guest/InstallBanner.tsx');
+    assert.match(install, /How to install/);
+    assert.match(install, /Add to Home Screen/);
+    assert.match(install, /Install app/);
+    assert.match(install, /crookedriverranchrv.com\/guest/);
+    assert.match(install, /isStandaloneDisplay/);
+    assert.match(install, /aria-modal="true"/);
   });
 
   it('uses the Netlify client IP and ignores spoofable forwarded headers', () => {

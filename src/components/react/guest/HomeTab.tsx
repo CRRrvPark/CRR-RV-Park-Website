@@ -13,6 +13,7 @@ import {
   PHONE_DISPLAY,
   PHONE_TEL,
 } from '@lib/park-facts';
+import { FindReservationCard } from './FindReservationCard';
 import { InstallBanner } from './InstallBanner';
 import {
   IconChevron,
@@ -87,6 +88,8 @@ export function HomeTab({ onTab }: Props) {
           <IconExternal size={16} />
         </a>
       </section>
+
+      <FindReservationCard />
 
       <section>
         <h2 className="gp-section-label">Quick actions</h2>

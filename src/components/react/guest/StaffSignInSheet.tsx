@@ -63,7 +63,7 @@ export function StaffSignInSheet({
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="staff-sign-in-title">Staff sign in</h2>
-        <p>Use the same email and password as the staff console. Guests stay on the code sign-in.</p>
+        <p>Use the same email and password as the staff console. Guests can look up a stay with last name plus email or phone.</p>
         <form className="gp-form gp-lookup-form" onSubmit={onSubmit}>
           <label className="gp-field">
             <span>Email</span>

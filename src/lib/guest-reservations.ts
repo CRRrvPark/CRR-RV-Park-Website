@@ -367,6 +367,11 @@ function cell(row: string[], idx: number | undefined): string {
   return (row[idx] ?? '').trim();
 }
 
+/** Strip spreadsheet formula prefixes so a later CSV export cannot execute. */
+export function neutralizeCsvFormula(value: string): string {
+  return value.replace(/^[=+\-@\t\r]+/, '').trim();
+}
+
 function splitFullName(full: string): { firstName: string; lastName: string } {
   const parts = full.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
   if (parts.length === 0) return { firstName: '', lastName: '' };
@@ -401,22 +406,22 @@ export function parseFireflyCsv(
   const seen = new Set<string>();
 
   for (const raw of table.slice(1)) {
-    const reservationId = cell(raw, mapped.index.reservationId);
+    const reservationId = neutralizeCsvFormula(cell(raw, mapped.index.reservationId));
     if (!reservationId) {
       skipped += 1;
       continue;
     }
 
-    const status = cell(raw, mapped.index.status) || 'Confirmed';
+    const status = neutralizeCsvFormula(cell(raw, mapped.index.status)) || 'Confirmed';
     if (isCancelledStatus(status)) {
       cancelledIds.push(reservationId);
       continue;
     }
 
-    let firstName = cell(raw, mapped.index.firstName);
-    let lastName = cell(raw, mapped.index.lastName);
+    let firstName = neutralizeCsvFormula(cell(raw, mapped.index.firstName));
+    let lastName = neutralizeCsvFormula(cell(raw, mapped.index.lastName));
     if ((!firstName || !lastName) && mapped.fullNameIndex != null) {
-      const split = splitFullName(cell(raw, mapped.fullNameIndex));
+      const split = splitFullName(neutralizeCsvFormula(cell(raw, mapped.fullNameIndex)));
       firstName = firstName || split.firstName;
       lastName = lastName || split.lastName;
     }
@@ -461,7 +466,7 @@ export function parseFireflyCsv(
       lastNameNormalized,
       emailNormalized,
       phoneNormalized,
-      siteName: cell(raw, mapped.index.site) || null,
+      siteName: neutralizeCsvFormula(cell(raw, mapped.index.site)) || null,
       arrivalDate,
       departureDate,
       status: status.replace(/\s+/g, ' ').trim(),

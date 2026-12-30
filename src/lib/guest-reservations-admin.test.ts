@@ -152,6 +152,17 @@ describe('Reservation Guests email join', () => {
     assert.equal(blob.includes('97760'), false);
   });
 
+  it('strips spreadsheet formula prefixes from guest names', () => {
+    const csv = [
+      'First,Last,Email,Phone',
+      '=Pat,+Lookup,pat.lookup@example.test,5415550101',
+    ].join('\n');
+    const parsed = parseReservationGuestsCsv(csv);
+    assert.equal(parsed.guests.length, 1);
+    assert.equal(parsed.guests[0].firstNameNormalized, 'pat');
+    assert.equal(parsed.guests[0].lastNameNormalized, 'lookup');
+  });
+
   it('fills email when the name match is unique', () => {
     const guests = parseReservationGuestsCsv(read('src/lib/fixtures/firefly-reservation-guests-fake.csv')).guests;
     const reservation = row({

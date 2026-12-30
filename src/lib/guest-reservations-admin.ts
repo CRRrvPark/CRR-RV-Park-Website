@@ -12,6 +12,7 @@ import {
   normalizeEmail,
   normalizeHeader,
   normalizeName,
+  neutralizeCsvFormula,
   normalizePhone,
   parseCsv,
   type GuestReservationRow,
@@ -110,8 +111,8 @@ export function parseReservationGuestsCsv(text: string): GuestsParseResult {
   const guests: ReservationGuestContact[] = [];
   let skipped = 0;
   for (const raw of table.slice(1)) {
-    const firstNameNormalized = normalizeName(cell(raw, firstIdx));
-    const lastNameNormalized = normalizeName(cell(raw, lastIdx));
+    const firstNameNormalized = normalizeName(neutralizeCsvFormula(cell(raw, firstIdx)));
+    const lastNameNormalized = normalizeName(neutralizeCsvFormula(cell(raw, lastIdx)));
     const emailRaw = cell(raw, emailIdx);
     const phoneRaw = phoneIdx >= 0 ? cell(raw, phoneIdx) : '';
     const emailNormalized = emailRaw && looksLikeLookupEmail(emailRaw) ? normalizeEmail(emailRaw) : null;

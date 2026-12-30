@@ -10,6 +10,7 @@ import {
   LOOKUP_RATE_LIMIT_MAX,
   LOOKUP_MAX_RESULTS,
   matchReservations,
+  neutralizeCsvFormula,
   normalizeDate,
   normalizeEmail,
   normalizeName,
@@ -88,6 +89,18 @@ describe('Firefly CSV ingest', () => {
     assert.equal(parsed.rows.length, 1);
     assert.equal(parsed.rows[0].firstName, 'Alex');
     assert.equal(parsed.rows[0].lastName, 'Header');
+  });
+
+  it('strips spreadsheet formula prefixes from imported names', () => {
+    assert.equal(neutralizeCsvFormula('=Pat'), 'Pat');
+    const csv = [
+      'Reservation Number,First Name,Last Name,Email,Phone,Unit,Arrival Date,Departure Date,Status',
+      'FAKE-3002,=Pat,+Lookup,pat.lookup@example.test,5415550101,T1,2027-01-15,2027-01-18,Confirmed',
+    ].join('\n');
+    const parsed = parseFireflyCsv(csv, { today: TODAY });
+    assert.equal(parsed.rows.length, 1);
+    assert.equal(parsed.rows[0].firstName, 'Pat');
+    assert.equal(parsed.rows[0].lastName, 'Lookup');
   });
 });
 

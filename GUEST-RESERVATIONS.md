@@ -67,7 +67,7 @@ A fake guests fixture lives at `src/lib/fixtures/firefly-reservation-guests-fake
 
 Apply `supabase/migrations/20261230_guest_reservations.sql` (`npm run db:migrate` or the SQL editor). The table has RLS enabled and no policies. Only the service role can read or write it.
 
-Retention: SQL function `purge_guest_reservations()` plus the scheduled Netlify function `guest-reservations-purge` (`41 8 * * *` UTC). Manual fallback: `POST /api/guest/reservations-purge` with an admin session or `x-cron-secret: $SCHEDULED_FN_SECRET`.
+Retention: SQL function `purge_guest_reservations()` plus the scheduled Netlify function `guest-reservations-purge` (`41 8 * * *` UTC). Manual fallback: `POST /api/guest/reservations-purge` with an editor/owner session or `x-cron-secret: $SCHEDULED_FN_SECRET`. GET is rejected.
 
 Staging seed (fake rows only):
 

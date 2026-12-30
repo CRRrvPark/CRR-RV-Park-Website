@@ -30,7 +30,7 @@ import {
 } from './icons';
 
 interface Props {
-  onTab: (tab: 'home' | 'explore' | 'requests' | 'feedback') => void;
+  onTab: (tab: 'home' | 'explore' | 'policies' | 'requests' | 'feedback') => void;
 }
 
 export function HomeTab({ onTab }: Props) {
@@ -91,6 +91,10 @@ export function HomeTab({ onTab }: Props) {
       <section>
         <h2 className="gp-section-label">Quick actions</h2>
         <div className="gp-tiles">
+          <button type="button" className="gp-tile" onClick={() => onTab('policies')}>
+            <IconPolicy />
+            <span>Read and sign park rules</span>
+          </button>
           <button type="button" className="gp-tile" onClick={() => onTab('requests')}>
             <IconWrench />
             <span>Report a maintenance issue</span>
@@ -134,9 +138,14 @@ export function HomeTab({ onTab }: Props) {
             </p>
           </div>
         </details>
+        <button type="button" className="gp-row-link" onClick={() => onTab('policies')}>
+          <IconPolicy />
+          Read and sign park rules
+          <IconChevron />
+        </button>
         <a className="gp-row-link" href="/park-policies" target="_blank" rel="noopener noreferrer">
           <IconPolicy />
-          Park rules &amp; policies
+          Full park rules page
           <IconChevron />
         </a>
         <a className="gp-row-link" href={PHONE_TEL}>

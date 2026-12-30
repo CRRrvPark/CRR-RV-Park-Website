@@ -9,14 +9,16 @@ import {
 import { ExploreTab } from './ExploreTab';
 import { FeedbackTab } from './FeedbackTab';
 import { HomeTab } from './HomeTab';
+import { PoliciesTab } from './PoliciesTab';
 import { RequestsTab } from './RequestsTab';
-import { IconCompass, IconHome, IconMessage, IconPhone, IconWrench } from './icons';
+import { IconCompass, IconHome, IconMessage, IconPhone, IconPolicy, IconWrench } from './icons';
 
-export type GuestTab = 'home' | 'explore' | 'requests' | 'feedback';
+export type GuestTab = 'home' | 'explore' | 'policies' | 'requests' | 'feedback';
 
 const TABS: { id: GuestTab; label: string; icon: typeof IconHome }[] = [
   { id: 'home', label: 'Home', icon: IconHome },
   { id: 'explore', label: 'Explore', icon: IconCompass },
+  { id: 'policies', label: 'Rules', icon: IconPolicy },
   { id: 'requests', label: 'Requests', icon: IconWrench },
   { id: 'feedback', label: 'Feedback', icon: IconMessage },
 ];
@@ -24,13 +26,14 @@ const TABS: { id: GuestTab; label: string; icon: typeof IconHome }[] = [
 const TAB_EVENTS = {
   home: 'tab_home',
   explore: 'tab_explore',
+  policies: 'tab_policies',
   requests: 'tab_requests',
   feedback: 'tab_feedback',
 } as const;
 
 function parseTab(raw: string | null | undefined): GuestTab {
   const value = (raw || '').replace(/^#/, '').toLowerCase();
-  if (value === 'explore' || value === 'requests' || value === 'feedback') return value;
+  if (value === 'explore' || value === 'policies' || value === 'requests' || value === 'feedback') return value;
   return 'home';
 }
 
@@ -158,6 +161,7 @@ export function GuestApp() {
         <main id="guest-main" className="gp-content" tabIndex={-1}>
           {tab === 'home' && <HomeTab onTab={go} />}
           {tab === 'explore' && <ExploreTab />}
+          {tab === 'policies' && <PoliciesTab />}
           {tab === 'requests' && <RequestsTab />}
           {tab === 'feedback' && <FeedbackTab />}
         </main>

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  clientIp,
   createRateLimiter,
   formatFeedbackEmail,
   formatRequestEmail,
@@ -227,6 +228,23 @@ describe('guest portal review integrity and address', () => {
     assert.match(sw, /PRECACHE/);
     assert.match(sw, /\/guest/);
     assert.match(sw, /firefly/);
+  });
+
+  it('uses the Netlify client IP and ignores spoofable forwarded headers', () => {
+    const spoofed = new Request('https://preview.example/api/guest/policies/sign', {
+      headers: {
+        'x-forwarded-for': '198.51.100.10',
+        'x-real-ip': '198.51.100.11',
+      },
+    });
+    assert.equal(clientIp(spoofed), 'unknown');
+    const netlify = new Request('https://preview.example/api/guest/policies/sign', {
+      headers: {
+        'x-nf-client-connection-ip': '203.0.113.50',
+        'x-forwarded-for': '198.51.100.10',
+      },
+    });
+    assert.equal(clientIp(netlify), '203.0.113.50');
   });
 
   it('opens Guest Portal Firefly links outside the PWA shell', () => {

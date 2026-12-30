@@ -414,12 +414,11 @@ export function createRateLimiter(windowMs = RATE_LIMIT_WINDOW_MS, max = RATE_LI
 }
 
 export function clientIp(request: Request): string {
+  // Netlify overwrites this header and strips client-supplied x-nf-* values.
+  // Never fall back to X-Forwarded-For or X-Real-IP: those are spoofable and
+  // would let an attacker mint a fresh rate-limit bucket on every request.
   const nf = request.headers.get('x-nf-client-connection-ip');
-  if (nf) return nf.trim();
-  const fwd = request.headers.get('x-forwarded-for');
-  if (fwd) return fwd.split(',')[0]?.trim() || 'unknown';
-  const real = request.headers.get('x-real-ip');
-  if (real) return real.trim();
+  if (nf?.trim()) return nf.trim();
   return 'unknown';
 }
 

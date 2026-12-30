@@ -10,6 +10,9 @@ import {
   type ParkPolicy,
 } from './park-policies.ts';
 import { handlePolicySignPayload, submitPolicySignature } from './park-policies-submit.ts';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { OfficeEmail } from './send-attachment-email.ts';
 
 const POLICIES: ParkPolicy[] = [
@@ -208,6 +211,13 @@ describe('API incomplete submissions', () => {
     assert.equal(result.ok, false);
     if (result.ok) return;
     assert.equal(result.status, 413);
+  });
+
+  it('measures the real sign body instead of trusting Content-Length', () => {
+    const root = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
+    const route = fs.readFileSync(path.join(root, 'src/pages/api/guest/policies/sign.ts'), 'utf8');
+    assert.match(route, /arrayBuffer/);
+    assert.match(route, /bytes\.byteLength > MAX_SIGN_BODY_BYTES/);
   });
 
   it('rejects invalid JSON', async () => {

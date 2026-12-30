@@ -30,17 +30,31 @@ export const POST: APIRoute = async ({ request }) => {
       return json({ error: 'Please wait a few minutes before signing again.' }, 429);
     }
 
-    const contentLength = Number(request.headers.get('content-length') || '0');
-    if (contentLength > MAX_SIGN_BODY_BYTES) {
+    const declared = Number(request.headers.get('content-length') || '0');
+    if (Number.isFinite(declared) && declared > MAX_SIGN_BODY_BYTES) {
+      return json({ error: 'That submission is too large.' }, 413);
+    }
+
+    // Measure the real body. A missing or zero Content-Length must not skip
+    // the size check, or a large signature payload can still be parsed.
+    const bytes = new Uint8Array(await request.arrayBuffer());
+    if (bytes.byteLength > MAX_SIGN_BODY_BYTES) {
       return json({ error: 'That submission is too large.' }, 413);
     }
 
     const contentType = request.headers.get('content-type') || '';
     const result = await handlePolicySignPayload({
       contentType,
-      contentLength,
-      readJson: () => request.json(),
-      readForm: async () => formRecord(await request.formData()),
+      contentLength: bytes.byteLength,
+      readJson: async () => JSON.parse(new TextDecoder().decode(bytes)),
+      readForm: async () => {
+        const replay = new Request('https://local.invalid/api/guest/policies/sign', {
+          method: 'POST',
+          headers: { 'content-type': contentType },
+          body: bytes,
+        });
+        return formRecord(await replay.formData());
+      },
     });
     if (!result.ok) return json({ error: result.error }, result.status);
     return json({

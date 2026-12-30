@@ -83,6 +83,12 @@ export const PARK_FAQ: FaqItem[] = [
     answer:
       'Complimentary Wi-Fi is available to registered guests throughout the park. EV charging is a $15/night add-on at 30/50 amp pedestals — bring your own adapter.',
   },
+  {
+    question: 'Can I rent the gazebo?',
+    answer:
+      "Yes. You can rent the RV park gazebo for 4 hours ($25) or 8 hours ($50), and you don't need to be staying with us. Call the office at 541-923-1441, Monday–Friday, 9:00 AM – 3:00 PM.",
+    href: '/amenities#gazebo',
+  },
 ];
 
 export function faqPageSchema(pageUrl: string): Record<string, unknown> {

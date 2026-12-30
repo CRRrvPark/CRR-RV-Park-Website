@@ -1,0 +1,40 @@
+---
+/**
+ * Code-owned gazebo rental block for /amenities#gazebo.
+ * Facts are limited to the published rates, that a site stay is not required,
+ * and the office phone / hours already shown on the site.
+ */
+import { PHONE_TEL } from '@lib/park-facts';
+---
+<section id="gazebo" class="amenity-feature">
+  <div class="container">
+    <div class="sl" data-mobile-img="top">
+      <div>
+        <span class="section-label">Gazebo rental</span>
+        <h2 class="st">Rent the <em>gazebo.</em></h2>
+        <p class="section-body">Need a shady spot for a birthday, a family get-together, or a club meetup? You can rent the RV park gazebo for 4 hours ($25) or 8 hours ($50), and you don't need to be staying with us. Call the office to reserve.</p>
+        <div class="price-chips" aria-label="Gazebo rental prices">
+          <span class="price-chip"><strong>4 hours</strong> $25</span>
+          <span class="price-chip"><strong>8 hours</strong> $50</span>
+        </div>
+        <p class="section-body amenity-feature-meta">Call 541-923-1441. Office hours Monday–Friday, 9:00 AM – 3:00 PM.</p>
+        <div class="section-cta">
+          <a href={PHONE_TEL}>Call to reserve</a>
+        </div>
+      </div>
+      <div class="sv">
+        <picture>
+          <source media="(max-width:768px)" srcset="/images/gazebo_fall-mobile.webp" type="image/webp" />
+          <source srcset="/images/gazebo_fall.webp" type="image/webp" />
+          <img
+            src="/images/gazebo_fall.jpg"
+            alt="The gazebo at Crooked River Ranch RV Park"
+            width="1400"
+            height="1050"
+            loading="lazy"
+          />
+        </picture>
+      </div>
+    </div>
+  </div>
+</section>

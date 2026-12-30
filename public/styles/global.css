@@ -239,6 +239,17 @@ a.am-link{text-decoration:none;color:inherit;display:block;cursor:pointer;}
 .am-name{font-weight:500;color:var(--dark);font-size:.88rem;margin-bottom:.25rem;}
 .am-desc{font-size:.875rem;color:var(--muted);line-height:1.55;}
 .am-note{margin-top:.55rem;font-size:.75rem;color:var(--muted);line-height:1.5;}
+.am-more{display:inline-block;margin-top:.7rem;color:var(--rust);font-size:.8rem;font-weight:500;text-decoration:none;}
+.am-more:hover{text-decoration:underline;}
+.amenity-feature{background:var(--sand);}
+.amenity-feature-store{background:var(--cream);}
+.amenity-feature .section-body{max-width:36rem;}
+.amenity-feature-copy,.amenity-feature-note{max-width:42rem;}
+.amenity-feature-meta{margin-top:1rem;}
+.amenity-feature-note{margin-top:1rem;}
+.price-chips{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.35rem;}
+.price-chip{display:inline-flex;align-items:baseline;gap:.45rem;padding:.55rem .9rem;background:#fff;border:1px solid rgba(196,98,45,.18);border-radius:3px;color:var(--dark);font-size:.95rem;}
+.price-chip strong{font-weight:500;color:var(--rust);}
 
 /* ---- EXPLORE CARDS ---- */
 .ex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.75rem;margin-top:3rem;}

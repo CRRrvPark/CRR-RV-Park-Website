@@ -215,6 +215,22 @@ function rewriteParkFacts<T>(value: T): T {
   return value;
 }
 
+const GAZEBO_AMENITY_FEATURE = {
+  '@type': 'LocationFeatureSpecification',
+  name: 'Gazebo Rental',
+  value: true,
+};
+
+function ensureGazeboAmenityFeature(features: unknown): Record<string, unknown>[] {
+  const list = Array.isArray(features)
+    ? features.filter((item) => item && typeof item === 'object').map((item) => ({ ...(item as Record<string, unknown>) }))
+    : [];
+  if (!list.some((item) => item.name === 'Gazebo Rental')) {
+    list.push({ ...GAZEBO_AMENITY_FEATURE });
+  }
+  return list;
+}
+
 function schemaTypes(type: unknown): string[] {
   if (Array.isArray(type)) return type.map(String);
   if (typeof type === 'string') return [type];
@@ -261,6 +277,7 @@ export function enhanceSchemas(
         if (typeof enhanced.description !== 'string' || !enhanced.description.trim()) {
           enhanced.description = CAMPGROUND_DESCRIPTION;
         }
+        enhanced.amenityFeature = ensureGazeboAmenityFeature(enhanced.amenityFeature);
       }
       return enhanced;
     }
@@ -376,6 +393,7 @@ export function campgroundSchema(): Record<string, unknown> {
       { '@type': 'LocationFeatureSpecification', name: 'Pet Friendly', value: true },
       { '@type': 'LocationFeatureSpecification', name: 'Local Dining Nearby', value: true },
       { '@type': 'LocationFeatureSpecification', name: 'Free Wi-Fi', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Gazebo Rental', value: true },
     ],
     priceRange: '$36-$62/night',
     numberOfRooms: SITE_COUNT,

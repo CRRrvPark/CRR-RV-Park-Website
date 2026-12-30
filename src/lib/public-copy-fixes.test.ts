@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   CAMP_STORE_CARD_DESC,
+  CAMP_STORE_CARD_LINK_HREF,
+  CAMP_STORE_CARD_LINK_LABEL,
   CAMP_STORE_CARD_NAME,
   CAMP_STORE_CARD_NOTE,
+  CAMP_STORE_FULL_DESC,
   fixPublicCopy,
   fixPublicCopyDeep,
 } from './public-copy-fixes.ts';
@@ -158,27 +161,41 @@ describe('retired Trading Post / propane amenity card', () => {
     const out = fixPublicCopyDeep(cms);
     assert.equal(out.cards[0].name, CAMP_STORE_CARD_NAME);
     assert.equal(out.cards[0].desc, CAMP_STORE_CARD_DESC);
-    assert.equal(out.cards[0].note, CAMP_STORE_CARD_NOTE);
+    assert.equal(out.cards[0].moreHref, CAMP_STORE_CARD_LINK_HREF);
+    assert.equal(out.cards[0].moreLabel, CAMP_STORE_CARD_LINK_LABEL);
+    assert.equal(out.cards[0].note, undefined);
     assert.equal(JSON.stringify(out).includes('Propane refill available'), false);
     assert.equal(JSON.stringify(out).includes('Trading Post & Propane'), false);
-    assert.match(out.cards[0].note, /separate community business, not part of the RV park/);
-    assert.equal(out.cards[0].note.includes('http'), false);
+    assert.equal(JSON.stringify(out).includes(CAMP_STORE_FULL_DESC), false);
 
     const jsonCards = JSON.stringify(cms.cards);
     const rewrittenJson = JSON.parse(fixPublicCopyDeep(jsonCards));
     assert.equal(rewrittenJson[0].name, CAMP_STORE_CARD_NAME);
     assert.equal(rewrittenJson[0].desc, CAMP_STORE_CARD_DESC);
-    assert.equal(rewrittenJson[0].note, CAMP_STORE_CARD_NOTE);
+    assert.equal(rewrittenJson[0].moreHref, CAMP_STORE_CARD_LINK_HREF);
+    assert.equal(rewrittenJson[0].note, undefined);
   });
 
-  it('adds the small note when seed copy already uses the camp store card', () => {
+  it('shortens the camp store card and drops the long Trading Post note from the grid', () => {
     const seeded = {
       icon: '🛒',
       name: CAMP_STORE_CARD_NAME,
-      desc: CAMP_STORE_CARD_DESC,
+      desc: CAMP_STORE_FULL_DESC,
+      note: CAMP_STORE_CARD_NOTE,
     };
     const out = fixPublicCopyDeep(seeded);
-    assert.equal(out.note, CAMP_STORE_CARD_NOTE);
+    assert.equal(out.desc, CAMP_STORE_CARD_DESC);
+    assert.equal(out.moreHref, CAMP_STORE_CARD_LINK_HREF);
+    assert.equal(out.moreLabel, CAMP_STORE_CARD_LINK_LABEL);
+    assert.equal(out.note, undefined);
+    assert.equal(out.desc.includes('sewer hose connectors'), false);
+  });
+
+  it('keeps the full camp store paragraph available for the dedicated section', () => {
+    assert.match(CAMP_STORE_FULL_DESC, /Our little camp store is right in the RV Park office lobby/);
+    assert.match(CAMP_STORE_FULL_DESC, /we can't take store orders online yet/);
+    assert.equal(fixPublicCopy(CAMP_STORE_FULL_DESC), CAMP_STORE_FULL_DESC);
+    assert.equal(CAMP_STORE_CARD_DESC, 'Ice, ice cream, RV basics, and park souvenirs, right in the office lobby.');
   });
 
   it('rewrites JSON-LD amenityFeature names that claimed park propane or a park Trading Post', () => {

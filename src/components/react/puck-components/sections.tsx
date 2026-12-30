@@ -1307,6 +1307,9 @@ export const AmenityGridSection: ComponentConfig = {
                 {c.name && <div className="am-name">{c.name}</div>}
                 {c.desc && <div className="am-desc">{c.desc}</div>}
                 {c.note && <div className="am-note">{c.note}</div>}
+                {c.moreHref && c.moreLabel && (
+                  <a className="am-more" href={c.moreHref}>{c.moreLabel}</a>
+                )}
               </div>
             ))}
           </div>

@@ -265,7 +265,7 @@
 .gp-lookup-stay{
   width:100%;min-height:64px;text-align:left;cursor:pointer;
   background:var(--gp-white);border:1px solid var(--gp-line);border-radius:14px;
-  padding:.9rem 1rem;display:grid;gap:.25rem;
+  padding:.9rem 1rem;display:grid;gap:.25rem;font:inherit;color:inherit;
 }
 .gp-lookup-stay-site{font-weight:600;font-size:1.1rem;color:var(--gp-ink);}
 .gp-lookup-stay-dates{color:var(--gp-muted);font-size:.98rem;}

@@ -99,6 +99,18 @@ async function handle(request: Request): Promise<Response> {
       const purged = await runStagingPurge();
       return json({ ok: true, ...purged });
     }
+    if (action === 'list-rate-keys') {
+      const store = openSiteBlobsStore('guest-reservation-lookup');
+      if (!store) return json({ ok: false, error: 'blobs store unavailable' }, 500);
+      const listed = await store.list();
+      const keys = (listed.blobs ?? []).map((blob) => blob.key).slice(0, 80);
+      return json({
+        ok: true,
+        count: listed.blobs?.length ?? 0,
+        keys,
+        hint: netlifyDeployHint(undefined, request),
+      });
+    }
     if (action === 'blobs-check') {
       const store = openSiteBlobsStore('guest-reservation-lookup');
       if (!store) return json({ ok: false, error: 'blobs store unavailable' }, 500);

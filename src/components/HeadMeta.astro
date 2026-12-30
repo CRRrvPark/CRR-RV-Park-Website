@@ -42,7 +42,7 @@ const ogImageUrl = ogImage.startsWith('http')
   : absUrl(ogImage);
 
 // Cache-bust query for /styles/global.css.
-const CSS_VERSION = 25;
+const CSS_VERSION = 26;
 
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL
   ?? (typeof process !== 'undefined' ? process.env.PUBLIC_SUPABASE_URL : undefined);
@@ -95,6 +95,7 @@ try { if (supabaseUrl) supabaseOrigin = new URL(supabaseUrl).origin; } catch {}
 
 <link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans-400-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/fraunces-500-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/fraunces-500-italic.woff2" crossorigin>
 {supabaseOrigin && (
   <>
     <link rel="dns-prefetch" href={supabaseOrigin} />

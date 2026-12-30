@@ -50,6 +50,13 @@ describe('launch sitemap, robots, and guest indexing', () => {
     assert.match(toml, /from = "\/sites"[\s\S]*?to = "\/park-map"[\s\S]*?status = 301/);
   });
 
+  it('reserves cookie-banner space before first paint', () => {
+    const banner = read('src/components/ConsentBanner.astro');
+    assert.match(banner, /has-cookie-banner/);
+    assert.match(banner, /Reserve banner space before first paint/);
+    assert.match(read('src/components/HeadMeta.astro'), /fraunces-500-italic\.woff2/);
+  });
+
   it('publishes the nightly rates and reservation fee on the campground schema', () => {
     const site = read('src/lib/site.ts');
     assert.match(site, /price: '62\.00'/);

@@ -171,6 +171,16 @@ const { slot } = Astro.props;
       }
       window.CRR_CONSENT_READY = true;
 
+      // Reserve banner space before first paint so the hero does not jump
+      // when the banner is shown after DOMContentLoaded.
+      try {
+        if (!readStored() && !gpcOn()) {
+          document.documentElement.classList.add('has-cookie-banner');
+          var compact = window.matchMedia && window.matchMedia('(max-width:580px)').matches;
+          document.documentElement.style.setProperty('--cookie-banner-h', compact ? '13rem' : '9rem');
+        }
+      } catch (e) {}
+
       function wireUi() {
         var banner = document.getElementById('crr-cookie-banner');
         if (banner) {

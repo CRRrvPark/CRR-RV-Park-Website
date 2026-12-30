@@ -22,6 +22,12 @@ Staff roles still come only from an active `app_users` row. Guest sign-in never 
 
 Guest sessions use a separate browser storage key (`crr-guest-auth`) so they do not overwrite a staff session on the same device.
 
+## Staff mode in `/guest`
+
+The owner can walk a guest through the same portal UI. A small **Staff sign in** link at the bottom of `/guest` opens a sheet that uses the existing staff email and password (`signInWithPassword`). Staff mode reuses the admin browser session, because those accounts already sign in that way and a guest OTP session must not overwrite it. A guest-code session also counts as staff when that user has an active `app_users` row with role owner or editor.
+
+Staff lookup uses the same stay cards and detail view as guests, plus full name, phone, email, lookup code, and status. Search goes to `POST /api/admin/reservations`. Guests and unauthenticated callers get 401. Search terms are not logged. `/admin/reservations` still works; staff mode in `/guest` is the primary path. The old admin dashboard is unchanged.
+
 Migration `supabase/migrations/20261231_guest_auth_rls.sql` changes staff-only read policies from “any signed-in user” to “has an active `app_users` role”. Apply it with `npm run db:migrate` or the SQL editor.
 
 ## Rate limits

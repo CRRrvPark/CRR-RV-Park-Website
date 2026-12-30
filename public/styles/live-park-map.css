@@ -59,7 +59,9 @@
 @media(max-width:980px){
   .lpm-filters{grid-template-columns:1fr 1fr;}
   .lpm-stage{grid-template-columns:1fr;}
+  .lpm-photo{height:120px;}
   .lpm-drawer{position:fixed;left:0;right:0;bottom:calc(var(--mobile-cta-h, 0px) + env(safe-area-inset-bottom, 0px));top:auto;z-index:180;max-height:min(78vh, calc(100dvh - var(--header-offset) - var(--mobile-cta-h, 0px) - 1rem));overflow:auto;border-radius:18px 18px 0 0;padding-bottom:1.2rem;}
+  .lpm-drawer .btn-p{position:sticky;bottom:0;}
   html.has-cookie-banner .lpm-drawer{bottom:calc(var(--mobile-cta-h, 0px) + var(--cookie-banner-h, 13rem) + env(safe-area-inset-bottom, 0px));max-height:min(70vh, calc(100dvh - var(--header-offset) - var(--mobile-cta-h, 0px) - var(--cookie-banner-h, 13rem) - 1rem));}
 }
 @media(max-width:640px){

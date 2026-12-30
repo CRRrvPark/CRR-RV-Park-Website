@@ -2,6 +2,8 @@
 
 Passwordless accounts for `/guest`. Guests enter an email and receive a 6-digit code, with a magic link in the same message as a fallback. There are no guest passwords.
 
+Guest email sign-in is behind `PUBLIC_GUEST_SIGNIN_ENABLED`. The default is off: `/guest` hides My stays, and `POST /api/guest/auth/request-code` returns 404. Staff password sign-in is unchanged. Set the flag to `true` on Netlify only after the Auth dashboard, OTP templates, redirect URLs, and SMTP are configured.
+
 Accounts are created on first successful sign-in. The Firefly import does not create Auth users. After sign-in, **My stays** shows every current or upcoming `guest_reservations` row whose `email_normalized` matches the verified email. If none match, the portal shows a friendly message plus Find my reservation and the Firefly booking link.
 
 The code-request API returns the same message for every valid email, so it never reveals whether that email has a reservation.
@@ -85,7 +87,7 @@ OTP expiry can stay at the project default (usually 3600 seconds). Session lifet
 npm run db:migrate
 ```
 
-Then confirm `/guest` can request a code, sign in, and show My stays.
+Then, after setting `PUBLIC_GUEST_SIGNIN_ENABLED=true`, confirm `/guest` can request a code, sign in, and show My stays. Until that flag is on, unsigned Find my reservation remains the guest path.
 
 Dashboard checks that belong with this migration (do not skip):
 

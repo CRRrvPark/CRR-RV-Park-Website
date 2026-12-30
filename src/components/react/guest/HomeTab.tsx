@@ -13,6 +13,7 @@ import {
   PHONE_DISPLAY,
   PHONE_TEL,
 } from '@lib/park-facts';
+import { guestSigninEnabled } from '@lib/guest-auth-public';
 import { FindReservationCard } from './FindReservationCard';
 import { GuestStaysCard } from './GuestStaysCard';
 import { InstallBanner } from './InstallBanner';
@@ -92,7 +93,7 @@ export function HomeTab({ onTab, staffToken }: Props) {
         </a>
       </section>
 
-      <GuestStaysCard />
+      {guestSigninEnabled() ? <GuestStaysCard /> : null}
 
       {staffToken ? <StaffLookupCard token={staffToken} /> : <FindReservationCard />}
 

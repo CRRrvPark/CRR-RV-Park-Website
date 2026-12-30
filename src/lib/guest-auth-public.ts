@@ -6,6 +6,23 @@ export const GUEST_AUTH_STORAGE_KEY = 'crr-guest-auth';
 export const GUEST_CODE_SENT_MESSAGE =
   'If that email can receive mail, we sent a 6-digit code. Check your inbox, and your spam folder.';
 
+/** Guest email OTP stays off until the owner sets PUBLIC_GUEST_SIGNIN_ENABLED=true. */
+export function parseGuestSigninEnabled(value: unknown): boolean {
+  return String(value ?? '').trim().toLowerCase() === 'true';
+}
+
+export function guestSigninEnabled(): boolean {
+  const fromProcess =
+    typeof process !== 'undefined' ? process.env.PUBLIC_GUEST_SIGNIN_ENABLED : undefined;
+  let fromMeta: unknown;
+  try {
+    fromMeta = import.meta.env?.PUBLIC_GUEST_SIGNIN_ENABLED;
+  } catch {
+    fromMeta = undefined;
+  }
+  return parseGuestSigninEnabled(fromProcess || fromMeta);
+}
+
 export interface GuestAuthUser {
   id: string;
   email?: string | null;

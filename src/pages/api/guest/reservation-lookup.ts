@@ -1,10 +1,10 @@
 /**
  * POST /api/guest/reservation-lookup — privacy-first stay lookup.
  *
- * Requires a verified guest session plus last name + (email or phone).
- * Arrival date is optional and only narrows results. Returns current and
- * upcoming stays with a hashed id, first name, site, dates, and status.
- * Never returns contact fields. Misses share a generic not found.
+ * Last name + (email or phone). Arrival date is optional and only narrows
+ * results. Returns current and upcoming stays with a hashed id, first name,
+ * site, dates, and status. Never returns contact fields. Misses share a
+ * generic not found. Per-IP and per-target rate limits apply.
  */
 
 import type { APIRoute } from 'astro';

@@ -15,6 +15,8 @@ export const IMPORT_MAX_BODY_BYTES = 2 * 1024 * 1024;
 export const LOOKUP_MIN_MS = 350;
 export const LOOKUP_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 export const LOOKUP_RATE_LIMIT_MAX = 8;
+export const LOOKUP_TARGET_RATE_WINDOW_MS = 60 * 60 * 1000;
+export const LOOKUP_TARGET_RATE_MAX = 10;
 export const LOOKUP_MAX_RESULTS = 10;
 export const RETENTION_DAYS = 30;
 export const PARK_TIME_ZONE = 'America/Los_Angeles';
@@ -605,6 +607,13 @@ export function hashLookupIp(ip: string): string {
   return createHash('sha256').update(`guest-reservation-lookup:${ip}`).digest('hex');
 }
 
+export function hashLookupTarget(query: LookupQuery): string {
+  const contact = `${query.emailNormalized || ''}|${query.phoneNormalized || ''}`;
+  return createHash('sha256')
+    .update(`guest-reservation-lookup-target:${query.lastNameNormalized}:${contact}`)
+    .digest('hex');
+}
+
 export function createMemoryLookupRateStore(now: () => number = Date.now): LookupRateStore {
   const data = new Map<string, RateBucket>();
   return {
@@ -636,11 +645,12 @@ export async function allowLookupAttempt(options: {
   now?: number;
   windowMs?: number;
   max?: number;
+  key?: string;
 }): Promise<boolean> {
   const now = options.now ?? Date.now();
   const windowMs = options.windowMs ?? LOOKUP_RATE_LIMIT_WINDOW_MS;
   const max = options.max ?? LOOKUP_RATE_LIMIT_MAX;
-  const key = hashLookupIp(options.ip || 'unknown');
+  const key = options.key ?? hashLookupIp(options.ip || 'unknown');
 
   const memoryBucket = await options.memory.get(key);
   if (memoryBucket && memoryBucket.resetAt > now && memoryBucket.count >= max) {

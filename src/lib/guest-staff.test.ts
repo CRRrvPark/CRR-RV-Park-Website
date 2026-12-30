@@ -131,8 +131,8 @@ describe('guest view stays unchanged', () => {
     assert.match(guest, /name="lastName"/);
     assert.match(guest, /required/);
     assert.match(guest, /\/api\/guest\/reservation-lookup/);
-    assert.match(guest, /Authorization/);
-    assert.match(guest, /Please sign in with My stays/);
+    assert.equal(guest.includes('Authorization'), false);
+    assert.equal(guest.includes('Please sign in with My stays'), false);
     assert.equal(guest.includes('/api/admin/reservations'), false);
     assert.equal(guest.includes('lookupCode'), false);
     assert.match(home, /staffToken \? <StaffLookupCard/);

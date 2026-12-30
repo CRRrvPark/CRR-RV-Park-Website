@@ -16,6 +16,7 @@ import {
   verifiedGuestEmail,
 } from './guest-auth.ts';
 import { handleGuestCodeRequest, handleGuestStays } from './guest-auth-http.ts';
+import { parseGuestSigninEnabled } from './guest-auth-public.ts';
 import {
   createMemoryLookupRateStore,
   parseFireflyCsv,
@@ -164,7 +165,12 @@ describe('guest vs admin role separation', () => {
     assert.equal(migration.includes('auth.jwt()'), false);
     assert.match(stays, /handleGuestStays/);
     const guestUi = read('src/components/react/guest/GuestStaysCard.tsx');
+    const home = read('src/components/react/guest/HomeTab.tsx');
     assert.match(guestUi, /crr-guest-auth|guestBrowserClient/);
+    assert.match(home, /guestSigninEnabled\(\) \? <GuestStaysCard/);
+    assert.equal(parseGuestSigninEnabled(undefined), false);
+    assert.equal(parseGuestSigninEnabled(''), false);
+    assert.equal(parseGuestSigninEnabled('true'), true);
     assert.equal(guestUi.includes('browserClient'), false);
     const guestClient = read('src/lib/guest-supabase.ts');
     assert.match(guestClient, /GUEST_AUTH_STORAGE_KEY/);
@@ -248,6 +254,7 @@ describe('guest code request HTTP handler', () => {
         {
           memory: createMemoryLookupRateStore(),
           blobs: null,
+          signinEnabled: true,
           sendCode: async (value) => {
             sent.push(value);
           },
@@ -280,7 +287,7 @@ describe('guest code request HTTP handler', () => {
           },
           body: JSON.stringify({ email: 'pat.lookup@example.test' }),
         }),
-        { memory, blobs: null, sendCode: async () => {} },
+        { memory, blobs: null, signinEnabled: true, sendCode: async () => {} },
       );
       lastStatus = res.status;
     }
@@ -300,11 +307,35 @@ describe('guest code request HTTP handler', () => {
           },
           body: JSON.stringify({ email: `guest${i}@example.test` }),
         }),
-        { memory, blobs: null, sendCode: async () => {} },
+        { memory, blobs: null, signinEnabled: true, sendCode: async () => {} },
       );
       lastStatus = res.status;
     }
     assert.equal(lastStatus, 429);
+  });
+
+  it('returns 404 when guest sign-in is disabled', async () => {
+    let sent = false;
+    const res = await handleGuestCodeRequest(
+      new Request('https://preview.example/api/guest/auth/request-code', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-nf-client-connection-ip': '203.0.113.41',
+        },
+        body: JSON.stringify({ email: 'pat.lookup@example.test' }),
+      }),
+      {
+        memory: createMemoryLookupRateStore(),
+        blobs: null,
+        signinEnabled: false,
+        sendCode: async () => {
+          sent = true;
+        },
+      },
+    );
+    assert.equal(res.status, 404);
+    assert.equal(sent, false);
   });
 });
 

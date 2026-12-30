@@ -1,15 +1,18 @@
 /**
  * HTTP handler for POST /api/guest/reservation-lookup.
  * Never logs lookup inputs. Misses share one generic body.
+ * Unsigned lookup is intentional: last name plus email or phone.
  */
 
 import { clientIp, jsonRecord } from './guest-portal';
-import { verifiedGuestEmail, type GuestAuthUser } from './guest-auth';
 import {
   allowLookupAttempt,
   createMemoryLookupRateStore,
+  hashLookupTarget,
   LOOKUP_MAX_BODY_BYTES,
   LOOKUP_NOT_FOUND,
+  LOOKUP_TARGET_RATE_MAX,
+  LOOKUP_TARGET_RATE_WINDOW_MS,
   matchReservations,
   padLookupTiming,
   parseLookupInput,
@@ -28,13 +31,6 @@ function json(body: unknown, status = 200) {
       'Cache-Control': 'no-store',
     },
   });
-}
-
-function bearerToken(request: Request): string | null {
-  const header = request.headers.get('authorization');
-  if (!header?.startsWith('Bearer ')) return null;
-  const token = header.slice('Bearer '.length).trim();
-  return token || null;
 }
 
 const memoryLimiter = createMemoryLookupRateStore();
@@ -68,7 +64,6 @@ export async function handleReservationLookup(
     memory?: LookupRateStore;
     blobs?: LookupRateStore | null;
     findCandidates?: (query: LookupQuery) => Promise<GuestReservationRow[]>;
-    getUser?: (token: string) => Promise<GuestAuthUser | null>;
   } = {},
 ): Promise<Response> {
   const started = Date.now();
@@ -87,9 +82,10 @@ export async function handleReservationLookup(
     const store = await import('./guest-reservations-store');
     blobs = store.createBlobsLookupRateStore(options.deployHint ?? {});
   }
+  const memory = options.memory ?? memoryLimiter;
   const allowed = await allowLookupAttempt({
     ip,
-    memory: options.memory ?? memoryLimiter,
+    memory,
     blobs,
   });
   if (!allowed) {
@@ -102,23 +98,21 @@ export async function handleReservationLookup(
   const parsed = parseLookupInput(body.value);
   if (!parsed.ok) return finish({ error: parsed.error }, parsed.status);
 
-  const token = bearerToken(request);
-  if (!token) {
-    return finish({ error: 'Please sign in to look up a reservation.' }, 401);
-  }
-  const getUser = options.getUser ?? (await import('./guest-auth-store')).getGuestUserFromJwt;
-  const email = verifiedGuestEmail(await getUser(token));
-  if (!email) {
-    return finish({ error: 'Please sign in to look up a reservation.' }, 401);
-  }
-  if (parsed.value.emailNormalized && parsed.value.emailNormalized !== email) {
-    console.info('[guest-reservation-lookup] miss');
-    return finish({ error: LOOKUP_NOT_FOUND }, 404);
+  const targetAllowed = await allowLookupAttempt({
+    ip,
+    memory,
+    blobs,
+    key: hashLookupTarget(parsed.value),
+    windowMs: LOOKUP_TARGET_RATE_WINDOW_MS,
+    max: LOOKUP_TARGET_RATE_MAX,
+  });
+  if (!targetAllowed) {
+    return finish({ error: 'Please wait a few minutes before trying again.' }, 429);
   }
 
   const finder = options.findCandidates ?? (await import('./guest-reservations-store')).findLookupCandidates;
   const candidates = await finder(parsed.value);
-  const matches = matchReservations(candidates, parsed.value, undefined, email);
+  const matches = matchReservations(candidates, parsed.value);
   if (matches.length === 0) {
     console.info('[guest-reservation-lookup] miss');
     return finish({ error: LOOKUP_NOT_FOUND }, 404);

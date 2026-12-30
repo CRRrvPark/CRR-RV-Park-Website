@@ -14,6 +14,7 @@ import {
   verifiedGuestEmail,
   type GuestAuthUser,
 } from './guest-auth';
+import { guestSigninEnabled } from './guest-auth-public';
 import {
   createMemoryLookupRateStore,
   type GuestReservationRow,
@@ -69,8 +70,12 @@ export async function handleGuestCodeRequest(
     memory?: LookupRateStore;
     blobs?: LookupRateStore | null;
     sendCode?: (email: string, emailRedirectTo: string) => Promise<void>;
+    signinEnabled?: boolean;
   } = {},
 ): Promise<Response> {
+  if (!(options.signinEnabled ?? guestSigninEnabled())) {
+    return json({ error: 'Not found.' }, 404);
+  }
   if (request.method !== 'POST') {
     return json({ error: 'Method not allowed.' }, 405);
   }

@@ -8,6 +8,7 @@ import {
   createMemoryLookupRateStore,
   LOOKUP_NOT_FOUND,
   LOOKUP_RATE_LIMIT_MAX,
+  LOOKUP_TARGET_RATE_MAX,
   LOOKUP_MAX_RESULTS,
   matchReservations,
   neutralizeCsvFormula,
@@ -333,7 +334,6 @@ describe('lookup HTTP handler', () => {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          authorization: 'Bearer guest-token',
           'x-nf-client-connection-ip': ip,
         },
         body: JSON.stringify(body),
@@ -341,11 +341,6 @@ describe('lookup HTTP handler', () => {
       {
         memory: createMemoryLookupRateStore(),
         blobs: null,
-        getUser: async () => ({
-          id: 'guest-pat',
-          email: 'pat.lookup@example.test',
-          email_confirmed_at: '2026-12-30T00:00:00Z',
-        }),
         findCandidates: async (query) =>
           rows.filter((row) => {
             if (row.lastNameNormalized !== query.lastNameNormalized) return false;
@@ -381,7 +376,6 @@ describe('lookup HTTP handler', () => {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          authorization: 'Bearer guest-token',
           'x-nf-client-connection-ip': '203.0.113.10',
         },
         body: JSON.stringify({
@@ -392,11 +386,6 @@ describe('lookup HTTP handler', () => {
       {
         memory: createMemoryLookupRateStore(),
         blobs: null,
-        getUser: async () => ({
-          id: 'guest-jamie',
-          email: 'jamie.repeat@example.test',
-          email_confirmed_at: '2026-12-30T00:00:00Z',
-        }),
         findCandidates: async (query) =>
           rows.filter((row) => {
             if (row.lastNameNormalized !== query.lastNameNormalized) return false;
@@ -427,7 +416,6 @@ describe('lookup HTTP handler', () => {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          authorization: 'Bearer guest-token',
           'x-nf-client-connection-ip': '203.0.113.10',
         },
         body: JSON.stringify({
@@ -439,11 +427,6 @@ describe('lookup HTTP handler', () => {
       {
         memory: createMemoryLookupRateStore(),
         blobs: null,
-        getUser: async () => ({
-          id: 'guest-jamie',
-          email: 'jamie.repeat@example.test',
-          email_confirmed_at: '2026-12-30T00:00:00Z',
-        }),
         findCandidates: async () => rows,
       },
     );
@@ -492,98 +475,54 @@ describe('lookup HTTP handler', () => {
     assert.equal(lastStatus, 429);
   });
 
-  it('rejects unauthenticated lookup before any reservation read', async () => {
-    let searched = false;
-    const res = await handleReservationLookup(
-      new Request('https://preview.example/api/guest/reservation-lookup', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'x-nf-client-connection-ip': '203.0.113.12',
-        },
-        body: JSON.stringify({
-          lastName: 'Lookup',
-          email: 'pat.lookup@example.test',
-        }),
-      }),
-      {
-        memory: createMemoryLookupRateStore(),
-        blobs: null,
-        getUser: async () => {
-          throw new Error('unauthenticated lookup must not verify a missing token');
-        },
-        findCandidates: async () => {
-          searched = true;
-          return rows;
-        },
-      },
-    );
-    assert.equal(res.status, 401);
-    assert.equal(searched, false);
+  it('allows unsigned lookup with last name and email', async () => {
+    const res = await post({
+      lastName: 'Lookup',
+      email: 'pat.lookup@example.test',
+    });
+    assert.equal(res.status, 200);
+    const json = await res.json() as { ok: boolean; reservations: Record<string, unknown>[] };
+    assert.equal(json.ok, true);
+    assert.equal(json.reservations[0].firstName, 'Pat');
+    assert.equal(publicReservationLeaks(json.reservations[0]), false);
   });
 
-  it('does not return another guest stay to a signed-in caller', async () => {
-    const res = await handleReservationLookup(
-      new Request('https://preview.example/api/guest/reservation-lookup', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          authorization: 'Bearer guest-token',
-          'x-nf-client-connection-ip': '203.0.113.13',
-        },
-        body: JSON.stringify({
-          lastName: 'Lookup',
-          email: 'pat.lookup@example.test',
-        }),
-      }),
-      {
-        memory: createMemoryLookupRateStore(),
-        blobs: null,
-        getUser: async () => ({
-          id: 'guest-riley',
-          email: 'riley.sample@example.test',
-          email_confirmed_at: '2026-12-30T00:00:00Z',
-        }),
-        findCandidates: async () => rows,
-      },
-    );
-    assert.equal(res.status, 404);
-    const json = await res.json() as { error: string };
-    assert.equal(json.error, LOOKUP_NOT_FOUND);
-    assert.equal(JSON.stringify(json).includes('Pat'), false);
+  it('allows unsigned phone-only lookup', async () => {
+    const res = await post({
+      lastName: 'phoneonly',
+      phone: '1-541-555-0107',
+    });
+    assert.equal(res.status, 200);
+    const json = await res.json() as { ok: boolean; reservations: Record<string, unknown>[] };
+    assert.equal(json.reservations[0].firstName, 'Quinn');
+    assert.equal(publicReservationLeaks(json.reservations[0]), false);
   });
 
-  it('does not look up a different email than the signed-in address', async () => {
-    let searched = false;
-    const res = await handleReservationLookup(
-      new Request('https://preview.example/api/guest/reservation-lookup', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          authorization: 'Bearer guest-token',
-          'x-nf-client-connection-ip': '203.0.113.14',
-        },
-        body: JSON.stringify({
-          lastName: 'Lookup',
-          email: 'pat.lookup@example.test',
+  it('rate-limits repeated probes of the same last name and contact', async () => {
+    const memory = createMemoryLookupRateStore();
+    let lastStatus = 0;
+    for (let i = 0; i < LOOKUP_TARGET_RATE_MAX + 1; i += 1) {
+      const res = await handleReservationLookup(
+        new Request('https://preview.example/api/guest/reservation-lookup', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'x-nf-client-connection-ip': `198.51.100.${i + 1}`,
+          },
+          body: JSON.stringify({
+            lastName: 'Lookup',
+            email: 'nobody@example.test',
+          }),
         }),
-      }),
-      {
-        memory: createMemoryLookupRateStore(),
-        blobs: null,
-        getUser: async () => ({
-          id: 'guest-riley',
-          email: 'riley.sample@example.test',
-          email_confirmed_at: '2026-12-30T00:00:00Z',
-        }),
-        findCandidates: async () => {
-          searched = true;
-          return rows;
+        {
+          memory,
+          blobs: null,
+          findCandidates: async () => [],
         },
-      },
-    );
-    assert.equal(res.status, 404);
-    assert.equal(searched, false);
+      );
+      lastStatus = res.status;
+    }
+    assert.equal(lastStatus, 429);
   });
 
   it('rejects oversized payloads', async () => {

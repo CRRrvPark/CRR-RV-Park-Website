@@ -253,6 +253,18 @@ describe('email formatting', () => {
   });
 });
 
+describe('additive schema SQL', () => {
+  it('only creates the new policy tables and seed rows', async () => {
+    const { PARK_POLICY_SCHEMA_STATEMENTS } = await import('./park-policies-schema.ts');
+    const blob = PARK_POLICY_SCHEMA_STATEMENTS.join('\n').toLowerCase();
+    assert.match(blob, /create table if not exists park_policies/);
+    assert.match(blob, /create table if not exists guest_policy_signatures/);
+    assert.equal(/\bdrop\b/.test(blob), false);
+    assert.equal(/\balter table (?!park_policies|guest_policy_signatures)/.test(blob), false);
+    assert.match(blob, /placeholder/);
+  });
+});
+
 describe('office email payload', () => {
   it('sends the office a copy with the PNG attached', async () => {
     const sent: OfficeEmail[] = [];

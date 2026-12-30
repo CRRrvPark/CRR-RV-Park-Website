@@ -136,7 +136,7 @@ Urgent water/power issues: guests are told to call **541-923-1441**.
 
 Guests read the active park policies, check each one, and sign on a phone or computer.
 
-1. Apply `supabase/migrations/20261230_park_policy_signatures.sql` in Supabase before guests can sign. This adds `park_policies` and `guest_policy_signatures` only. It does not change existing tables.
+1. Apply `supabase/migrations/20261230_park_policy_signatures.sql` in Supabase before guests can sign. This adds `park_policies` and `guest_policy_signatures` only. It does not change existing tables. If those tables are still missing, the Guest Portal API applies the same additive SQL through the service-role `exec_sql` helper and seeds the placeholder rules.
 2. Edit the placeholder rules in Admin → Park policies. Changing a title or body raises the version. Guests load the current wording from the database, so a site deploy is not required.
 3. Signed copies are stored in `guest_policy_signatures` with a UTC timestamp, the policy ids and versions agreed to, and the signature PNG. RLS denies anon and authenticated access; the server uses the service-role key.
 4. The office copy goes to `rvpark@crookedriverranch.com` (or `GUEST_EMAIL_TO` / `APPLICATIONS_EMAIL_TO`). If the guest typed an email, they get a copy too. Mail uses the existing `RESEND_API_KEY`, or `SMTP_HOST` + `SMTP_USER` + `SMTP_PASS`. If email fails, the signature is still saved.

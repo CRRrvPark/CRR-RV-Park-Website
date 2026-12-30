@@ -7,6 +7,7 @@
 import { randomBytes } from 'node:crypto';
 import sharp from 'sharp';
 import { OFFICE_EMAIL, PARK_NAME, PHONE_DISPLAY } from './park-facts';
+import { PUBLISHED_POLICY_LABELS } from './park-policies-published';
 import {
   HONEYPOT_FIELD,
   isHoneypotFilled,
@@ -75,10 +76,23 @@ export function isUuid(value: string): boolean {
   return UUID_RE.test(value);
 }
 
+export function stripTrailingTitlePeriods(title: string): string {
+  return title.replace(/\.+$/g, '').trim();
+}
+
+/** Signature-flow title: topic label + heading, without a trailing period. */
+export function signatureFlowTitle(title: string, label?: string): string {
+  const heading = stripTrailingTitlePeriods(title);
+  const topic = stripTrailingTitlePeriods(label || '');
+  if (!topic) return heading;
+  if (heading.toLowerCase().startsWith(topic.toLowerCase())) return heading;
+  return `${topic}: ${heading}`;
+}
+
 export function toGuestPolicy(row: ParkPolicy): GuestParkPolicy {
   return {
     id: row.id,
-    title: row.title,
+    title: signatureFlowTitle(row.title, PUBLISHED_POLICY_LABELS[row.slug]),
     body: row.body,
     version: row.version,
     sortOrder: row.sort_order,
@@ -234,7 +248,11 @@ export function captureAgreedPolicies(
         status: 409,
       };
     }
-    agreed.push({ id: policy.id, version: policy.version, title: policy.title });
+    agreed.push({
+      id: policy.id,
+      version: policy.version,
+      title: signatureFlowTitle(policy.title, PUBLISHED_POLICY_LABELS[policy.slug]),
+    });
   }
   return { ok: true, agreed };
 }

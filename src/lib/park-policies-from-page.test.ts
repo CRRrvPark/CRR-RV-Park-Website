@@ -5,6 +5,7 @@ import {
   PARK_POLICIES_PAGE_SOURCE,
   parseParkPoliciesPage,
 } from './park-policies-from-page.ts';
+import { signatureFlowTitle, toGuestPolicy } from './park-policies.ts';
 import {
   PARK_POLICY_CLARIFICATION,
   PUBLISHED_PARK_POLICIES,
@@ -51,6 +52,35 @@ describe('published park-policies page source', () => {
   it('keeps the generated snapshot identical to a fresh parse of the page source', () => {
     assert.deepEqual(PUBLISHED_PARK_POLICIES, parsed.policies);
     assert.deepEqual(PARK_POLICY_CLARIFICATION, parsed.clarification);
+  });
+
+  it('builds signature-flow titles from the section label and drops trailing periods', () => {
+    assert.deepEqual(
+      parsed.policies.map((policy) => signatureFlowTitle(policy.title, policy.label)),
+      [
+        'Check-In & Check-Out: Arrival and departure times',
+        'Safety & Liability: Use at your own risk',
+        'Fire Safety: No wood or charcoal fires',
+        'Dump Station: Waste disposal rules',
+        'Reservations: Deposits and cancellations',
+        'Quiet Hours: 10 PM to 7 AM',
+        'Parking & Vehicles: Registered guests only',
+        'Pet Policy: Pets are welcome with conditions',
+        'Rented RVs: Rental units require notice',
+        'Management Rights: Park management authority',
+      ],
+    );
+    const guest = toGuestPolicy({
+      id: '11111111-1111-4111-8111-111111111111',
+      slug: '10-pm-to-7-am',
+      title: '10 PM to 7 AM.',
+      body: parsed.policies[5].body,
+      version: 1,
+      active: true,
+      sort_order: 60,
+    });
+    assert.equal(guest.title, 'Quiet Hours: 10 PM to 7 AM');
+    assert.equal(guest.body, parsed.policies[5].body);
   });
 
   it('makes /park-policies read park_policies instead of hardcoded section copy', () => {

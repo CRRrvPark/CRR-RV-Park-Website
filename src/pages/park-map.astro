@@ -28,7 +28,7 @@ const schemas = [
 const sitesJson = JSON.stringify(parkMap.sites).replace(/</g, '\\u003c');
 ---
 <Base title={title} description={description} canonical={canonical} schemas={schemas}>
-  <link rel="stylesheet" href="/styles/live-park-map.css?v=6" />
+  <link rel="stylesheet" href="/styles/live-park-map.css?v=7" />
   <section class="page-hero compact">
     <div class="hero-bg" style="background:linear-gradient(135deg,#2c1810 0%,#4a2e1a 100%);"></div>
     <div class="hero-overlay"></div>
@@ -46,39 +46,40 @@ const sitesJson = JSON.stringify(parkMap.sites).replace(/</g, '\\u003c');
         <p class="section-body">This map is the RV park layout. It does not show which sites are open. The RV park lists 109 sites; this map draws every published polygon, including four office-only sites. Firefly is where you pick dates and finish the reservation.</p>
       </div>
 
+      <p class="lpm-show-note">Show sites by the details below. This only changes which sites are drawn. It does not check which sites are open.</p>
       <form class="lpm-filters" id="lpm-filters">
-        <label>RV length
+        <label>Show: RV length that fits
           <select id="lpm-length" name="length">
-            <option value="">Any</option>
-            <option value="25">25'</option>
-            <option value="30">30'</option>
-            <option value="35">35'</option>
-            <option value="40">40'</option>
-            <option value="45">45'</option>
-            <option value="55">55'</option>
-            <option value="65">65'</option>
+            <option value="">Any length</option>
+            <option value="25">25 ft</option>
+            <option value="30">30 ft</option>
+            <option value="35">35 ft</option>
+            <option value="40">40 ft</option>
+            <option value="45">45 ft</option>
+            <option value="55">55 ft</option>
+            <option value="65">65 ft</option>
           </select>
         </label>
-        <label>Hookup
+        <label>Show: hookup
           <select id="lpm-hookup" name="hookup">
-            <option value="all">All</option>
-            <option value="full-hookup">Full Hookup $62/nt</option>
-            <option value="water-electric">Water &amp; Electric $57/nt</option>
-            <option value="tent-dry">Tent / Dry Camp $36/nt</option>
+            <option value="all">All sites</option>
+            <option value="full-hookup">Full hookup sites</option>
+            <option value="water-electric">Water &amp; electric sites</option>
+            <option value="tent-dry">Tent sites</option>
           </select>
         </label>
         <label class="lpm-toggle">
           <input id="lpm-pull" name="pull" type="checkbox" />
-          Pull-through only
+          Show: pull-through sites
         </label>
       </form>
 
       <div class="lpm-toolbar">
         <p class="lpm-count" id="lpm-count">Loading sites…</p>
         <ul class="lpm-legend" aria-label="Map legend">
-          <li><span class="lpm-swatch lpm-swatch-open"></span>Matches filters</li>
+          <li><span class="lpm-swatch lpm-swatch-open"></span>Shown</li>
           <li><span class="lpm-swatch lpm-swatch-office"></span>Call the office</li>
-          <li><span class="lpm-swatch lpm-swatch-filtered"></span>Doesn’t match filters</li>
+          <li><span class="lpm-swatch lpm-swatch-filtered"></span>Hidden in this view</li>
           <li><span class="lpm-swatch lpm-swatch-selected"></span>Selected</li>
         </ul>
       </div>
@@ -117,5 +118,5 @@ const sitesJson = JSON.stringify(parkMap.sites).replace(/</g, '\\u003c');
 
   <script type="application/json" id="lpm-sites" set:html={sitesJson}></script>
   <p id="lpm-firefly-url" hidden>{FIREFLY_RESERVE_URL}</p>
-  <script type="module" src="/scripts/live-park-map.js?v=5"></script>
+  <script type="module" src="/scripts/live-park-map.js?v=6"></script>
 </Base>

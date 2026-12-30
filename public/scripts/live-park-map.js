@@ -68,7 +68,7 @@ function renderMap() {
   }
 
   const matching = countMatching(sites, filters);
-  countEl.textContent = `${matching} sites match these filters`;
+  countEl.textContent = `${matching} sites shown`;
 }
 
 function showTooltip(site, event) {

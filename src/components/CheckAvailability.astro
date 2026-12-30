@@ -1,37 +1,16 @@
 ---
 /**
  * Homepage booking start. Firefly cannot receive dates or unit type
- * from this site, so this form only sends the guest to the reserve page.
+ * from this site, so this box only sends the guest to the reserve page.
  */
 import { FIREFLY_RESERVE_URL } from '@lib/site';
-import { fireflyNudge } from '@lib/firefly-handoff';
-
-const nudges = {
-  'full-hookup': fireflyNudge({ hookup: 'full-hookup' }),
-  'water-electric': fireflyNudge({ hookup: 'water-electric' }),
-  'tent-dry': fireflyNudge({ hookup: 'tent-dry' }),
-};
 ---
-<form
-  class="avail-bar"
-  id="check-availability"
-  action={FIREFLY_RESERVE_URL}
-  method="get"
-  data-cta="home_hero_check_availability"
-  data-nudge-full={nudges['full-hookup']}
-  data-nudge-we={nudges['water-electric']}
-  data-nudge-tent={nudges['tent-dry']}
->
-  <div class="avail-field">
-    <label for="avail-type">Site type</label>
-    <select id="avail-type" name="site">
-      <option value="">Any site</option>
-      <option value="full-hookup">Full hookup · up to 65 ft</option>
-      <option value="water-electric">Water &amp; electric · up to 50 ft</option>
-      <option value="tent-dry">Tent / dry camp</option>
-    </select>
-  </div>
-  <button class="btn-p avail-submit" type="submit" data-cta="home_hero_check_availability">Check Availability</button>
+<div class="avail-bar" id="check-availability">
+  <a
+    class="btn-p avail-submit"
+    href={FIREFLY_RESERVE_URL}
+    data-cta="home_hero_check_availability"
+  >Check availability on Firefly</a>
   <a class="avail-map-link" id="avail-map-link" href="/park-map" data-cta="home_hero_park_map">See the RV park map →</a>
-  <p class="avail-note" id="avail-nudge">You’ll pick UNIT TYPE and dates on Firefly. $6 reservation fee.</p>
-</form>
+  <p class="avail-note">Pick RV or tent site and your dates on the next page. $6 reservation fee.</p>
+</div>

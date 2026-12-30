@@ -61,12 +61,16 @@ describe('park map explore tool', () => {
     assert.match(mapScript, /Look for Site|fireflyNudge/);
   });
 
-  it('sends a homepage site-type filter to the park map without promising Firefly prefill', () => {
+  it('keeps the homepage map link free of a site-type search', () => {
     const home = fs.readFileSync(path.join(root, 'src/components/CheckAvailability.astro'), 'utf8');
+    const mapPage = fs.readFileSync(path.join(root, 'src/pages/park-map.astro'), 'utf8');
     const script = fs.readFileSync(path.join(root, 'public/scripts/site.js'), 'utf8');
     assert.match(home, /See the RV park map/);
     assert.match(home, /id="avail-map-link"/);
-    assert.match(script, /searchParams\.set\('site'/);
+    assert.equal(home.includes('avail-type'), false);
+    assert.match(mapPage, /Show: hookup/);
+    assert.match(mapPage, /Tent sites/);
+    assert.match(mapPage, /does not check which sites are open/);
     assert.equal(script.includes('ArrivalDate'), false);
     assert.equal(script.includes('DepartureDate'), false);
     assert.equal(script.includes('UnitType'), false);

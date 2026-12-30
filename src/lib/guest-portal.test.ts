@@ -293,9 +293,9 @@ describe('guest portal review integrity and address', () => {
     assert.match(home, /FIREFLY_GUEST_PORTAL_URL/);
     assert.match(home, /FIREFLY_RESERVE_URL/);
     assert.match(home, /Manage your stay/);
-    assert.match(home, /Book or extend a reservation/);
+    assert.match(home, /Book or extend on Firefly/);
     const stay = home.slice(home.indexOf('href={FIREFLY_GUEST_PORTAL_URL}'), home.indexOf('Manage your stay'));
-    const book = home.slice(home.indexOf('href={FIREFLY_RESERVE_URL}'), home.indexOf('Book or extend a reservation'));
+    const book = home.slice(home.indexOf('href={FIREFLY_RESERVE_URL}'), home.indexOf('Book or extend on Firefly'));
     assert.match(stay, /target="_blank"/);
     assert.match(stay, /rel="noopener noreferrer"/);
     assert.match(book, /target="_blank"/);

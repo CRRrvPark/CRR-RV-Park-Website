@@ -72,6 +72,16 @@ export function fixPublicCopy(input: string): string {
     ''
   );
 
+  // Booking buttons on CMS pages should say the check happens on Firefly.
+  s = s.replace(/Check Group Availability/g, 'Check group availability on Firefly');
+  s = s.replace(/Check Availability\s*→/g, 'Check availability on Firefly');
+  s = s.replace(/Check Availability/g, 'Check availability on Firefly');
+  s = s.replace(/See Availability/g, 'See availability on Firefly');
+  s = s.replace(/Check availability\./g, 'Check availability on Firefly.');
+  s = s.replace(/Check availability for your dates\./g, 'Check availability for your dates on Firefly.');
+  s = s.replace(/See what's open for your dates\./g, "See what's open for your dates on Firefly.");
+  s = s.replace(/Pick Your Site\s*→/g, 'Book on Firefly');
+
   // Canonical street matches Google Maps: 14875 Hays Rd (no SW, never Lane).
   s = s.replace(/Hays Lane/g, 'Hays Rd');
   s = s.replace(/Hays\+Lane/g, 'Hays+Rd');

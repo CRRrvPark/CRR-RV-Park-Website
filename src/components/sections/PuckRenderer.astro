@@ -998,16 +998,16 @@ function zoneHtml(atoms: any[] | null): string {
                   </div>
                   <div class="fr">
                     <div class="fg">
-                      <label for={`${idp}_arrival`}>Arrival Date</label>
+                      <label for={`${idp}_arrival`}>Arrival date for your message</label>
                       <input id={`${idp}_arrival`} type="date" name="arrival_date" />
                     </div>
                     <div class="fg">
-                      <label for={`${idp}_departure`}>Departure Date</label>
+                      <label for={`${idp}_departure`}>Departure date for your message</label>
                       <input id={`${idp}_departure`} type="date" name="departure_date" />
                     </div>
                   </div>
                   <div class="fg">
-                    <label for={`${idp}_rig`}>RV Type / Rig Size (optional)</label>
+                    <label for={`${idp}_rig`}>RV type or rig size, if you want the office to know</label>
                     <input id={`${idp}_rig`} type="text" name="rig_size" maxlength="120" placeholder="e.g., Class C 32ft, Travel Trailer 24ft" />
                   </div>
                   <div class="fg">
@@ -1015,7 +1015,7 @@ function zoneHtml(atoms: any[] | null): string {
                     <textarea id={`${idp}_message`} name="message" rows="5" maxlength="2000" />
                   </div>
                   <button class="btn-sub" type="submit">{fSubmit}</button>
-                  <p class="form-disc">{fDisclaimer}</p>
+                  <p class="form-disc">This form sends a message to the office. It does not check which sites are open. {fDisclaimer}</p>
                 </form>
               </div>
             </div>

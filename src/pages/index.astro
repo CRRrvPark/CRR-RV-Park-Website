@@ -21,7 +21,6 @@ import {
   PHONE_TEL,
 } from '@lib/site';
 import { faqPageSchema } from '@lib/faq';
-import { fireflyNudge } from '@lib/firefly-handoff';
 
 const title = HOME_TITLE;
 const description = HOME_META_DESCRIPTION;
@@ -97,8 +96,6 @@ const reviews = [
             <li>Slide-outs on both sides at most sites</li>
             <li>Pets welcome, 2 max</li>
           </ul>
-          <p class="firefly-nudge">{fireflyNudge({ hookup: 'full-hookup' })}</p>
-          <a class="btn-p" href={FIREFLY_RESERVE_URL} data-cta="home_rate_full_hookup" data-firefly-nudge={fireflyNudge({ hookup: 'full-hookup' })}>Book this site type</a>
         </article>
         <article class="rate-card">
           <p class="rate-kicker">Shorter stays</p>
@@ -110,8 +107,6 @@ const reviews = [
             <li>Dump station at the RV park</li>
             <li>No sewer at the pedestal</li>
           </ul>
-          <p class="firefly-nudge">{fireflyNudge({ hookup: 'water-electric' })}</p>
-          <a class="btn-p" href={FIREFLY_RESERVE_URL} data-cta="home_rate_water_electric" data-firefly-nudge={fireflyNudge({ hookup: 'water-electric' })}>Book this site type</a>
         </article>
         <article class="rate-card">
           <p class="rate-kicker">Tents &amp; small rigs</p>
@@ -123,8 +118,6 @@ const reviews = [
             <li>No hookups</li>
             <li>Dump station available</li>
           </ul>
-          <p class="firefly-nudge">{fireflyNudge({ hookup: 'tent-dry' })}</p>
-          <a class="btn-p" href={FIREFLY_RESERVE_URL} data-cta="home_rate_tent" data-firefly-nudge={fireflyNudge({ hookup: 'tent-dry' })}>Book this site type</a>
         </article>
         <article class="rate-card winter">
           <p class="rate-kicker">October–April</p>
@@ -139,7 +132,10 @@ const reviews = [
           <a class="btn-p" href="/extended-stays">See winter stays</a>
         </article>
       </div>
-      <p class="rates-foot"><a href="/park-map">See the RV park map</a> · <a href="/book-now">More booking details</a></p>
+      <div class="rates-cta">
+        <a class="btn-p" href={FIREFLY_RESERVE_URL} data-cta="home_rates_book_firefly">Book on Firefly</a>
+        <p class="rates-foot"><a href="/park-map">See the RV park map</a><span aria-hidden="true"> · </span><a href="/book-now">More booking details</a></p>
+      </div>
     </div>
   </section>
 
@@ -206,8 +202,7 @@ const reviews = [
         </a>
       </div>
       <div class="home-cta-row">
-        <a class="btn-p" href={FIREFLY_RESERVE_URL} data-cta="home_amenities_check_availability">Check Availability</a>
-        <p class="section-body">You’ll choose UNIT TYPE and dates on Firefly.</p>
+        <a class="btn-p" href={FIREFLY_RESERVE_URL} data-cta="home_amenities_book_firefly">Book on Firefly</a>
       </div>
     </div>
   </section>

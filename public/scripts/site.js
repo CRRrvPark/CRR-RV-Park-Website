@@ -128,47 +128,6 @@
     });
   });
 
-  /* ---- CHECK AVAILABILITY → Firefly ---- */
-  const availForm = document.getElementById('check-availability');
-  if (availForm) {
-    const mapLink = document.getElementById('avail-map-link');
-    const siteType = availForm.querySelector('#avail-type');
-    const nudgeEl = document.getElementById('avail-nudge');
-    const defaultNudge = nudgeEl ? nudgeEl.textContent : '';
-    const nudgeFor = (site) => {
-      if (site === 'full-hookup') return availForm.getAttribute('data-nudge-full') || '';
-      if (site === 'water-electric') return availForm.getAttribute('data-nudge-we') || '';
-      if (site === 'tent-dry') return availForm.getAttribute('data-nudge-tent') || '';
-      return '';
-    };
-    const updateAvailabilityUi = () => {
-      const site = siteType ? siteType.value : '';
-      if (mapLink) {
-        const url = new URL('/park-map', window.location.origin);
-        if (site) url.searchParams.set('site', site);
-        mapLink.setAttribute('href', url.pathname + url.search);
-      }
-      if (nudgeEl) {
-        const nudge = nudgeFor(site);
-        nudgeEl.textContent = nudge || defaultNudge;
-      }
-    };
-    updateAvailabilityUi();
-    if (siteType) siteType.addEventListener('change', updateAvailabilityUi);
-    availForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const site = siteType ? siteType.value : '';
-      const nudge = nudgeFor(site);
-      const hop = document.createElement('a');
-      hop.href = availForm.getAttribute('action');
-      hop.rel = 'noopener';
-      if (nudge) hop.setAttribute('data-firefly-nudge', nudge);
-      document.body.appendChild(hop);
-      hop.click();
-      hop.remove();
-    });
-  }
-
   /* ---- ACTIVE NAV LINK highlight ---- */
   const path = (window.location.pathname.replace(/\/+$/, '') || '/');
   document.querySelectorAll('.nav-links a:not(.nav-cta), .nav-tools a.nav-cta').forEach(a => {

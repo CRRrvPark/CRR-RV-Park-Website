@@ -2,6 +2,7 @@
 .lpm-shell{max-width:1180px;}
 .lpm-intro{max-width:760px;margin-bottom:1.4rem;}
 .lpm-badge{display:inline-flex;margin:0 0 .8rem;padding:.35rem .7rem;border-radius:999px;background:rgba(92,107,74,.12);color:var(--juniper);font-size:.75rem;font-weight:500;letter-spacing:.04em;}
+.lpm-show-note{margin:0 0 .7rem;color:var(--muted);font-size:.9rem;line-height:1.45;}
 .lpm-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;align-items:end;padding:1rem;background:var(--card);border:1px solid rgba(36,28,22,.08);border-radius:18px;box-shadow:var(--shadow);}
 .lpm-filters label{display:flex;flex-direction:column;gap:.3rem;font-size:.72rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
 .lpm-filters input,.lpm-filters select{min-height:44px;border:1px solid rgba(36,28,22,.12);border-radius:10px;padding:.5rem .7rem;font:inherit;font-size:.92rem;letter-spacing:0;text-transform:none;color:var(--dark);background:#fff;}

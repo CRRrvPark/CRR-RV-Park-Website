@@ -1,6 +1,6 @@
 # Guest Portal reservation lookup
 
-Privacy-first stay lookup on `/guest`. Guests enter last name, arrival date, and either email or phone. The site returns one matching stay: first name, site, arrival, departure, and status. Email, phone, reservation id, and other guests are never returned.
+Privacy-first stay lookup on `/guest`. Guests enter last name and either email or phone. Arrival date is optional and only narrows the result. The site returns that guest’s current and upcoming stays (departure on or after today in America/Los_Angeles): a hashed reference, first name, site, arrival, departure, and status. Email, phone, last name, the raw Firefly code, and other guests are never returned.
 
 Firefly has no public API. Office staff export a Reservations CSV and import it.
 
@@ -68,7 +68,7 @@ or run `scripts/sql/seed-guest-reservations-fake.sql`. Never load real guest dat
 `POST /api/guest/reservation-lookup`
 
 ```json
-{ "lastName": "Lookup", "arrivalDate": "2027-01-15", "email": "pat.lookup@example.test" }
+{ "lastName": "Lookup", "email": "pat.lookup@example.test" }
 ```
 
-Phone may replace email. If nothing matches, or more than one row matches, the API returns `{ "error": "not found" }`. Rate limit: 8 requests per IP per 10 minutes. Payload max 2 KB. Lookup inputs are not written to logs.
+Phone may replace email. `arrivalDate` is optional. A successful response is `{ "ok": true, "reservations": [ ... ] }` with up to 10 stays, sorted by arrival. If nothing matches, the API returns `{ "error": "not found" }`. Rate limit: 8 requests per IP per 10 minutes. Payload max 2 KB. Lookup inputs are not written to logs.

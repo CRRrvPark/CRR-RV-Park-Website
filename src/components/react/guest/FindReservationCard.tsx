@@ -3,6 +3,7 @@ import { PHONE_DISPLAY, PHONE_TEL } from '@lib/park-facts';
 import { IconCalendar } from './icons';
 
 interface PublicReservation {
+  id: string;
   firstName: string;
   site: string;
   arrivalDate: string;
@@ -23,6 +24,43 @@ function formatStayDate(iso: string): string {
   });
 }
 
+function StayDetails({
+  stay,
+  onBack,
+  backLabel,
+}: {
+  stay: PublicReservation;
+  onBack: () => void;
+  backLabel: string;
+}) {
+  return (
+    <div className="gp-lookup-result" role="status">
+      <p className="gp-lookup-hello">Hello, {stay.firstName}</p>
+      <dl>
+        <div>
+          <dt>Site</dt>
+          <dd>{stay.site || 'Assigned at check-in'}</dd>
+        </div>
+        <div>
+          <dt>Arrival</dt>
+          <dd>{formatStayDate(stay.arrivalDate)}</dd>
+        </div>
+        <div>
+          <dt>Departure</dt>
+          <dd>{formatStayDate(stay.departureDate)}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>{stay.status}</dd>
+        </div>
+      </dl>
+      <button type="button" className="gp-btn gp-btn-ghost" onClick={onBack}>
+        {backLabel}
+      </button>
+    </div>
+  );
+}
+
 export function FindReservationCard() {
   const [lastName, setLastName] = useState('');
   const [arrivalDate, setArrivalDate] = useState('');
@@ -30,14 +68,22 @@ export function FindReservationCard() {
   const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState<PublicReservation | null>(null);
+  const [stays, setStays] = useState<PublicReservation[] | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  function resetLookup() {
+    setStays(null);
+    setSelectedId(null);
+    setError('');
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
     setError('');
-    setResult(null);
+    setStays(null);
+    setSelectedId(null);
     try {
       const response = await fetch('/api/guest/reservation-lookup', {
         method: 'POST',
@@ -52,27 +98,32 @@ export function FindReservationCard() {
       const data = (await response.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
-        reservation?: PublicReservation;
+        reservations?: PublicReservation[];
       };
       if (response.status === 429) {
         setError(data.error || 'Please wait a few minutes before trying again.');
         return;
       }
-      if (!response.ok || !data.reservation) {
+      const reservations = Array.isArray(data.reservations) ? data.reservations : [];
+      if (!response.ok || reservations.length === 0) {
         setError(
           data.error === 'not found' || response.status === 404
-            ? 'We could not find a reservation with those details. Check the last name, arrival date, and email or phone, or call the office.'
+            ? 'We could not find a reservation with those details. Check the last name and email or phone, or call the office.'
             : data.error || 'We could not look that up right now. Please call the office.',
         );
         return;
       }
-      setResult(data.reservation);
+      setStays(reservations);
+      if (reservations.length === 1) setSelectedId(reservations[0].id);
     } catch {
       setError('We could not look that up right now. Please call the office.');
     } finally {
       setBusy(false);
     }
   }
+
+  const selected = stays?.find((stay) => stay.id === selectedId) ?? null;
+  const showList = Boolean(stays && stays.length > 1 && !selected);
 
   return (
     <section className="gp-card" id="find-reservation">
@@ -89,39 +140,37 @@ export function FindReservationCard() {
       </div>
 
       <p className="gp-note">
-        Enter the last name and arrival date, plus the email or phone on the reservation.
+        Enter the last name, plus the email or phone on the reservation. Arrival date is optional.
         We only show the first name, site, dates, and status. We never show email, phone, or anyone else’s stay.
       </p>
 
-      {result ? (
-        <div className="gp-lookup-result" role="status">
-          <p className="gp-lookup-hello">Hello, {result.firstName}</p>
-          <dl>
-            <div>
-              <dt>Site</dt>
-              <dd>{result.site || 'Assigned at check-in'}</dd>
-            </div>
-            <div>
-              <dt>Arrival</dt>
-              <dd>{formatStayDate(result.arrivalDate)}</dd>
-            </div>
-            <div>
-              <dt>Departure</dt>
-              <dd>{formatStayDate(result.departureDate)}</dd>
-            </div>
-            <div>
-              <dt>Status</dt>
-              <dd>{result.status}</dd>
-            </div>
-          </dl>
-          <button
-            type="button"
-            className="gp-btn gp-btn-ghost"
-            onClick={() => {
-              setResult(null);
-              setError('');
-            }}
-          >
+      {selected ? (
+        <StayDetails
+          stay={selected}
+          onBack={stays && stays.length > 1 ? () => setSelectedId(null) : resetLookup}
+          backLabel={stays && stays.length > 1 ? 'Back to your stays' : 'Look up another stay'}
+        />
+      ) : showList && stays ? (
+        <div className="gp-lookup-list" role="status">
+          <p className="gp-lookup-hello">Hello, {stays[0].firstName}</p>
+          <p className="gp-lookup-pick">You have more than one stay. Tap the one you want to see.</p>
+          <ul>
+            {stays.map((stay) => (
+              <li key={stay.id}>
+                <button
+                  type="button"
+                  className="gp-lookup-stay"
+                  onClick={() => setSelectedId(stay.id)}
+                >
+                  <span className="gp-lookup-stay-site">Site {stay.site || 'Assigned at check-in'}</span>
+                  <span className="gp-lookup-stay-dates">
+                    {formatStayDate(stay.arrivalDate)} – {formatStayDate(stay.departureDate)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="gp-btn gp-btn-ghost" onClick={resetLookup}>
             Look up another stay
           </button>
         </div>
@@ -139,13 +188,12 @@ export function FindReservationCard() {
             />
           </label>
           <label className="gp-field">
-            <span>Arrival date</span>
+            <span>Arrival date (optional)</span>
             <input
               name="arrivalDate"
               type="date"
               value={arrivalDate}
               onChange={(e) => setArrivalDate(e.target.value)}
-              required
             />
           </label>
           <label className="gp-field">

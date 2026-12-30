@@ -1,6 +1,6 @@
 /**
  * HTTP handler for POST /api/guest/reservation-lookup.
- * Never logs lookup inputs. Misses and duplicate matches share one generic body.
+ * Never logs lookup inputs. Misses share one generic body.
  */
 
 import { clientIp, jsonRecord } from './guest-portal';
@@ -92,12 +92,12 @@ export async function handleReservationLookup(
 
   const finder = options.findCandidates ?? (await import('./guest-reservations-store')).findLookupCandidates;
   const candidates = await finder(parsed.value);
-  const match = matchReservations(candidates, parsed.value);
-  if (!match) {
+  const matches = matchReservations(candidates, parsed.value);
+  if (matches.length === 0) {
     console.info('[guest-reservation-lookup] miss');
     return finish({ error: LOOKUP_NOT_FOUND }, 404);
   }
 
   console.info('[guest-reservation-lookup] hit');
-  return finish({ ok: true, reservation: toPublicReservation(match) }, 200);
+  return finish({ ok: true, reservations: matches.map(toPublicReservation) }, 200);
 }

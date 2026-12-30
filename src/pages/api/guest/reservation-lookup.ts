@@ -1,9 +1,10 @@
 /**
  * POST /api/guest/reservation-lookup — privacy-first stay lookup.
  *
- * Requires last name + arrival date + (email or phone). Returns one
- * reservation's first name, site, dates, and status. Never returns
- * contact fields. Misses and ambiguous matches share a generic not found.
+ * Requires last name + (email or phone). Arrival date is optional and only
+ * narrows results. Returns current and upcoming stays with a hashed id,
+ * first name, site, dates, and status. Never returns contact fields.
+ * Misses share a generic not found.
  */
 
 import type { APIRoute } from 'astro';

@@ -1,8 +1,9 @@
 /**
  * Privacy-first Guest Portal reservation lookup + Firefly CSV ingest.
  *
- * Matching requires last name AND arrival date AND (email OR phone).
- * Public responses never include email, phone, reservation id, or last name.
+ * Matching requires last name AND (email OR phone). Arrival date is optional
+ * and only narrows the result. Public responses never include email, phone,
+ * last name, or the raw Firefly reservation code.
  * Lookup logs must not include the submitted fields.
  */
 
@@ -14,9 +15,12 @@ export const IMPORT_MAX_BODY_BYTES = 2 * 1024 * 1024;
 export const LOOKUP_MIN_MS = 350;
 export const LOOKUP_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 export const LOOKUP_RATE_LIMIT_MAX = 8;
+export const LOOKUP_MAX_RESULTS = 10;
 export const RETENTION_DAYS = 30;
+export const PARK_TIME_ZONE = 'America/Los_Angeles';
 
 export const PUBLIC_RESERVATION_KEYS = [
+  'id',
   'firstName',
   'site',
   'arrivalDate',
@@ -53,6 +57,7 @@ export interface GuestReservationRow {
 }
 
 export interface PublicReservation {
+  id: string;
   firstName: string;
   site: string;
   arrivalDate: string;
@@ -62,7 +67,7 @@ export interface PublicReservation {
 
 export interface LookupQuery {
   lastNameNormalized: string;
-  arrivalDate: string;
+  arrivalDate: string | null;
   emailNormalized: string | null;
   phoneNormalized: string | null;
 }
@@ -462,6 +467,26 @@ export function parseFireflyCsv(
   return { rows, cancelledIds, skipped, missingColumns: [] };
 }
 
+export function parkTodayIso(now = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: PARK_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+}
+
+export function isCurrentOrUpcoming(departureDate: string, today = parkTodayIso()): boolean {
+  return departureDate >= today;
+}
+
+export function publicReservationRef(reservationId: string): string {
+  return createHash('sha256')
+    .update(`guest-reservation-ref:${reservationId}`)
+    .digest('hex')
+    .slice(0, 20);
+}
+
 export function parseLookupInput(raw: Record<string, unknown>): LookupParseResult {
   const lastName = typeof raw.lastName === 'string' ? raw.lastName : String(raw.lastName ?? raw.last_name ?? '');
   const arrival = typeof raw.arrivalDate === 'string' ? raw.arrivalDate : String(raw.arrivalDate ?? raw.arrival_date ?? '');
@@ -469,15 +494,16 @@ export function parseLookupInput(raw: Record<string, unknown>): LookupParseResul
   const phone = typeof raw.phone === 'string' ? raw.phone : String(raw.phone ?? '');
 
   const lastNameNormalized = normalizeName(lastName);
-  const arrivalDate = normalizeDate(arrival);
+  const arrivalTrim = arrival.trim();
+  const arrivalDate = arrivalTrim ? normalizeDate(arrivalTrim) : null;
   const emailTrim = email.trim();
   const phoneTrim = phone.trim();
 
   if (!lastNameNormalized || lastNameNormalized.length > 80) {
     return { ok: false, error: 'Please enter the last name on the reservation.', status: 400 };
   }
-  if (!arrivalDate) {
-    return { ok: false, error: 'Please enter the arrival date.', status: 400 };
+  if (arrivalTrim && !arrivalDate) {
+    return { ok: false, error: 'Please enter a valid arrival date, or leave it blank.', status: 400 };
   }
   if (!emailTrim && !phoneTrim) {
     return { ok: false, error: 'Please enter the email or phone number on the reservation.', status: 400 };
@@ -504,26 +530,38 @@ export function parseLookupInput(raw: Record<string, unknown>): LookupParseResul
   };
 }
 
-export function rowMatchesLookup(row: GuestReservationRow, query: LookupQuery): boolean {
+export function rowMatchesLookup(
+  row: GuestReservationRow,
+  query: LookupQuery,
+  today = parkTodayIso(),
+): boolean {
   if (row.lastNameNormalized !== query.lastNameNormalized) return false;
-  if (row.arrivalDate !== query.arrivalDate) return false;
+  if (query.arrivalDate && row.arrivalDate !== query.arrivalDate) return false;
   if (query.emailNormalized && row.emailNormalized !== query.emailNormalized) return false;
   if (query.phoneNormalized && row.phoneNormalized !== query.phoneNormalized) return false;
   if (!query.emailNormalized && !query.phoneNormalized) return false;
+  if (!isCurrentOrUpcoming(row.departureDate, today)) return false;
   return true;
 }
 
 export function matchReservations(
   rows: GuestReservationRow[],
   query: LookupQuery,
-): GuestReservationRow | null {
-  const hits = rows.filter((row) => rowMatchesLookup(row, query));
-  if (hits.length !== 1) return null;
-  return hits[0];
+  today = parkTodayIso(),
+): GuestReservationRow[] {
+  return rows
+    .filter((row) => rowMatchesLookup(row, query, today))
+    .sort((a, b) => {
+      if (a.arrivalDate !== b.arrivalDate) return a.arrivalDate < b.arrivalDate ? -1 : 1;
+      if (a.departureDate !== b.departureDate) return a.departureDate < b.departureDate ? -1 : 1;
+      return (a.siteName || '').localeCompare(b.siteName || '');
+    })
+    .slice(0, LOOKUP_MAX_RESULTS);
 }
 
 export function toPublicReservation(row: GuestReservationRow): PublicReservation {
   return {
+    id: publicReservationRef(row.reservationId),
     firstName: row.firstName,
     site: row.siteName || '',
     arrivalDate: row.arrivalDate,

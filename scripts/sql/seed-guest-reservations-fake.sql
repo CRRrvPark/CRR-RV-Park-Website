@@ -42,6 +42,26 @@ insert into guest_reservations (
     'FAKE-1007', 'Quinn', 'Phoneonly', 'quinn', 'phoneonly',
     null, '5415550107', 'MAGIC',
     '2027-03-15', '2027-03-18', 'Confirmed', now()
+  ),
+  (
+    'FAKE-1100', 'Jamie', 'Repeat', 'jamie', 'repeat',
+    'jamie.repeat@example.test', '5415550111', 'C4',
+    '2026-12-18', '2026-12-20', 'Checked Out', now()
+  ),
+  (
+    'FAKE-1101', 'Jamie', 'Repeat', 'jamie', 'repeat',
+    'jamie.repeat@example.test', '5415550111', 'T2',
+    '2027-04-10', '2027-04-12', 'Confirmed', now()
+  ),
+  (
+    'FAKE-1102', 'Jamie', 'Repeat', 'jamie', 'repeat',
+    'jamie.repeat@example.test', '5415550111', 'A9',
+    '2027-05-01', '2027-05-04', 'Reserved', now()
+  ),
+  (
+    'FAKE-1103', 'Jamie', 'Repeat', 'jamie', 'repeat',
+    'jamie.repeat@example.test', '5415550111', 'B7',
+    '2027-06-15', '2027-06-18', 'Confirmed', now()
   )
 on conflict (reservation_id) do update set
   first_name = excluded.first_name,

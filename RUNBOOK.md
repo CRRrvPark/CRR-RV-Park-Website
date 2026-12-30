@@ -134,7 +134,7 @@ Urgent water/power issues: guests are told to call **541-923-1441**.
 
 ### Guest Portal reservation lookup
 
-Guests can look up a stay on `/guest` with last name, arrival date, and the email or phone on the booking. The card shows first name, site, dates, and status only.
+Guests can look up stays on `/guest` with last name and the email or phone on the booking. Arrival date is optional. The card shows first name, site, dates, and status only.
 
 1. Apply `supabase/migrations/20261230_guest_reservations.sql` in Supabase (`npm run db:migrate` or the SQL editor). Do not alter other tables.
 2. In Firefly, export **Reports → Reservations** as CSV. Expected columns are listed in `GUEST-RESERVATIONS.md`.

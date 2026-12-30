@@ -8,6 +8,7 @@ import { serverClient } from './supabase';
 import { isMissingRelationError } from './guest-portal';
 import {
   dbRowToReservation,
+  parkTodayIso,
   reservationToDb,
   type GuestReservationRow,
   type LookupQuery,
@@ -81,14 +82,19 @@ export async function findLookupCandidates(query: LookupQuery): Promise<GuestRes
   if (!hasSupabaseAdmin()) return [];
   try {
     const sb = serverClient();
-    const { data, error } = await sb
+    let request = sb
       .from('guest_reservations')
       .select(
         'reservation_id, first_name, last_name, first_name_normalized, last_name_normalized, email_normalized, phone_normalized, site_name, arrival_date, departure_date, status',
       )
       .eq('last_name_normalized', query.lastNameNormalized)
-      .eq('arrival_date', query.arrivalDate)
-      .limit(5);
+      .gte('departure_date', parkTodayIso())
+      .order('arrival_date', { ascending: true })
+      .limit(25);
+    if (query.arrivalDate) request = request.eq('arrival_date', query.arrivalDate);
+    if (query.emailNormalized) request = request.eq('email_normalized', query.emailNormalized);
+    if (query.phoneNormalized) request = request.eq('phone_normalized', query.phoneNormalized);
+    const { data, error } = await request;
     if (error) {
       if (isMissingRelationError(error)) return [];
       console.error('[guest-reservation-lookup] query failed');

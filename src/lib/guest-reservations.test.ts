@@ -8,6 +8,7 @@ import {
   createMemoryLookupRateStore,
   LOOKUP_NOT_FOUND,
   LOOKUP_RATE_LIMIT_MAX,
+  LOOKUP_MAX_RESULTS,
   matchReservations,
   normalizeDate,
   normalizeEmail,
@@ -17,6 +18,7 @@ import {
   parseLookupInput,
   PUBLIC_RESERVATION_KEYS,
   publicReservationLeaks,
+  publicReservationRef,
   toPublicReservation,
   type GuestReservationRow,
 } from './guest-reservations.ts';
@@ -24,6 +26,7 @@ import { handleReservationLookup } from './guest-reservations-lookup.ts';
 
 const root = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const TODAY = new Date('2026-12-30T12:00:00Z');
+const TODAY_ISO = '2026-12-30';
 
 function read(rel: string) {
   return fs.readFileSync(path.join(root, rel), 'utf8');
@@ -53,9 +56,11 @@ describe('Firefly CSV ingest', () => {
   it('parses the canonical fake fixture and drops cancelled and stale rows', () => {
     const parsed = parseFireflyCsv(read('src/lib/fixtures/firefly-reservations-fake.csv'), { today: TODAY });
     assert.deepEqual(parsed.missingColumns, []);
-    assert.equal(parsed.rows.length, 5);
+    assert.equal(parsed.rows.length, 9);
     assert.ok(parsed.cancelledIds.includes('FAKE-1005'));
     assert.ok(parsed.cancelledIds.includes('FAKE-1006'));
+    assert.ok(parsed.rows.some((row) => row.reservationId === 'FAKE-1101'));
+    assert.ok(parsed.rows.some((row) => row.reservationId === 'FAKE-1100'));
     const hit = parsed.rows.find((row) => row.reservationId === 'FAKE-1001');
     assert.ok(hit);
     assert.equal(hit?.lastNameNormalized, 'lookup');
@@ -89,6 +94,38 @@ describe('Firefly CSV ingest', () => {
 describe('lookup matching', () => {
   const rows = fixtureRows();
 
+  it('allows a missing arrival date', () => {
+    const parsed = parseLookupInput({
+      lastName: 'Lookup',
+      email: 'Pat.Lookup@Example.TEST',
+    });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.equal(parsed.value.arrivalDate, null);
+  });
+
+  it('rejects an invalid supplied arrival date', () => {
+    const parsed = parseLookupInput({
+      lastName: 'Lookup',
+      arrivalDate: 'not-a-date',
+      email: 'pat.lookup@example.test',
+    });
+    assert.equal(parsed.ok, false);
+  });
+
+  it('matches last name + email without an arrival date', () => {
+    const parsed = parseLookupInput({
+      lastName: 'Lookup',
+      email: 'Pat.Lookup@Example.TEST',
+    });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    const hits = matchReservations(rows, parsed.value, TODAY_ISO);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].firstName, 'Pat');
+    assert.equal(hits[0].siteName, 'T1');
+  });
+
   it('matches last name + arrival + email', () => {
     const parsed = parseLookupInput({
       lastName: 'Lookup',
@@ -97,9 +134,22 @@ describe('lookup matching', () => {
     });
     assert.equal(parsed.ok, true);
     if (!parsed.ok) return;
-    const hit = matchReservations(rows, parsed.value);
-    assert.equal(hit?.firstName, 'Pat');
-    assert.equal(hit?.siteName, 'T1');
+    const hits = matchReservations(rows, parsed.value, TODAY_ISO);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].firstName, 'Pat');
+    assert.equal(hits[0].siteName, 'T1');
+  });
+
+  it('matches last name + phone without an arrival date', () => {
+    const parsed = parseLookupInput({
+      lastName: 'phoneonly',
+      phone: '1-541-555-0107',
+    });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    const hits = matchReservations(rows, parsed.value, TODAY_ISO);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].firstName, 'Quinn');
   });
 
   it('matches last name + arrival + phone', () => {
@@ -110,8 +160,9 @@ describe('lookup matching', () => {
     });
     assert.equal(parsed.ok, true);
     if (!parsed.ok) return;
-    const hit = matchReservations(rows, parsed.value);
-    assert.equal(hit?.firstName, 'Quinn');
+    const hits = matchReservations(rows, parsed.value, TODAY_ISO);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].firstName, 'Quinn');
   });
 
   it('matches when both email and phone are provided and both agree', () => {
@@ -123,7 +174,63 @@ describe('lookup matching', () => {
     });
     assert.equal(parsed.ok, true);
     if (!parsed.ok) return;
-    assert.equal(matchReservations(rows, parsed.value)?.reservationId, 'FAKE-1002');
+    assert.equal(matchReservations(rows, parsed.value, TODAY_ISO)[0]?.reservationId, 'FAKE-1002');
+  });
+
+  it('returns every current and upcoming stay for a guest with several reservations', () => {
+    const parsed = parseLookupInput({
+      lastName: 'Repeat',
+      email: 'jamie.repeat@example.test',
+    });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    const hits = matchReservations(rows, parsed.value, TODAY_ISO);
+    assert.deepEqual(
+      hits.map((row) => row.reservationId),
+      ['FAKE-1101', 'FAKE-1102', 'FAKE-1103'],
+    );
+    assert.equal(hits.some((row) => row.reservationId === 'FAKE-1100'), false);
+  });
+
+  it('narrows a multi-stay guest when an arrival date is given', () => {
+    const parsed = parseLookupInput({
+      lastName: 'Repeat',
+      arrivalDate: '2027-05-01',
+      phone: '5415550111',
+    });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    const hits = matchReservations(rows, parsed.value, TODAY_ISO);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].reservationId, 'FAKE-1102');
+  });
+
+  it('excludes past reservations whose departure is before today', () => {
+    const parsed = parseLookupInput({
+      lastName: 'Repeat',
+      arrivalDate: '2026-12-18',
+      email: 'jamie.repeat@example.test',
+    });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.equal(matchReservations(rows, parsed.value, TODAY_ISO).length, 0);
+  });
+
+  it('caps results at the lookup maximum', () => {
+    const extras: GuestReservationRow[] = Array.from({ length: 12 }, (_, i) => ({
+      ...rows[0],
+      reservationId: `FAKE-CAP-${i}`,
+      arrivalDate: `2027-07-${String(i + 1).padStart(2, '0')}`,
+      departureDate: `2027-07-${String(i + 2).padStart(2, '0')}`,
+    }));
+    const parsed = parseLookupInput({
+      lastName: 'Lookup',
+      email: 'pat.lookup@example.test',
+    });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    const hits = matchReservations([...rows, ...extras], parsed.value, TODAY_ISO);
+    assert.equal(hits.length, LOOKUP_MAX_RESULTS);
   });
 
   it('returns no match when a required field is wrong', () => {
@@ -139,34 +246,37 @@ describe('lookup matching', () => {
     });
     const wrongEmail = parseLookupInput({
       lastName: 'Lookup',
-      arrivalDate: '2027-01-15',
       email: 'other.lookup@example.test',
     });
-    assert.equal(wrongLast.ok && matchReservations(rows, wrongLast.value), null);
-    assert.equal(wrongDate.ok && matchReservations(rows, wrongDate.value), null);
-    assert.equal(wrongEmail.ok && matchReservations(rows, wrongEmail.value), null);
+    assert.equal(wrongLast.ok && matchReservations(rows, wrongLast.value, TODAY_ISO).length, 0);
+    assert.equal(wrongDate.ok && matchReservations(rows, wrongDate.value, TODAY_ISO).length, 0);
+    assert.equal(wrongEmail.ok && matchReservations(rows, wrongEmail.value, TODAY_ISO).length, 0);
   });
 
-  it('returns no match when more than one row matches', () => {
+  it('returns every matching stay when more than one row matches the same contact', () => {
     const twins: GuestReservationRow[] = [
       ...rows,
       {
         ...rows[0],
         reservationId: 'FAKE-DUP',
         firstName: 'Pat2',
+        arrivalDate: '2027-08-01',
+        departureDate: '2027-08-03',
       },
     ];
     const parsed = parseLookupInput({
       lastName: 'Lookup',
-      arrivalDate: '2027-01-15',
       email: 'pat.lookup@example.test',
     });
     assert.equal(parsed.ok, true);
     if (!parsed.ok) return;
-    assert.equal(matchReservations(twins, parsed.value), null);
+    const hits = matchReservations(twins, parsed.value, TODAY_ISO);
+    assert.equal(hits.length, 2);
+    assert.equal(hits[0].reservationId, 'FAKE-1001');
+    assert.equal(hits[1].reservationId, 'FAKE-DUP');
   });
 
-  it('treats two Twin guests on the same arrival as a miss when contact is omitted from the query path', () => {
+  it('keeps Twin guests separate by email even on the same arrival', () => {
     const parsed = parseLookupInput({
       lastName: 'Twin',
       arrivalDate: '2027-02-01',
@@ -174,7 +284,9 @@ describe('lookup matching', () => {
     });
     assert.equal(parsed.ok, true);
     if (!parsed.ok) return;
-    assert.equal(matchReservations(rows, parsed.value)?.firstName, 'Casey');
+    const hits = matchReservations(rows, parsed.value, TODAY_ISO);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].firstName, 'Casey');
   });
 });
 
@@ -189,6 +301,8 @@ describe('public reservation payload', () => {
     assert.equal(blob.includes('541555'), false);
     assert.equal(blob.includes('FAKE-'), false);
     assert.equal(blob.includes('Lookup'), false);
+    assert.equal(pub.id, publicReservationRef(row.reservationId));
+    assert.notEqual(pub.id, row.reservationId);
     assert.equal('email' in pub, false);
     assert.equal('phone' in pub, false);
     assert.equal('lastName' in pub, false);
@@ -213,11 +327,13 @@ describe('lookup HTTP handler', () => {
         memory: createMemoryLookupRateStore(),
         blobs: null,
         findCandidates: async (query) =>
-          rows.filter(
-            (row) =>
-              row.lastNameNormalized === query.lastNameNormalized &&
-              row.arrivalDate === query.arrivalDate,
-          ),
+          rows.filter((row) => {
+            if (row.lastNameNormalized !== query.lastNameNormalized) return false;
+            if (query.arrivalDate && row.arrivalDate !== query.arrivalDate) return false;
+            if (query.emailNormalized && row.emailNormalized !== query.emailNormalized) return false;
+            if (query.phoneNormalized && row.phoneNormalized !== query.phoneNormalized) return false;
+            return true;
+          }),
       },
     );
   }
@@ -229,12 +345,46 @@ describe('lookup HTTP handler', () => {
       email: 'pat.lookup@example.test',
     });
     assert.equal(res.status, 200);
-    const json = await res.json() as { ok: boolean; reservation: Record<string, unknown> };
+    const json = await res.json() as { ok: boolean; reservations: Record<string, unknown>[] };
     assert.equal(json.ok, true);
-    assert.equal(publicReservationLeaks(json.reservation), false);
-    assert.equal(json.reservation.firstName, 'Pat');
+    assert.equal(json.reservations.length, 1);
+    assert.equal(publicReservationLeaks(json.reservations[0]), false);
+    assert.equal(json.reservations[0].firstName, 'Pat');
     assert.equal(JSON.stringify(json).includes('example.test'), false);
     assert.equal(JSON.stringify(json).includes('5415550101'), false);
+    assert.equal(JSON.stringify(json).includes('FAKE-'), false);
+  });
+
+  it('returns every upcoming stay when no arrival date is given', async () => {
+    const res = await post({
+      lastName: 'Repeat',
+      email: 'jamie.repeat@example.test',
+    });
+    assert.equal(res.status, 200);
+    const json = await res.json() as { ok: boolean; reservations: Array<{ site: string; id: string }> };
+    assert.equal(json.ok, true);
+    assert.deepEqual(
+      json.reservations.map((stay) => stay.site),
+      ['T2', 'A9', 'B7'],
+    );
+    for (const stay of json.reservations) {
+      assert.equal(publicReservationLeaks(stay), false);
+      assert.equal(stay.id.includes('FAKE-'), false);
+    }
+    assert.equal(JSON.stringify(json).includes('example.test'), false);
+    assert.equal(JSON.stringify(json).includes('5415550111'), false);
+    assert.equal(JSON.stringify(json).includes('FAKE-'), false);
+  });
+
+  it('excludes a past stay from the HTTP response', async () => {
+    const res = await post({
+      lastName: 'Repeat',
+      arrivalDate: '2026-12-18',
+      email: 'jamie.repeat@example.test',
+    });
+    assert.equal(res.status, 404);
+    const json = await res.json() as { error: string };
+    assert.equal(json.error, LOOKUP_NOT_FOUND);
   });
 
   it('returns generic not found for a miss', async () => {

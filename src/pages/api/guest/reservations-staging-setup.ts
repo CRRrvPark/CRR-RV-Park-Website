@@ -9,7 +9,8 @@
 import type { APIRoute } from 'astro';
 import { handleError, json, requireRole, UnauthenticatedError } from '@lib/api';
 import { verifyRequestUser } from '@lib/auth';
-import { tokensMatch } from '@lib/guest-reservations';
+import { hashLookupIp, tokensMatch } from '@lib/guest-reservations';
+import { clientIp } from '@lib/guest-portal';
 import {
   applyGuestReservationsMigrationOnce,
   runStagingPurge,
@@ -98,6 +99,17 @@ async function handle(request: Request): Promise<Response> {
     if (action === 'purge') {
       const purged = await runStagingPurge();
       return json({ ok: true, ...purged });
+    }
+    if (action === 'ip-check') {
+      const ip = clientIp(request);
+      return json({
+        ok: true,
+        ip,
+        hash: hashLookupIp(ip),
+        nf: request.headers.get('x-nf-client-connection-ip'),
+        forwarded: request.headers.get('x-forwarded-for'),
+        real: request.headers.get('x-real-ip'),
+      });
     }
     if (action === 'list-rate-keys') {
       const store = openSiteBlobsStore('guest-reservation-lookup');

@@ -222,3 +222,37 @@ describe('retired Trading Post / propane amenity card', () => {
     assert.equal(fixPublicCopy(CAMP_STORE_CARD_NOTE), CAMP_STORE_CARD_NOTE);
   });
 });
+
+describe('camp store copy fixes', () => {
+  it('rewrites the Trading Post amenity card and keeps the fire-rule propane wording', () => {
+    assert.equal(fixPublicCopy('Trading Post & Propane'), 'Camp Store in the Office');
+    assert.equal(
+      fixPublicCopy('On-site shop for RV supplies and convenience items. Propane refill available. Hours posted at office.'),
+      "Our little camp store is right in the RV Park office lobby. We keep the basics on hand: ice, ice cream, sewer hose connectors, toilet treatment, and jack pads. You'll also find park souvenirs: stickers, magnets, koozies, coffee mugs, shirts, hoodies, and hats, with new park merch on the way. Store items are sold in person at the office during office hours; we can't take store orders online yet.",
+    );
+    const fireRule = 'No wood or charcoal fires; BBQs must be propane or electric.';
+    assert.equal(fixPublicCopy(fireRule), fireRule);
+  });
+
+  it('rewrites a CMS amenity card and adds the Trading Post note', () => {
+    const card = {
+      icon: '🛒',
+      name: 'Trading Post & Propane',
+      desc: 'On-site shop for RV supplies and convenience items. Propane refill available. Hours posted at office.',
+    };
+    const out = fixPublicCopyDeep(card);
+    assert.equal(out.name, 'Camp Store in the Office');
+    assert.match(out.desc, /office lobby/);
+    assert.match(out.note, /half a mile up the road/);
+    assert.match(out.note, /not part of the RV park/);
+    assert.equal(JSON.stringify(out).includes('Propane refill'), false);
+  });
+
+  it('rewrites a JSON-LD amenity name that presents propane as a park feature', () => {
+    const schema = {
+      amenityFeature: [{ name: 'Trading Post & Propane', value: true }],
+    };
+    const out = fixPublicCopyDeep(schema);
+    assert.equal(out.amenityFeature[0].name, 'Camp Store in the Office');
+  });
+});

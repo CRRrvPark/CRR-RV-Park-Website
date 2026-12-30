@@ -238,6 +238,7 @@ a.am-link{text-decoration:none;color:inherit;display:block;cursor:pointer;}
 .am-icon{font-size:1.4rem;margin-bottom:.6rem;display:block;}
 .am-name{font-weight:500;color:var(--dark);font-size:.88rem;margin-bottom:.25rem;}
 .am-desc{font-size:.875rem;color:var(--muted);line-height:1.55;}
+.am-note{margin-top:.55rem;font-size:.75rem;color:var(--muted);line-height:1.5;}
 
 /* ---- EXPLORE CARDS ---- */
 .ex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.75rem;margin-top:3rem;}

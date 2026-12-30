@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { fixPublicCopy, fixPublicCopyDeep } from './public-copy-fixes.ts';
+import {
+  CAMP_STORE_CARD_DESC,
+  CAMP_STORE_CARD_NAME,
+  CAMP_STORE_CARD_NOTE,
+  fixPublicCopy,
+  fixPublicCopyDeep,
+} from './public-copy-fixes.ts';
 
 const STALE_CLIMBER =
   "The park sits on a bend in the Crooked River, with crags rising directly above the water. The rock is welcoming — large holds, positive placements, crimpy sections to sloppy depending on the formation. If you're a climber, Smith Rock is the main reason to be here.";
@@ -126,5 +132,76 @@ describe('retired saltwater pool copy', () => {
     assert.equal(JSON.stringify(out).toLowerCase().includes('saltwater'), false);
     assert.equal(JSON.stringify(out).toLowerCase().includes('salt-water'), false);
     assert.equal(JSON.stringify(out).toLowerCase().includes('salt water'), false);
+  });
+});
+
+const STALE_TRADING_POST_NAME = 'Trading Post & Propane';
+const STALE_TRADING_POST_DESC =
+  'On-site shop for RV supplies and convenience items. Propane refill available. Hours posted at office.';
+
+describe('retired Trading Post / propane amenity card', () => {
+  it('rewrites the stale card title and body so park propane never renders', () => {
+    assert.equal(fixPublicCopy(STALE_TRADING_POST_NAME), CAMP_STORE_CARD_NAME);
+    assert.equal(fixPublicCopy(`🛒 ${STALE_TRADING_POST_NAME}`), CAMP_STORE_CARD_NAME);
+    assert.equal(fixPublicCopy('Trading Post &amp; Propane'), CAMP_STORE_CARD_NAME);
+    assert.equal(fixPublicCopy(STALE_TRADING_POST_DESC), CAMP_STORE_CARD_DESC);
+    assert.equal(fixPublicCopy(STALE_TRADING_POST_DESC).includes('Propane refill available'), false);
+    assert.equal(fixPublicCopy(STALE_TRADING_POST_DESC).includes('On-site shop'), false);
+  });
+
+  it('rewrites amenity cards from CMS objects and JSON strings, and adds the Trading Post note', () => {
+    const cms = {
+      cards: [
+        { icon: '🛒', name: STALE_TRADING_POST_NAME, desc: STALE_TRADING_POST_DESC },
+      ],
+    };
+    const out = fixPublicCopyDeep(cms);
+    assert.equal(out.cards[0].name, CAMP_STORE_CARD_NAME);
+    assert.equal(out.cards[0].desc, CAMP_STORE_CARD_DESC);
+    assert.equal(out.cards[0].note, CAMP_STORE_CARD_NOTE);
+    assert.equal(JSON.stringify(out).includes('Propane refill available'), false);
+    assert.equal(JSON.stringify(out).includes('Trading Post & Propane'), false);
+    assert.match(out.cards[0].note, /separate community business, not part of the RV park/);
+    assert.equal(out.cards[0].note.includes('http'), false);
+
+    const jsonCards = JSON.stringify(cms.cards);
+    const rewrittenJson = JSON.parse(fixPublicCopyDeep(jsonCards));
+    assert.equal(rewrittenJson[0].name, CAMP_STORE_CARD_NAME);
+    assert.equal(rewrittenJson[0].desc, CAMP_STORE_CARD_DESC);
+    assert.equal(rewrittenJson[0].note, CAMP_STORE_CARD_NOTE);
+  });
+
+  it('adds the small note when seed copy already uses the camp store card', () => {
+    const seeded = {
+      icon: '🛒',
+      name: CAMP_STORE_CARD_NAME,
+      desc: CAMP_STORE_CARD_DESC,
+    };
+    const out = fixPublicCopyDeep(seeded);
+    assert.equal(out.note, CAMP_STORE_CARD_NOTE);
+  });
+
+  it('rewrites JSON-LD amenityFeature names that claimed park propane or a park Trading Post', () => {
+    const schema = {
+      amenityFeature: [
+        { '@type': 'LocationFeatureSpecification', name: 'Trading Post & Propane', value: true },
+        { '@type': 'LocationFeatureSpecification', name: 'Propane Refill', value: true },
+        { '@type': 'LocationFeatureSpecification', name: 'Free Wi-Fi', value: true },
+      ],
+    };
+    const out = fixPublicCopyDeep(schema);
+    assert.equal(out.amenityFeature[0].name, CAMP_STORE_CARD_NAME);
+    assert.equal(out.amenityFeature[1].name, CAMP_STORE_CARD_NAME);
+    assert.equal(out.amenityFeature[2].name, 'Free Wi-Fi');
+  });
+
+  it('leaves propane BBQ and fire-pit policy copy unchanged', () => {
+    const policy =
+      'No wood or charcoal fires; BBQs must be propane or electric. Propane fire pits are permitted with flames not exceeding 4 inches.';
+    assert.equal(fixPublicCopy(policy), policy);
+  });
+
+  it('keeps the clarifying Trading Post note instead of treating it as a park amenity claim', () => {
+    assert.equal(fixPublicCopy(CAMP_STORE_CARD_NOTE), CAMP_STORE_CARD_NOTE);
   });
 });

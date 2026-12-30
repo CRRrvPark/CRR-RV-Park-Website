@@ -2,7 +2,7 @@
 
 Signed-in guests can also open **My stays** on `/guest`. That flow is documented in `GUEST-AUTH.md`.
 
-Privacy-first stay lookup on `/guest`. Guests enter last name and either email or phone. Arrival date is optional and only narrows the result. The site returns that guest’s current and upcoming stays (departure on or after today in America/Los_Angeles): a hashed reference, first name, site, arrival, departure, and status. Email, phone, last name, the raw Firefly code, and other guests are never returned.
+Privacy-first stay lookup on `/guest`. Guests must sign in first. Then they enter last name and either email or phone. Arrival date is optional and only narrows the result. The site returns that guest’s current and upcoming stays (departure on or after today in America/Los_Angeles): a hashed reference, first name, site, arrival, departure, and status. Email, phone, last name, the raw Firefly code, and other guests are never returned. A signed-in guest cannot retrieve a stay whose stored email belongs to someone else.
 
 Firefly has no public API. Office staff export a Reservations CSV and import it.
 
@@ -83,11 +83,13 @@ or run `scripts/sql/seed-guest-reservations-fake.sql`. Never load real guest dat
 
 `POST /api/guest/reservation-lookup`
 
+Requires `Authorization: Bearer <guest access token>` from a verified Guest Portal session.
+
 ```json
 { "lastName": "Lookup", "email": "pat.lookup@example.test" }
 ```
 
-Phone may replace email. `arrivalDate` is optional. A successful response is `{ "ok": true, "reservations": [ ... ] }` with up to 10 stays, sorted by arrival. If nothing matches, the API returns `{ "error": "not found" }`. Rate limit: 8 requests per IP per 10 minutes. Payload max 2 KB. Lookup inputs are not written to logs.
+Phone may replace email. `arrivalDate` is optional. Unauthenticated requests get 401. A successful response is `{ "ok": true, "reservations": [ ... ] }` with up to 10 stays, sorted by arrival. If nothing matches, the API returns `{ "error": "not found" }`. Rate limit: 8 requests per IP per 10 minutes. Payload max 2 KB. Lookup inputs are not written to logs. Client IP comes only from `x-nf-client-connection-ip`.
 
 ## Staff search
 

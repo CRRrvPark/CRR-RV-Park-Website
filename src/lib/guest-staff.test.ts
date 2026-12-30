@@ -131,6 +131,8 @@ describe('guest view stays unchanged', () => {
     assert.match(guest, /name="lastName"/);
     assert.match(guest, /required/);
     assert.match(guest, /\/api\/guest\/reservation-lookup/);
+    assert.match(guest, /Authorization/);
+    assert.match(guest, /Please sign in with My stays/);
     assert.equal(guest.includes('/api/admin/reservations'), false);
     assert.equal(guest.includes('lookupCode'), false);
     assert.match(home, /staffToken \? <StaffLookupCard/);
@@ -155,6 +157,21 @@ describe('staff search stays on the admin API', () => {
     assert.equal(staffCard.includes('reservation-lookup'), false);
     const body = staffSearchBody('Pat', '2027-01-15', 2);
     assert.deepEqual(body, { q: 'Pat', from: '2027-01-15', to: '2027-01-15', page: 2 });
+  });
+
+  it('does not enter staff mode from a leftover admin session alone', () => {
+    const client = read('src/lib/guest-staff-client.ts');
+    const sheet = read('src/components/react/guest/StaffSignInSheet.tsx');
+    const stays = read('src/components/react/guest/GuestStaysCard.tsx');
+    const app = read('src/components/react/guest/GuestApp.tsx');
+    assert.match(client, /crr-guest-staff-armed/);
+    assert.match(client, /staffSessionArmed/);
+    assert.match(client, /sessionStorage/);
+    assert.match(sheet, /armStaffSession/);
+    assert.match(stays, /signOutStaffSession/);
+    assert.match(app, /signOutStaffSession\(\)/);
+    assert.match(client, /browserClient\(\)\.auth\.signOut/);
+    assert.match(client, /guestBrowserClient\(\)\.auth\.signOut/);
   });
 
   it('keeps /admin/reservations as a working staff page', () => {

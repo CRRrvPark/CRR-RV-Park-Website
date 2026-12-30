@@ -13,9 +13,35 @@ import { STAFF_SESSION_PATH } from './guest-staff';
 
 export type StaffSessionSource = 'admin' | 'guest';
 
+export const STAFF_ARMED_KEY = 'crr-guest-staff-armed';
+
 export interface StaffSession {
   token: string;
   source: StaffSessionSource;
+}
+
+export function armStaffSession(): void {
+  try {
+    sessionStorage.setItem(STAFF_ARMED_KEY, '1');
+  } catch {
+    /* private mode */
+  }
+}
+
+export function disarmStaffSession(): void {
+  try {
+    sessionStorage.removeItem(STAFF_ARMED_KEY);
+  } catch {
+    /* private mode */
+  }
+}
+
+export function staffSessionArmed(): boolean {
+  try {
+    return sessionStorage.getItem(STAFF_ARMED_KEY) === '1';
+  } catch {
+    return false;
+  }
 }
 
 async function tokenIsStaff(token: string): Promise<boolean> {
@@ -26,6 +52,11 @@ async function tokenIsStaff(token: string): Promise<boolean> {
 }
 
 export async function readStaffSession(): Promise<StaffSession | null> {
+  // A leftover admin login on a shared tablet must not open staff search
+  // for the next visitor. Staff mode starts only after Staff sign in on
+  // this tab, which sets a sessionStorage flag.
+  if (!staffSessionArmed()) return null;
+
   try {
     const admin = await browserClient().auth.getSession();
     const adminToken = admin.data.session?.access_token;
@@ -49,19 +80,16 @@ export async function readStaffSession(): Promise<StaffSession | null> {
   return null;
 }
 
-export async function signOutStaffSession(source: StaffSessionSource | null): Promise<void> {
-  if (source === 'admin' || source === null) {
-    try {
-      await browserClient().auth.signOut();
-    } catch {
-      /* ignore */
-    }
+export async function signOutStaffSession(_source: StaffSessionSource | null = null): Promise<void> {
+  disarmStaffSession();
+  try {
+    await browserClient().auth.signOut();
+  } catch {
+    /* ignore */
   }
-  if (source === 'guest' || source === null) {
-    try {
-      await guestBrowserClient().auth.signOut();
-    } catch {
-      /* ignore */
-    }
+  try {
+    await guestBrowserClient().auth.signOut();
+  } catch {
+    /* ignore */
   }
 }

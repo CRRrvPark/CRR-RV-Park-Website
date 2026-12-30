@@ -7,6 +7,7 @@ import {
 } from '@lib/park-facts';
 import { GUEST_CODE_SENT_MESSAGE } from '@lib/guest-auth-public';
 import { guestBrowserClient } from '@lib/guest-supabase';
+import { signOutStaffSession } from '@lib/guest-staff-client';
 import {
   IconCalendar,
   IconChevron,
@@ -88,7 +89,7 @@ export function GuestStaysCard() {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (response.status === 401) {
-      await sb.auth.signOut();
+      await signOutStaffSession();
       setStays(null);
       setStep('email');
       return;
@@ -200,7 +201,7 @@ export function GuestStaysCard() {
   async function signOut() {
     setBusy(true);
     try {
-      await guestBrowserClient().auth.signOut();
+      await signOutStaffSession();
     } finally {
       setStays(null);
       setStep('email');

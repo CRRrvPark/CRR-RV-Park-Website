@@ -101,7 +101,11 @@ export function isAllowedGuestOrigin(origin: string): boolean {
     const host = url.hostname.toLowerCase();
     if (PRODUCTION_HOSTS.has(host)) return url.protocol === 'https:';
     if (host === 'localhost' || host === '127.0.0.1') return true;
-    if (host.endsWith('.netlify.app')) return url.protocol === 'https:';
+    // Only this site's Netlify previews. A wildcard *.netlify.app allow-list
+    // would let an attacker host a lookalike callback and steal magic-link tokens.
+    if (host === 'rvparksite.netlify.app' || host.endsWith('--rvparksite.netlify.app')) {
+      return url.protocol === 'https:';
+    }
     return false;
   } catch {
     return false;

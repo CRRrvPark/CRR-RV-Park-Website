@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { browserClient } from '@lib/supabase';
 import { STAFF_SESSION_PATH } from '@lib/guest-staff';
+import { armStaffSession } from '@lib/guest-staff-client';
 
 export function StaffSignInSheet({
   open,
@@ -43,6 +44,7 @@ export function StaffSignInSheet({
         return;
       }
       setPassword('');
+      armStaffSession();
       onSignedIn(token);
     } catch {
       setError('Staff sign-in is not available right now.');

@@ -9,6 +9,7 @@ import {
   GUEST_CODE_RATE_MAX_EMAIL,
   GUEST_CODE_RATE_MAX_IP,
   GUEST_CODE_SENT_MESSAGE,
+  isAllowedGuestOrigin,
   jwtMetadataRole,
   publicStaysForVerifiedEmail,
   staysForVerifiedEmail,
@@ -155,6 +156,11 @@ describe('guest vs admin role separation', () => {
     assert.equal(auth.includes('app_metadata.role'), false);
     assert.match(migration, /current_user_role\(\) is not null/);
     assert.match(migration, /revoke all on table guest_reservations from anon, authenticated, public/);
+    const hardened = read('supabase/migrations/20270101_guest_portal_security.sql');
+    assert.match(hardened, /page_drafts_staff_select/);
+    assert.match(hardened, /page_versions_staff_select/);
+    assert.equal(/create policy[\s\S]*using \(true\)/.test(hardened), false);
+    assert.match(hardened, /revoke all on table guest_reservations from anon, authenticated, public/);
     assert.equal(migration.includes('auth.jwt()'), false);
     assert.match(stays, /handleGuestStays/);
     const guestUi = read('src/components/react/guest/GuestStaysCard.tsx');
@@ -325,6 +331,17 @@ describe('guest code rate helper', () => {
       }),
       false,
     );
+  });
+});
+
+describe('guest magic-link origin allow-list', () => {
+  it('allows park hosts and this site’s Netlify previews only', () => {
+    assert.equal(isAllowedGuestOrigin('https://www.crookedriverranchrv.com'), true);
+    assert.equal(isAllowedGuestOrigin('https://deploy-preview-26--rvparksite.netlify.app'), true);
+    assert.equal(isAllowedGuestOrigin('http://localhost:4321'), true);
+    assert.equal(isAllowedGuestOrigin('https://evil.netlify.app'), false);
+    assert.equal(isAllowedGuestOrigin('https://attacker--other.netlify.app'), false);
+    assert.equal(isAllowedGuestOrigin('https://evil.example'), false);
   });
 });
 

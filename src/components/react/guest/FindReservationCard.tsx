@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { PHONE_DISPLAY, PHONE_TEL } from '@lib/park-facts';
+import { guestBrowserClient } from '@lib/guest-supabase';
 import type { GuestStayCard } from '@lib/guest-staff';
 import { IconCalendar } from './icons';
 import { StayDetails, StayListButton } from './StayViews';
@@ -28,9 +29,18 @@ export function FindReservationCard() {
     setStays(null);
     setSelectedId(null);
     try {
+      const { data: sessionData } = await guestBrowserClient().auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) {
+        setError('Please sign in with My stays before looking up a reservation.');
+        return;
+      }
       const response = await fetch('/api/guest/reservation-lookup', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           lastName,
           arrivalDate,
@@ -45,6 +55,10 @@ export function FindReservationCard() {
       };
       if (response.status === 429) {
         setError(data.error || 'Please wait a few minutes before trying again.');
+        return;
+      }
+      if (response.status === 401) {
+        setError(data.error || 'Please sign in with My stays before looking up a reservation.');
         return;
       }
       const reservations = Array.isArray(data.reservations) ? data.reservations : [];
@@ -83,8 +97,8 @@ export function FindReservationCard() {
       </div>
 
       <p className="gp-note">
-        Enter the last name, plus the email or phone on the reservation. Arrival date is optional.
-        We only show the first name, site, dates, and status. We never show email, phone, or anyone else’s stay.
+        Sign in with My stays first, then enter the last name plus the email or phone on the reservation.
+        Arrival date is optional. We only show the first name, site, dates, and status. We never show email, phone, or anyone else’s stay.
       </p>
 
       {selected ? (

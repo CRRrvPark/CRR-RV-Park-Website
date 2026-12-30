@@ -553,13 +553,28 @@ export function rowMatchesLookup(
   return true;
 }
 
+export function reservationVisibleToVerifiedEmail(
+  row: GuestReservationRow,
+  verifiedEmail: string,
+): boolean {
+  const email = normalizeEmail(verifiedEmail);
+  if (!looksLikeLookupEmail(email)) return false;
+  // Phone-only rows have no email on file, so a signed-in guest may still
+  // match them with last name + phone. Rows that do have an email must
+  // belong to the signed-in address.
+  if (!row.emailNormalized) return true;
+  return row.emailNormalized === email;
+}
+
 export function matchReservations(
   rows: GuestReservationRow[],
   query: LookupQuery,
   today = parkTodayIso(),
+  verifiedEmail?: string | null,
 ): GuestReservationRow[] {
   return rows
     .filter((row) => rowMatchesLookup(row, query, today))
+    .filter((row) => (verifiedEmail ? reservationVisibleToVerifiedEmail(row, verifiedEmail) : true))
     .sort((a, b) => {
       if (a.arrivalDate !== b.arrivalDate) return a.arrivalDate < b.arrivalDate ? -1 : 1;
       if (a.departureDate !== b.departureDate) return a.departureDate < b.departureDate ? -1 : 1;

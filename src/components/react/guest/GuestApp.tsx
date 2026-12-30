@@ -184,9 +184,8 @@ export function GuestApp() {
             <button
               type="button"
               onClick={() => {
-                const source = staff.source;
                 setStaff(null);
-                void signOutStaffSession(source);
+                void signOutStaffSession();
               }}
             >
               Sign out

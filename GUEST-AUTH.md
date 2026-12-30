@@ -20,7 +20,7 @@ That is safer here than opening RLS to `auth.jwt()->>'email'`:
 
 Staff roles still come only from an active `app_users` row. Guest sign-in never inserts `app_users`. Admin APIs keep using `verifyRequestUser`, which ignores JWT `user_metadata` / `app_metadata` roles.
 
-Guest sessions use a separate browser storage key (`crr-guest-auth`) so they do not overwrite a staff session on the same device.
+Guest sessions use a separate browser storage key (`crr-guest-auth`) so they do not overwrite a staff session on the same device. Staff mode on `/guest` does not start from a leftover admin login alone: the visitor must use **Staff sign in** on that tab. Sign out clears the guest session, the staff session, and the staff-mode flag.
 
 ## Staff mode in `/guest`
 
@@ -28,7 +28,7 @@ The owner can walk a guest through the same portal UI. A small **Staff sign in**
 
 Staff lookup uses the same stay cards and detail view as guests, plus full name, phone, email, lookup code, and status. Search goes to `POST /api/admin/reservations`. Guests and unauthenticated callers get 401. Search terms are not logged. `/admin/reservations` still works; staff mode in `/guest` is the primary path. The old admin dashboard is unchanged.
 
-Migration `supabase/migrations/20261231_guest_auth_rls.sql` changes staff-only read policies from “any signed-in user” to “has an active `app_users` role”. Apply it with `npm run db:migrate` or the SQL editor.
+Migration `supabase/migrations/20261231_guest_auth_rls.sql` changes staff-only read policies from “any signed-in user” to “has an active `app_users` role”. Apply it with `npm run db:migrate` or the SQL editor. Then apply `supabase/migrations/20270101_guest_portal_security.sql`, which locks page-builder drafts/versions and re-asserts deny-all grants on reservation and policy tables. Do not apply these from the public site.
 
 ## Rate limits
 
@@ -55,7 +55,7 @@ Do these in the Supabase dashboard. This repo does not manage Auth settings as c
      - `http://localhost:4321/guest`
      - `https://*--rvparksite.netlify.app/guest`
      - `https://deploy-preview-<PR-NUMBER>--rvparksite.netlify.app/guest` for each preview under test, if the wildcard is not accepted
-     - `https://*.netlify.app/guest` if the dashboard allows that wildcard
+     - Do **not** add `https://*.netlify.app/guest`. That wildcard would let any Netlify site receive a magic-link callback.
      - Also keep the existing admin URLs, including `https://www.crookedriverranchrv.com/admin/login`.
 4. **Authentication → Email templates → Magic Link**
    - Include both the 6-digit code and the fallback link, for example:
@@ -86,3 +86,9 @@ npm run db:migrate
 ```
 
 Then confirm `/guest` can request a code, sign in, and show My stays.
+
+Dashboard checks that belong with this migration (do not skip):
+
+1. Authentication → Providers → Email: keep signup on only if guest OTP accounts are required; staff invites still go through Admin → Users.
+2. Confirm `20261231_guest_auth_rls.sql` and `20270101_guest_portal_security.sql` are applied on the shared project used by previews and production.
+3. After applying, the public anon key must get an empty result or permission error for `page_drafts`, `page_versions`, `guest_reservations`, `app_users`, and `guest_policy_signatures`.

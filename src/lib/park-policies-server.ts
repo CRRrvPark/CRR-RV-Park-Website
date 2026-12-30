@@ -12,10 +12,8 @@ import {
   type ParkPolicy,
   type ValidPolicySignature,
 } from './park-policies';
-import { PARK_POLICY_SCHEMA_STATEMENTS } from './park-policies-schema';
 
 export { signatureHasInk };
-export { PARK_POLICY_SCHEMA_STATEMENTS };
 
 function hasSupabaseAdmin(): boolean {
   const url =
@@ -27,99 +25,34 @@ function hasSupabaseAdmin(): boolean {
   return Boolean(url && key);
 }
 
-let schemaReady: Promise<boolean> | null = null;
-
-export async function ensureParkPolicySchema(): Promise<boolean> {
-  if (!hasSupabaseAdmin()) return false;
-  if (!schemaReady) {
-    schemaReady = applyParkPolicySchema()
-      .then((ok) => {
-        if (!ok) schemaReady = null;
-        return ok;
-      })
-      .catch((err) => {
-        schemaReady = null;
-        console.error('[park-policies] schema ensure failed:', err);
-        return false;
-      });
-  }
-  return schemaReady;
-}
-
-async function applyParkPolicySchema(): Promise<boolean> {
-  const sb = serverClient();
-  for (const sql of PARK_POLICY_SCHEMA_STATEMENTS) {
-    const { error } = await sb.rpc('exec_sql', { sql });
-    if (error) {
-      console.error('[park-policies] exec_sql failed:', error, sql.slice(0, 80));
-      return false;
-    }
-  }
-  return true;
-}
-
-async function queryParkPolicies(activeOnly?: boolean): Promise<
-  | { ok: true; policies: ParkPolicy[] }
-  | { ok: false; missing: boolean; error: string }
-> {
-  const sb = serverClient();
-  let query = sb
-    .from('park_policies')
-    .select('id, slug, title, body, version, active, sort_order')
-    .order('sort_order', { ascending: true });
-  if (activeOnly) query = query.eq('active', true);
-  const { data, error } = await query;
-  if (error) {
-    if (isMissingRelationError(error)) {
-      return { ok: false, missing: true, error: 'Policy tables are not installed yet.' };
-    }
-    console.error('[park-policies] load:', error);
-    return { ok: false, missing: false, error: 'Could not load park policies.' };
-  }
-  return { ok: true, policies: (data ?? []) as ParkPolicy[] };
-}
-
-async function reloadParkPolicies(activeOnly?: boolean): Promise<
-  | { ok: true; policies: ParkPolicy[] }
-  | { ok: false; missing: boolean; error: string }
-> {
-  let last = await queryParkPolicies(activeOnly);
-  for (let i = 0; i < 4 && (!last.ok || last.policies.length === 0); i++) {
-    await new Promise((resolve) => setTimeout(resolve, 250));
-    last = await queryParkPolicies(activeOnly);
-  }
-  return last;
-}
-
 export async function loadParkPolicies(options?: { activeOnly?: boolean }): Promise<
   | { ok: true; policies: ParkPolicy[] }
   | { ok: false; missing: boolean; error: string }
 > {
   if (!hasSupabaseAdmin()) {
+    console.error('[park-policies] Policy storage is not configured.');
     return { ok: false, missing: true, error: 'Policy storage is not configured.' };
   }
   try {
-    const first = await queryParkPolicies(options?.activeOnly);
-    if (first.ok) {
-      if (first.policies.length === 0) {
-        await ensureParkPolicySchema();
-        return reloadParkPolicies(options?.activeOnly);
+    const sb = serverClient();
+    let query = sb
+      .from('park_policies')
+      .select('id, slug, title, body, version, active, sort_order')
+      .order('sort_order', { ascending: true });
+    if (options?.activeOnly) query = query.eq('active', true);
+    const { data, error } = await query;
+    if (error) {
+      if (isMissingRelationError(error)) {
+        console.error('[park-policies] park_policies is missing. Apply supabase/migrations/20261230_park_policy_signatures.sql.');
+        return { ok: false, missing: true, error: 'Policy tables are not installed yet.' };
       }
-      return first;
+      console.error('[park-policies] load:', error);
+      return { ok: false, missing: false, error: 'Could not load park policies.' };
     }
-    if (first.missing && (await ensureParkPolicySchema())) {
-      return reloadParkPolicies(options?.activeOnly);
-    }
-    return first;
+    return { ok: true, policies: (data ?? []) as ParkPolicy[] };
   } catch (err) {
-    if (isMissingRelationError(err) && (await ensureParkPolicySchema())) {
-      try {
-        return await reloadParkPolicies(options?.activeOnly);
-      } catch (retryErr) {
-        console.error('[park-policies] load retry failed:', retryErr);
-      }
-    }
     if (isMissingRelationError(err)) {
+      console.error('[park-policies] park_policies is missing. Apply supabase/migrations/20261230_park_policy_signatures.sql.');
       return { ok: false, missing: true, error: 'Policy tables are not installed yet.' };
     }
     console.error('[park-policies] load failed:', err);
@@ -147,22 +80,11 @@ export async function insertPolicySignature(options: {
       signed_at: options.signedAt.toISOString(),
     });
     if (error) {
-      if (isMissingRelationError(error) && (await ensureParkPolicySchema())) {
-        const retry = await sb.from('guest_policy_signatures').insert({
-          reference_id: options.referenceId,
-          guest_name: options.value.guestName,
-          site_number: options.value.siteNumber,
-          arrival_date: options.value.arrivalDate,
-          guest_email: options.value.guestEmail || null,
-          policies_agreed: options.agreed,
-          signature_png: byteaLiteral(options.value.signaturePng),
-          signed_at: options.signedAt.toISOString(),
-        });
-        if (!retry.error) return 'saved';
-        console.error('[park-policies] signature insert retry:', retry.error);
-        return 'failed';
+      if (isMissingRelationError(error)) {
+        console.error('[park-policies] guest_policy_signatures is missing. Apply supabase/migrations/20261230_park_policy_signatures.sql.');
+      } else {
+        console.error('[park-policies] signature insert:', error);
       }
-      console.error('[park-policies] signature insert:', error);
       return 'failed';
     }
     return 'saved';

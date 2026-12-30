@@ -27,6 +27,7 @@ export const GET: APIRoute = async ({ request }) => {
     }
     const loaded = await loadParkPolicies({ activeOnly: true });
     if (!loaded.ok) {
+      console.error('[park-policies] GET /api/guest/policies unavailable:', loaded.error);
       return json({ error: policiesUnavailableMessage() }, 503);
     }
     return json({

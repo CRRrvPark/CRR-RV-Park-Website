@@ -254,9 +254,11 @@ describe('email formatting', () => {
 });
 
 describe('additive schema SQL', () => {
-  it('only creates the new policy tables and seed rows', async () => {
-    const { PARK_POLICY_SCHEMA_STATEMENTS } = await import('./park-policies-schema.ts');
-    const blob = PARK_POLICY_SCHEMA_STATEMENTS.join('\n').toLowerCase();
+  it('keeps the migration file as the only schema source', async () => {
+    const { readFileSync } = await import('node:fs');
+    const blob = readFileSync('supabase/migrations/20261230_park_policy_signatures.sql', 'utf8')
+      .replace(/--.*$/gm, '')
+      .toLowerCase();
     assert.match(blob, /create table if not exists park_policies/);
     assert.match(blob, /create table if not exists guest_policy_signatures/);
     assert.equal(/\bdrop\b/.test(blob), false);

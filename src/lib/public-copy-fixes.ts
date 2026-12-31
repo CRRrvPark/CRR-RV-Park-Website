@@ -81,6 +81,8 @@ export function fixPublicCopy(input: string): string {
   s = s.replace(/Check availability for your dates\./g, 'Check availability for your dates on Firefly.');
   s = s.replace(/See what's open for your dates\./g, "See what's open for your dates on Firefly.");
   s = s.replace(/Pick Your Site\s*→/g, 'Book on Firefly');
+  s = s.replace(/Reserve Your Site\s*→/g, 'Book on Firefly');
+  s = s.replace(/Reserve Your Site/g, 'Book on Firefly');
 
   // Canonical street matches Google Maps: 14875 Hays Rd (no SW, never Lane).
   s = s.replace(/Hays Lane/g, 'Hays Rd');
@@ -122,7 +124,7 @@ export const CAMP_STORE_CARD_LINK_LABEL = "See what's in the store →";
 export const CAMP_STORE_FULL_DESC =
   "Our little camp store is right in the RV Park office lobby. We keep the basics on hand: ice, ice cream, sewer hose connectors, toilet treatment, and jack pads. You'll also find park souvenirs: stickers, magnets, koozies, coffee mugs, shirts, hoodies, and hats, with new park merch on the way. Store items are sold in person at the office during office hours; we can't take store orders online yet.";
 export const CAMP_STORE_CARD_NOTE =
-  "Need propane, groceries, or a deli? The Crooked River Ranch Trading Post is about half a mile up the road. It's a separate community business, not part of the RV park.";
+  "Need propane, groceries, or a deli? The Crooked River Ranch Trading Post is about half a mile up the road. It's a separate community business, not part of the RV park. The RV park does not sell propane.";
 
 const GROUP_SITES_GAZEBO_OLD = 'Arrange gazebo or amenity reservations';
 const GROUP_SITES_GAZEBO_NEW =

@@ -220,6 +220,7 @@ describe('retired Trading Post / propane amenity card', () => {
 
   it('keeps the clarifying Trading Post note instead of treating it as a park amenity claim', () => {
     assert.equal(fixPublicCopy(CAMP_STORE_CARD_NOTE), CAMP_STORE_CARD_NOTE);
+    assert.match(CAMP_STORE_CARD_NOTE, /does not sell propane/);
   });
 
   it('rewrites booking buttons so availability checks name Firefly', () => {
@@ -228,5 +229,7 @@ describe('retired Trading Post / propane amenity card', () => {
     assert.equal(fixPublicCopy('See Availability'), 'See availability on Firefly');
     assert.equal(fixPublicCopy('Check availability for your dates.'), 'Check availability for your dates on Firefly.');
     assert.equal(fixPublicCopy('Pick Your Site →'), 'Book on Firefly');
+    assert.equal(fixPublicCopy('Reserve Your Site'), 'Book on Firefly');
+    assert.equal(fixPublicCopy('Reserve Your Site →'), 'Book on Firefly');
   });
 });

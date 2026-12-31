@@ -441,7 +441,7 @@ function zoneHtml(atoms: any[] | null): string {
         const hasCtaAtoms = zoneCtas.length > 0;
         const hasFlatCtas = !!(p.ctaPrimaryLabel || p.ctaSecondaryLabel);
         const injectBookNow = pageSlug === 'book-now' && !hasCtaAtoms && !hasFlatCtas;
-        const bookNowCtas = `<a class="btn-p" href="${FIREFLY_RESERVE_URL}">Reserve Your Site</a><a class="btn-g" href="${PHONE_TEL}">${PHONE_DISPLAY}</a>`;
+        const bookNowCtas = `<a class="btn-p" href="${FIREFLY_RESERVE_URL}">Book on Firefly</a><a class="btn-g" href="${PHONE_TEL}">${PHONE_DISPLAY}</a>`;
         const bookNowMeta = '<p class="hero-book-meta">From $62/night full hookup · Tent from $36 · Monthly $850 · Call the office</p>';
 
         return (

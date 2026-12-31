@@ -14,7 +14,7 @@
 import { serverClient } from './supabase';
 import { getHiddenPageSlugs } from './site-visibility';
 import { googlePlacePhotoUrl, isUsableGooglePlaceId, resolvePlacePhotoSrc } from './place-photo';
-import { fixPublicCopyDeep } from './public-copy-fixes';
+import { alignContradictingDriveTime, fixPublicCopyDeep } from './public-copy-fixes';
 
 const SUPABASE_CONFIGURED = Boolean(
   import.meta.env.PUBLIC_SUPABASE_URL ??
@@ -152,7 +152,7 @@ export async function getTrails(): Promise<Trail[]> {
       .eq('is_published', true)
       .order('display_order', { ascending: true })
       .order('name', { ascending: true });
-    return (data ?? []) as Trail[];
+    return fixPublicCopyDeep((data ?? []) as Trail[]);
   } catch (err) {
     console.warn('[area-guide] getTrails failed:', err);
     return [];
@@ -169,7 +169,7 @@ export async function getTrailBySlug(slug: string): Promise<Trail | null> {
       .eq('slug', slug)
       .eq('is_published', true)
       .maybeSingle();
-    return (data as Trail) ?? null;
+    return data ? fixPublicCopyDeep(data as Trail) : null;
   } catch (err) {
     console.warn(`[area-guide] getTrailBySlug(${slug}) failed:`, err);
     return null;
@@ -186,7 +186,10 @@ export async function getThingsToDo(): Promise<ThingToDo[]> {
       .eq('is_published', true)
       .order('display_order', { ascending: true })
       .order('title', { ascending: true });
-    return fixPublicCopyDeep((data ?? []) as ThingToDo[]);
+    return (fixPublicCopyDeep((data ?? []) as ThingToDo[])).map((thing) => ({
+      ...thing,
+      distance_from_park: alignContradictingDriveTime(thing.slug, thing.distance_from_park) ?? thing.distance_from_park,
+    }));
   } catch (err) {
     console.warn('[area-guide] getThingsToDo failed:', err);
     return [];
@@ -203,7 +206,12 @@ export async function getThingBySlug(slug: string): Promise<ThingToDo | null> {
       .eq('slug', slug)
       .eq('is_published', true)
       .maybeSingle();
-    return data ? fixPublicCopyDeep(data as ThingToDo) : null;
+    if (!data) return null;
+    const thing = fixPublicCopyDeep(data as ThingToDo);
+    return {
+      ...thing,
+      distance_from_park: alignContradictingDriveTime(thing.slug, thing.distance_from_park) ?? thing.distance_from_park,
+    };
   } catch (err) {
     console.warn(`[area-guide] getThingBySlug(${slug}) failed:`, err);
     return null;
@@ -219,7 +227,7 @@ export async function getLocalPlaces(): Promise<LocalPlace[]> {
       .select('*')
       .eq('is_published', true)
       .order('display_order', { ascending: true });
-    return (data ?? []) as LocalPlace[];
+    return fixPublicCopyDeep((data ?? []) as LocalPlace[]);
   } catch (err) {
     console.warn('[area-guide] getLocalPlaces failed:', err);
     return [];

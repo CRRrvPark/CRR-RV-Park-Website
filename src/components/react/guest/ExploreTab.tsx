@@ -4,7 +4,7 @@ const ITEMS = [
   {
     href: '/things-to-do',
     title: 'Things to Do',
-    copy: 'Hikes, viewpoints, and days out from the canyon rim.',
+    copy: 'Hikes, viewpoints, and day trips from the RV park.',
     image: '/images/canyon_day-mobile.webp',
     alt: 'Crooked River canyon in daylight',
   },
@@ -18,7 +18,7 @@ const ITEMS = [
   {
     href: '/dining',
     title: 'Dining Nearby',
-    copy: 'Local kitchens a short drive from the park.',
+    copy: 'Local kitchens a short drive from the RV park.',
     image: '/images/gazebo_fall-mobile.webp',
     alt: 'Fall evening at the park gazebo',
   },

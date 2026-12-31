@@ -93,7 +93,7 @@ const DESTINATIONS = [
     imageCaption: 'Crooked River at sunset',
     imagePosition: 'right',
     body: `
-<p>The river runs at the bottom of the gorge with healthy trout populations. Fly fishing access via wading and shoreline casts from public land. Cold, clear water year-round. The river is your backyard.</p>
+<p>The Crooked River runs at the bottom of the gorge. You can fish by wading or from the shoreline on public land. From the RV park, the river is a hike down into the canyon.</p>
 `.trim(),
     ctaLabel: '',
     ctaUrl: '',
@@ -270,7 +270,7 @@ function buildIntroTextBlock() {
       borderWidth: 0, borderColor: '#d8ccb7', borderRadius: 0, shadow: 'none',
       label: '',
       headline: '',
-      body: `<p>Crooked River Ranch RV Park sits at the crossroads of Central Oregon's top destinations. Within 15 to 35 minutes of your site, you can access internationally recognized climbing, fly fishing, craft breweries, mountain biking, skiing, desert hiking, and historic small towns. Everything radiates from the canyon rim.</p>`,
+      body: `<p>Crooked River Ranch RV Park sits on the Crooked River canyon rim in Terrebonne. Smith Rock State Park and Redmond are about 15 minutes away. Bend is about 25 minutes, and Sisters is about 30 minutes. Mt. Bachelor is about an hour.</p>`,
       alignment: 'left',
       maxWidth: 'medium',
     },

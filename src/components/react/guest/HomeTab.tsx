@@ -87,7 +87,7 @@ export function HomeTab({ onTab, staffToken }: Props) {
           <IconExternal size={16} />
         </a>
         <a className="gp-btn gp-btn-ghost" href={FIREFLY_RESERVE_URL} target="_blank" rel="noopener noreferrer">
-          Book or extend a reservation
+          Book or extend on Firefly
           <IconExternal size={16} />
         </a>
       </section>

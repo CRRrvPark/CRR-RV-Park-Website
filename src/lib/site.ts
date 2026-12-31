@@ -9,6 +9,7 @@
 
 import { FILE_ROUTE_SLUGS } from 'virtual:file-route-slugs';
 import { FIREFLY_RESERVE_URL } from './availability';
+import { fixPublicCopyDeep } from './public-copy-fixes';
 
 export const SITE_ORIGIN = 'https://crookedriverranchrv.com';
 export const SITE_NAME = 'Crooked River Ranch RV Park';
@@ -250,7 +251,7 @@ export function enhanceSchemas(
   schemas: Record<string, unknown>[],
 ): Record<string, unknown>[] {
   return schemas.map((schema) => {
-    const rewritten = rewriteParkFacts(rewritePublicUrls(schema));
+    const rewritten = fixPublicCopyDeep(rewriteParkFacts(rewritePublicUrls(schema)));
     const types = schemaTypes(rewritten['@type']);
     if (
       types.includes('Organization') ||
@@ -278,6 +279,8 @@ export function enhanceSchemas(
           enhanced.description = CAMPGROUND_DESCRIPTION;
         }
         enhanced.amenityFeature = ensureGazeboAmenityFeature(enhanced.amenityFeature);
+        enhanced.priceRange = enhanced.priceRange || '$36-$62/night';
+        enhanced.makesOffer = nightlyRateOffers();
       }
       return enhanced;
     }
@@ -367,6 +370,37 @@ export function organizationSchema(): Record<string, unknown> {
   };
 }
 
+/** Published nightly rates. Every online booking also has a $6 reservation fee. */
+export function nightlyRateOffers(): Record<string, unknown>[] {
+  const fee = 'Rates exclude tax. $6 reservation fee per booking.';
+  return [
+    {
+      '@type': 'Offer',
+      name: 'Full hookup',
+      price: '62.00',
+      priceCurrency: 'USD',
+      description: `Full hookup from $62/night. ${fee}`,
+      url: `${SITE_ORIGIN}/book-now`,
+    },
+    {
+      '@type': 'Offer',
+      name: 'Water and electric',
+      price: '57.00',
+      priceCurrency: 'USD',
+      description: `Water and electric from $57/night. ${fee}`,
+      url: `${SITE_ORIGIN}/book-now`,
+    },
+    {
+      '@type': 'Offer',
+      name: 'Tent or dry camp',
+      price: '36.00',
+      priceCurrency: 'USD',
+      description: `Tent or dry camp from $36/night. ${fee}`,
+      url: `${SITE_ORIGIN}/book-now`,
+    },
+  ];
+}
+
 export function campgroundSchema(): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
@@ -396,6 +430,7 @@ export function campgroundSchema(): Record<string, unknown> {
       { '@type': 'LocationFeatureSpecification', name: 'Gazebo Rental', value: true },
     ],
     priceRange: '$36-$62/night',
+    makesOffer: nightlyRateOffers(),
     numberOfRooms: SITE_COUNT,
     aggregateRating: { '@type': 'AggregateRating', ratingValue: '5.0', reviewCount: '200', bestRating: '5' },
   };

@@ -18,6 +18,7 @@ export const prerender = false;
 
 import Base from '@layouts/Base.astro';
 import { getParkSiteByCode, type ParkSiteStatus } from '@lib/area-guide';
+import { fireflyNudge } from '@lib/firefly-handoff';
 
 const code = Astro.params.code as string | undefined;
 if (!code) {
@@ -29,7 +30,7 @@ if (!site) {
 }
 
 const statusLabels: Record<ParkSiteStatus, string> = {
-  available: 'Available for booking',
+  available: 'Listed for online booking',
   camp_host: 'Camp Host — permanent site',
   staff_only: 'Staff booking only',
   maintenance: 'Under maintenance',
@@ -38,8 +39,13 @@ const statusLabels: Record<ParkSiteStatus, string> = {
 };
 
 const isBookable = site.status === 'available';
-const bookUrl = site.firefly_deep_link
-  || 'https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK';
+const bookUrl = 'https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK';
+const siteHookup = /tent|dry/i.test(site.site_type || '')
+  ? 'tent-dry'
+  : /water/i.test(site.site_type || '')
+    ? 'water-electric'
+    : 'full-hookup';
+const bookNudge = fireflyNudge({ hookup: siteHookup, siteCode: site.site_number });
 
 // Meta
 const title = `Site ${site.site_number} — Loop ${site.loop} | Crooked River Ranch RV Park`;
@@ -150,25 +156,27 @@ const hasPhotos = photos.length > 0;
 
         <div style="margin-top:1.5rem;">
           {isBookable ? (
-            <a
-              class="btn-p"
-              href={bookUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style="display:block;text-align:center;"
-            >Book this site →</a>
+            <div>
+              <p class="firefly-nudge">{bookNudge}</p>
+              <a
+                class="btn-p"
+                href={bookUrl}
+                data-firefly-nudge={bookNudge}
+                style="display:block;text-align:center;"
+              >Book on Firefly</a>
+            </div>
           ) : site.status === 'staff_only' ? (
             <div>
               <a class="btn-p" href="tel:5419231441" style="display:block;text-align:center;">
                 Call 541-923-1441
               </a>
               <p style="font-size:.78rem;color:var(--muted);margin-top:.6rem;text-align:center;">
-                This site is blocked from online self-booking. Please call the park office.
+                This site is booked through the RV park office. Call 541-923-1441.
               </p>
             </div>
           ) : (
             <div style="padding:.9rem 1rem;background:var(--sand);border:1px solid rgba(0,0,0,.08);border-radius:3px;font-size:.85rem;color:var(--muted);text-align:center;">
-              Not currently available for booking.
+              This site is not open for online booking. Call the RV park office.
             </div>
           )}
         </div>

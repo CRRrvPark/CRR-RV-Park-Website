@@ -107,7 +107,23 @@
       window.crrTrack(event, { event_href: href });
     }
 
+    function closestCta(node) {
+      while (node && node !== document) {
+        if ((node.tagName === 'A' || node.tagName === 'BUTTON') && node.getAttribute('data-cta')) {
+          return node;
+        }
+        node = node.parentNode;
+      }
+      return null;
+    }
+
     document.addEventListener('click', function (ev) {
+      var cta = closestCta(ev.target);
+      if (cta) {
+        window.crrTrack(cta.getAttribute('data-cta'), {
+          event_href: cta.getAttribute('href') || undefined,
+        });
+      }
       var target = ev.target;
       while (target && target !== document) {
         if (target.tagName === 'A') {

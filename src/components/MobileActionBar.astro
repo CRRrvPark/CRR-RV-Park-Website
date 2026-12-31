@@ -1,0 +1,11 @@
+---
+/**
+ * Sticky phone action bar. Hidden on tablet/desktop. Book still
+ * goes through the Firefly handoff overlay because it is a reserve URL.
+ */
+import { FIREFLY_RESERVE_URL, PHONE_DISPLAY, PHONE_TEL } from '@lib/site';
+---
+<div class="mobile-action-bar" role="region" aria-label="Book or call the RV park">
+  <a href={FIREFLY_RESERVE_URL} class="btn-p" data-cta="mobile_book">Book</a>
+  <a href={PHONE_TEL} class="btn-call" data-cta="mobile_call">Call {PHONE_DISPLAY}</a>
+</div>

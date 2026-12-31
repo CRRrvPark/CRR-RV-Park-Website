@@ -44,5 +44,8 @@ describe('gazebo rental public copy', () => {
     assert.match(llms, /gazebo/i);
     assert.match(llms, /\$25/);
     assert.match(llms, /\$50/);
+    assert.match(llms, /Camp store is in the RV park office lobby/);
+    assert.match(llms, /half a mile up the road/);
+    assert.match(llms, /does not sell propane/);
   });
 });

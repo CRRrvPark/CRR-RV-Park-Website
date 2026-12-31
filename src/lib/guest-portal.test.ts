@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  clientIp,
   createRateLimiter,
   formatFeedbackEmail,
   formatRequestEmail,
@@ -227,6 +228,64 @@ describe('guest portal review integrity and address', () => {
     assert.match(sw, /PRECACHE/);
     assert.match(sw, /\/guest/);
     assert.match(sw, /firefly/);
+    assert.match(sw, /pathname\.startsWith\('\/api\/'\)/);
+  });
+
+  it('scopes the guest PWA to /guest and keeps marketing pages off that manifest', () => {
+    const manifest = JSON.parse(read('public/manifest.webmanifest')) as {
+      name: string;
+      short_name: string;
+      start_url: string;
+      scope: string;
+      display: string;
+      icons: Array<{ src: string; sizes: string; purpose?: string }>;
+    };
+    assert.equal(manifest.name, 'Crooked River Ranch RV Park');
+    assert.equal(manifest.short_name, 'CRR RV Park');
+    assert.equal(manifest.start_url, '/guest');
+    assert.equal(manifest.scope, '/guest');
+    assert.equal(manifest.display, 'standalone');
+    assert.equal(manifest.icons.some((icon) => icon.sizes === '192x192' && icon.purpose !== 'maskable'), true);
+    assert.equal(manifest.icons.some((icon) => icon.sizes === '512x512' && icon.purpose !== 'maskable'), true);
+    assert.equal(manifest.icons.some((icon) => icon.purpose === 'maskable'), true);
+
+    const guestBase = read('src/layouts/GuestBase.astro');
+    assert.match(guestBase, /rel="manifest" href="\/manifest\.webmanifest"/);
+    assert.match(guestBase, /apple-touch-icon/);
+    assert.match(guestBase, /apple-mobile-web-app-capable/);
+
+    const headMeta = read('src/components/HeadMeta.astro');
+    assert.equal(headMeta.includes('/manifest.webmanifest'), false);
+    assert.match(headMeta, /rel="manifest" href="\/site\.webmanifest"/);
+
+    const guestApp = read('src/components/react/guest/GuestApp.tsx');
+    assert.match(guestApp, /register\('\/sw\.js', \{ scope: '\/guest' \}\)/);
+    assert.match(guestApp, /How to install|InstallBanner/);
+
+    const install = read('src/components/react/guest/InstallBanner.tsx');
+    assert.match(install, /How to install/);
+    assert.match(install, /Add to Home Screen/);
+    assert.match(install, /Install app/);
+    assert.match(install, /crookedriverranchrv.com\/guest/);
+    assert.match(install, /isStandaloneDisplay/);
+    assert.match(install, /aria-modal="true"/);
+  });
+
+  it('uses the Netlify client IP and ignores spoofable forwarded headers', () => {
+    const spoofed = new Request('https://preview.example/api/guest/reservation-lookup', {
+      headers: {
+        'x-forwarded-for': '198.51.100.10',
+        'x-real-ip': '198.51.100.11',
+      },
+    });
+    assert.equal(clientIp(spoofed), 'unknown');
+    const netlify = new Request('https://preview.example/api/guest/policies/sign', {
+      headers: {
+        'x-nf-client-connection-ip': '203.0.113.50',
+        'x-forwarded-for': '198.51.100.10',
+      },
+    });
+    assert.equal(clientIp(netlify), '203.0.113.50');
   });
 
   it('opens Guest Portal Firefly links outside the PWA shell', () => {
@@ -234,9 +293,9 @@ describe('guest portal review integrity and address', () => {
     assert.match(home, /FIREFLY_GUEST_PORTAL_URL/);
     assert.match(home, /FIREFLY_RESERVE_URL/);
     assert.match(home, /Manage your stay/);
-    assert.match(home, /Book or extend a reservation/);
+    assert.match(home, /Book or extend on Firefly/);
     const stay = home.slice(home.indexOf('href={FIREFLY_GUEST_PORTAL_URL}'), home.indexOf('Manage your stay'));
-    const book = home.slice(home.indexOf('href={FIREFLY_RESERVE_URL}'), home.indexOf('Book or extend a reservation'));
+    const book = home.slice(home.indexOf('href={FIREFLY_RESERVE_URL}'), home.indexOf('Book or extend on Firefly'));
     assert.match(stay, /target="_blank"/);
     assert.match(stay, /rel="noopener noreferrer"/);
     assert.match(book, /target="_blank"/);

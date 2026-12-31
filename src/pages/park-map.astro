@@ -1,96 +1,16 @@
 ---
 /**
- * /park-map — clickable map of the 109 RV sites.
- *
- * Pulls ParkSite rows from Supabase and renders them as pins overlaid on
- * an admin-uploaded park map image. Clicking a pin opens the site detail
- * modal with specs + a "Book this site" button that deep-links to Firefly
- * (if firefly_deep_link is set) or to Firefly's generic booking page.
+ * /park-map — explore the RV park layout, then book on Firefly.
+ * Firefly asks for the site, dates, and unit type on its own form.
  */
-export const prerender = false;
+export const prerender = true;
 
 import Base from '@layouts/Base.astro';
-import { getParkSites } from '@lib/area-guide';
-import { ParkSiteMap } from '@components/react/ParkSiteMap.tsx';
-import ParkMapPolygons from '@components/ParkMapPolygons.astro';
-import { serverClient } from '@lib/supabase';
-import { isRouteHidden } from '@lib/site-visibility';
-import { applyPublicCache, breadcrumbList, canonicalize, mapWebPageSchema, PHONE_DISPLAY, PHONE_TEL } from '@lib/site';
-
-if (await isRouteHidden(Astro.url.pathname)) {
-  return new Response('Not Found', { status: 404 });
-}
-
-applyPublicCache(Astro.response.headers, 60);
-
-const sites = await getParkSites();
-
-// ── V4 polygon map activation ───────────────────────────────────────────
-// New flow: if an active park_maps row exists AND at least one site has a
-// map_polygon stored, render the server-side SVG polygon overlay
-// (ParkMapPolygons.astro). Otherwise fall back to the pre-existing
-// pin-based React component. Ensures guests see the pin map today and
-// automatically get upgraded to the polygon map once the admin uploads
-// a base image + editor places the first polygon.
-let activeParkMap:
-  | { id: string; slug: string; title: string; image_url: string; natural_width: number; natural_height: number }
-  | null = null;
-try {
-  const sb = serverClient();
-  const { data } = await sb
-    .from('park_maps')
-    .select('id, slug, title, image_url, natural_width, natural_height')
-    .eq('is_active', true)
-    .order('priority', { ascending: false })
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (data) activeParkMap = data as unknown as typeof activeParkMap;
-} catch { /* fall through to pin fallback */ }
-
-const polygonSites = sites.filter(
-  (s) => Array.isArray(s.map_polygon) && (s.map_polygon as unknown[]).length > 0 && s.is_published !== false,
-);
-const usePolygonMap = Boolean(activeParkMap) && polygonSites.length > 0;
-
-// Legacy pin-mode map image — only read when we're falling back.
-let mapImageUrl: string | null = null;
-if (!usePolygonMap) {
-  try {
-    const sb = serverClient();
-    const { data } = await sb
-      .from('pages')
-      .select('meta_description')
-      .eq('slug', '__park_map_config')
-      .maybeSingle();
-    if (data?.meta_description?.startsWith('map_image_url=')) {
-      mapImageUrl = data.meta_description.slice('map_image_url='.length).trim() || null;
-    }
-  } catch {}
-}
-
-// Normalize rows to the shape ParkSiteMap expects (strip fields it doesn't need)
-const clientSites = sites.map((s) => ({
-  id: s.id,
-  site_number: s.site_number,
-  loop: s.loop,
-  length_feet: s.length_feet,
-  width_feet: s.width_feet,
-  pull_through: s.pull_through,
-  amp_service: s.amp_service,
-  site_type: s.site_type,
-  nightly_rate: s.nightly_rate,
-  hero_image_url: s.hero_image_url,
-  description: s.description,
-  features: s.features,
-  map_position_x: s.map_position_x,
-  map_position_y: s.map_position_y,
-  firefly_deep_link: s.firefly_deep_link,
-  is_available: s.is_available,
-}));
+import parkMap from '../data/park-map-sites.json';
+import { breadcrumbList, canonicalize, FIREFLY_RESERVE_URL, mapWebPageSchema, PHONE_DISPLAY, PHONE_TEL } from '@lib/site';
 
 const title = 'RV Park Site Map | Crooked River Ranch RV Park, Terrebonne';
-const description = 'Interactive map of 109 RV sites at Crooked River Ranch RV Park in Terrebonne, Oregon. See dimensions, amp service, rates, and book a site directly.';
+const description = 'Map of sites at Crooked River Ranch RV Park in Terrebonne, Oregon. See site type, size, and hookups, then book on Firefly.';
 const canonical = canonicalize('/park-map');
 
 const schemas = [
@@ -104,40 +24,99 @@ const schemas = [
     url: canonical,
   }),
 ];
+
+const sitesJson = JSON.stringify(parkMap.sites).replace(/</g, '\\u003c');
 ---
 <Base title={title} description={description} canonical={canonical} schemas={schemas}>
+  <link rel="stylesheet" href="/styles/live-park-map.css?v=7" />
   <section class="page-hero compact">
     <div class="hero-bg" style="background:linear-gradient(135deg,#2c1810 0%,#4a2e1a 100%);"></div>
     <div class="hero-overlay"></div>
-    <div class="hero-content" style="text-align:center;">
-      <div class="hero-eyebrow">Pick your site</div>
-      <h1 class="hero-hl">Crooked River Ranch<br /><em>park map.</em></h1>
-      <p class="hero-sub">109 sites across four loops. Click any pin for specs, rate, and a direct link to book.</p>
+    <div class="hero-content hero-content-center">
+      <div class="hero-eyebrow">Crooked River Ranch RV Park</div>
+      <h1 class="hero-hl">RV park<br /><em>site map.</em></h1>
+      <p class="hero-sub">Tap a site to see the type, size, and hookups. Booking happens on Firefly.</p>
     </div>
   </section>
 
-  <section style="padding:3rem 3rem 4rem;">
-    <div class="container">
-      {sites.length === 0 ? (
-        <div style="padding:3rem;background:var(--sand);border:1px dashed var(--rust);border-radius:4px;text-align:center;color:var(--muted);">
-          Park sites not configured yet. Admins can set them up at <code>/admin/site-map</code>.
+  <section class="lpm-page">
+    <div class="container lpm-shell">
+      <div class="lpm-intro">
+        <h2 class="st">Find a site, then book it on Firefly.</h2>
+        <p class="section-body">This map is the RV park layout. It does not show which sites are open. The RV park lists 109 sites; this map draws every published polygon, including four office-only sites. Firefly is where you pick dates and finish the reservation.</p>
+      </div>
+
+      <p class="lpm-show-note">Show sites by the details below. This only changes which sites are drawn. It does not check which sites are open.</p>
+      <form class="lpm-filters" id="lpm-filters">
+        <label>Show: RV length that fits
+          <select id="lpm-length" name="length">
+            <option value="">Any length</option>
+            <option value="25">25 ft</option>
+            <option value="30">30 ft</option>
+            <option value="35">35 ft</option>
+            <option value="40">40 ft</option>
+            <option value="45">45 ft</option>
+            <option value="55">55 ft</option>
+            <option value="65">65 ft</option>
+          </select>
+        </label>
+        <label>Show: hookup
+          <select id="lpm-hookup" name="hookup">
+            <option value="all">All sites</option>
+            <option value="full-hookup">Full hookup sites</option>
+            <option value="water-electric">Water &amp; electric sites</option>
+            <option value="tent-dry">Tent sites</option>
+          </select>
+        </label>
+        <label class="lpm-toggle">
+          <input id="lpm-pull" name="pull" type="checkbox" />
+          Show: pull-through sites
+        </label>
+      </form>
+
+      <div class="lpm-toolbar">
+        <p class="lpm-count" id="lpm-count">Loading sites…</p>
+        <ul class="lpm-legend" aria-label="Map legend">
+          <li><span class="lpm-swatch lpm-swatch-open"></span>Shown</li>
+          <li><span class="lpm-swatch lpm-swatch-office"></span>Call the office</li>
+          <li><span class="lpm-swatch lpm-swatch-filtered"></span>Hidden in this view</li>
+          <li><span class="lpm-swatch lpm-swatch-selected"></span>Selected</li>
+        </ul>
+      </div>
+
+      <div class="lpm-stage">
+        <div class="lpm-map" id="lpm-map">
+          <img
+            src={parkMap.mapImage}
+            alt="Map of Crooked River Ranch RV Park"
+            width="1200"
+            height="928"
+            decoding="async"
+          />
+          <svg id="lpm-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Interactive RV park site map"></svg>
+          <div class="lpm-tooltip" id="lpm-tooltip" hidden></div>
         </div>
-      ) : usePolygonMap && activeParkMap ? (
-        <ParkMapPolygons parkMap={activeParkMap} sites={polygonSites as any} />
-      ) : (
-        <ParkSiteMap client:load sites={clientSites} mapImageUrl={mapImageUrl} />
-      )}
+
+        <aside class="lpm-drawer" id="lpm-drawer" hidden>
+          <button type="button" class="lpm-close" id="lpm-close" aria-label="Close site details">Close</button>
+          <div id="lpm-drawer-body"></div>
+        </aside>
+      </div>
     </div>
   </section>
 
-  <section style="padding:3rem;background:var(--sand);text-align:center;">
-    <div class="container" style="max-width:720px;">
+  <section class="lpm-help">
+    <div class="container">
       <h2 class="st">Not sure which site?</h2>
-      <p class="section-body" style="margin:1rem 0 2rem;">
-        Call us at <a href={PHONE_TEL} style="color:var(--rust);">{PHONE_DISPLAY}</a>
-        and we'll walk you through the options. Or <a href="/book-now#contact-form" style="color:var(--rust);">send us a message</a>
+      <p class="section-body">
+        Call the RV park at <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
+        and we’ll walk you through the options. Or <a href="/book-now#contact-form">send us a message</a>
         with your rig details.
       </p>
     </div>
   </section>
+
+  <script type="application/json" id="lpm-sites" set:html={sitesJson}></script>
+  <p id="lpm-firefly-url" hidden>{FIREFLY_RESERVE_URL}</p>
+  <script type="module" src="/scripts/live-park-map.js?v=6"></script>
 </Base>

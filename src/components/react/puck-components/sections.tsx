@@ -570,6 +570,7 @@ export const CardGridSection: ComponentConfig = {
                 {c.icon && !c.image && <span className="am-icon">{c.icon}</span>}
                 {c.name && <div className="am-name">{c.name}</div>}
                 {c.desc && <div className="am-desc">{c.desc}</div>}
+                {c.note && <div className="am-note">{c.note}</div>}
               </div>
             ))}
           </div>
@@ -1270,11 +1271,12 @@ export const AmenityGridSection: ComponentConfig = {
       type: 'array',
       label: 'Amenities',
       getItemSummary: (item: any, i?: number) => item?.name || `Amenity ${((i ?? 0) + 1)}`,
-      defaultItemProps: { icon: '', name: 'New amenity', desc: '' },
+      defaultItemProps: { icon: '', name: 'New amenity', desc: '', note: '' },
       arrayFields: {
         icon: { type: 'text', label: 'Icon (emoji)' },
         name: { type: 'text', label: 'Name' },
         desc: { type: 'text', label: 'Description' },
+        note: { type: 'text', label: 'Small note' },
       },
     },
   },
@@ -1304,6 +1306,10 @@ export const AmenityGridSection: ComponentConfig = {
                 {c.icon && <span className="am-icon">{c.icon}</span>}
                 {c.name && <div className="am-name">{c.name}</div>}
                 {c.desc && <div className="am-desc">{c.desc}</div>}
+                {c.note && <div className="am-note">{c.note}</div>}
+                {c.moreHref && c.moreLabel && (
+                  <a className="am-more" href={c.moreHref}>{c.moreLabel}</a>
+                )}
               </div>
             ))}
           </div>

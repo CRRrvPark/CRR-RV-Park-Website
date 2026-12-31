@@ -17,11 +17,13 @@
 ---
 <div id="crr-firefly-handoff" class="firefly-handoff" hidden aria-hidden="true" role="status">
   <div class="firefly-handoff-card">
-    <img src="/brand/crr-logo-light.png" alt="" width="96" height="81" />
+    <img src="/brand/crr-logo-light.png" alt="" width="96" height="81" loading="lazy" />
     <p class="firefly-handoff-kicker">Crooked River Ranch RV Park</p>
     <p class="firefly-handoff-title">Continuing to Firefly Reservations</p>
-    <p class="firefly-handoff-copy">Live availability for this park. You’ll finish booking on Firefly’s site.</p>
-    <a id="crr-firefly-handoff-back" class="firefly-handoff-back" href="/">Back to Park Site</a>
+    <p class="firefly-handoff-copy" id="crr-firefly-handoff-copy">You’ll finish booking on Firefly’s site.</p>
+    <p class="firefly-handoff-nudge" id="crr-firefly-handoff-nudge" hidden></p>
+    <a id="crr-firefly-handoff-continue" class="firefly-handoff-continue" href="https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK" hidden>Continue to Firefly</a>
+    <a id="crr-firefly-handoff-back" class="firefly-handoff-back" href="/">Back to RV Park Site</a>
   </div>
 </div>
 
@@ -30,8 +32,13 @@
     var overlay = document.getElementById('crr-firefly-handoff');
     if (!overlay) return;
     var backLink = document.getElementById('crr-firefly-handoff-back');
+    var continueLink = document.getElementById('crr-firefly-handoff-continue');
+    var copyEl = document.getElementById('crr-firefly-handoff-copy');
+    var nudgeEl = document.getElementById('crr-firefly-handoff-nudge');
     var pendingTimer = null;
     var redirectStarted = false;
+    var pendingLink = null;
+    var defaultCopy = copyEl ? copyEl.textContent : '';
 
     function isGuestPath() {
       var path = window.location.pathname || '';
@@ -57,22 +64,42 @@
       overlay.setAttribute('aria-hidden', 'true');
       document.documentElement.classList.remove('firefly-leaving');
       redirectStarted = false;
+      pendingLink = null;
       if (pendingTimer) {
         window.clearTimeout(pendingTimer);
         pendingTimer = null;
       }
+      if (nudgeEl) {
+        nudgeEl.hidden = true;
+        nudgeEl.textContent = '';
+      }
+      if (continueLink) continueLink.hidden = true;
+      if (copyEl) copyEl.textContent = defaultCopy;
     }
 
-    function showOverlay() {
+    function showOverlay(nudge) {
       overlay.hidden = false;
       overlay.setAttribute('aria-hidden', 'false');
       document.documentElement.classList.add('firefly-leaving');
+      if (nudge && nudgeEl) {
+        nudgeEl.hidden = false;
+        nudgeEl.textContent = nudge;
+        if (copyEl) copyEl.textContent = 'Read this before you continue.';
+        if (continueLink) continueLink.hidden = false;
+      } else {
+        if (nudgeEl) {
+          nudgeEl.hidden = true;
+          nudgeEl.textContent = '';
+        }
+        if (continueLink) continueLink.hidden = true;
+        if (copyEl) copyEl.textContent = defaultCopy;
+      }
     }
 
     function syncBackLink() {
       if (!backLink) return;
       backLink.setAttribute('href', returnUrl());
-      backLink.textContent = isGuestPath() ? 'Back to Guest Portal' : 'Back to Park Site';
+      backLink.textContent = isGuestPath() ? 'Back to Guest Portal' : 'Back to RV Park Site';
     }
 
     function isReserveUrl(href) {
@@ -121,6 +148,16 @@
       });
     }
 
+    if (continueLink) {
+      continueLink.addEventListener('click', function (ev) {
+        if (!pendingLink) return;
+        ev.preventDefault();
+        redirectStarted = true;
+        // Read href now — GTM may have written _gl on mousedown/click.
+        window.location.href = pendingLink.href;
+      });
+    }
+
     document.addEventListener('click', function (ev) {
       if (ev.defaultPrevented) return;
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button === 1) return;
@@ -131,11 +168,15 @@
         node = node.parentNode;
       }
       if (!link) return;
+      if (link.id === 'crr-firefly-handoff-continue') return;
       if (!isReserveUrl(link.href)) return;
       if (shouldSkipOverlay(link)) return;
       ev.preventDefault();
-      showOverlay();
+      var nudge = link.getAttribute('data-firefly-nudge') || '';
+      pendingLink = link;
+      showOverlay(nudge);
       redirectStarted = true;
+      if (nudge) return;
       pendingTimer = window.setTimeout(function () {
         pendingTimer = null;
         // Read href now — GTM may have written _gl on mousedown/click.

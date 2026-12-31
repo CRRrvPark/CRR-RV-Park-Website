@@ -118,7 +118,7 @@ on conflict (slug) do nothing;
 
 insert into things_to_do (slug, title, summary, category, personas, location_name, distance_from_park, icon, display_order) values
   -- Families with Kids (1-10)
-  ('swim-rv-pool',                  'Swim in the seasonal saltwater pool',            'Right at the RV park — families cool off all summer.',                   'families',       '{families,rvers}',         'Crooked River Ranch RV Park',  'On-property',       '🏊', 1),
+  ('swim-rv-pool',                  'Swim in the seasonal swimming pool',            'Right at the RV park — families cool off all summer.',                   'families',       '{families,rvers}',         'Crooked River Ranch RV Park',  'On-property',       '🏊', 1),
   ('steelhead-swim',                'Jump into the Steelhead Falls swimming hole',    'The natural pool at the base of Steelhead Falls is a summer favorite.',  'families',       '{families,active}',        'Steelhead Falls',              '20 min drive',      '🏞', 2),
   ('cove-palisades-pontoon',        'Rent a pontoon boat at Cove Palisades',          'Family day on Lake Billy Chinook.',                                      'families',       '{families,active}',        'Cove Palisades State Park',    '35 min drive',      '⛵', 3),
   ('crescent-moon-alpacas',         'Feed alpacas at Crescent Moon Ranch',            'Friendly alpacas just down the road.',                                   'families',       '{families}',               'Crescent Moon Ranch',          '15 min drive',      '🦙', 4),

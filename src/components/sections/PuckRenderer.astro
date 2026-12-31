@@ -20,6 +20,8 @@ import { migratePuckData } from '@lib/puck-data-migrate';
 import { fixPublicCopyDeep } from '@lib/public-copy-fixes';
 import { getRegionMapPins, REGION_PIN_CATEGORIES, type RegionPin } from '@lib/area-guide';
 import RegionMap from '@components/RegionMap.astro';
+import GazeboRental from '@components/GazeboRental.astro';
+import CampStore from '@components/CampStore.astro';
 import { FIREFLY_RESERVE_URL, PHONE_DISPLAY, PHONE_TEL } from '@lib/site';
 import { pageSeo } from '@lib/seo-copy';
 
@@ -459,10 +461,11 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
         const hasCtaAtoms = zoneCtas.length > 0;
         const hasFlatCtas = !!(p.ctaPrimaryLabel || p.ctaSecondaryLabel);
         const injectBookNow = pageSlug === 'book-now' && !hasCtaAtoms && !hasFlatCtas;
-        const bookNowCtas = `<a class="btn-p" href="${FIREFLY_RESERVE_URL}">Reserve Your Site</a><a class="btn-g" href="${PHONE_TEL}">${PHONE_DISPLAY}</a>`;
+        const bookNowCtas = `<a class="btn-p" href="${FIREFLY_RESERVE_URL}">Book on Firefly</a><a class="btn-g" href="${PHONE_TEL}">${PHONE_DISPLAY}</a>`;
         const bookNowMeta = '<p class="hero-book-meta">From $62/night full hookup · Tent from $36 · Monthly $850 · Call the office</p>';
 
         return (
+        <>
           <section class="page-hero full" {...sectionAttrs(p)}>
             <div class="hero-bg">
               <picture>
@@ -510,6 +513,13 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
               )}
             </div>
           </section>
+          {pageSlug === 'amenities' && (
+            <>
+              <GazeboRental />
+              <CampStore />
+            </>
+          )}
+        </>
         );
       }
 
@@ -638,6 +648,18 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
       /* ── CardGridSection ── */
       if (item.type === 'CardGridSection') {
         const cards: any[] = safeJson(p.cards, []);
+        if (
+          pageSlug === 'index' &&
+          cards.some((c: any) => /swimming pool|golf course|free wi-fi/i.test(String(c?.name || ''))) &&
+          !cards.some((c: any) => c?.href === '/amenities#gazebo' || /gazebo/i.test(String(c?.name || '')))
+        ) {
+          cards.push({
+            icon: '🏡',
+            name: 'Gazebo Rental',
+            desc: 'Rent for 4 hours ($25) or 8 hours ($50). You do not need to be staying in the park.',
+            href: '/amenities#gazebo',
+          });
+        }
         const cgChrome = getZone(puckData, p.id, 'section-chrome');
         return (
           <section {...sectionAttrs(p, 'padding:6.5rem 3rem')}>
@@ -660,6 +682,10 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
                       {c.icon && <span class="am-icon">{c.icon}</span>}
                       {c.name && <div class="am-name">{c.name}</div>}
                       {c.desc && <div class="am-desc">{c.desc}</div>}
+                      {c.note && <div class="am-note">{c.note}</div>}
+                      {c.moreHref && c.moreLabel && (
+                        <a class="am-more" href={c.moreHref}>{c.moreLabel}</a>
+                      )}
                     </>
                   );
                   const ext = typeof c.href === 'string' && c.href.startsWith('http');
@@ -997,16 +1023,16 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
                   </div>
                   <div class="fr">
                     <div class="fg">
-                      <label for={`${idp}_arrival`}>Arrival Date</label>
+                      <label for={`${idp}_arrival`}>Arrival date for your message</label>
                       <input id={`${idp}_arrival`} type="date" name="arrival_date" />
                     </div>
                     <div class="fg">
-                      <label for={`${idp}_departure`}>Departure Date</label>
+                      <label for={`${idp}_departure`}>Departure date for your message</label>
                       <input id={`${idp}_departure`} type="date" name="departure_date" />
                     </div>
                   </div>
                   <div class="fg">
-                    <label for={`${idp}_rig`}>RV Type / Rig Size (optional)</label>
+                    <label for={`${idp}_rig`}>RV type or rig size, if you want the office to know</label>
                     <input id={`${idp}_rig`} type="text" name="rig_size" maxlength="120" placeholder="e.g., Class C 32ft, Travel Trailer 24ft" />
                   </div>
                   <div class="fg">
@@ -1014,7 +1040,7 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
                     <textarea id={`${idp}_message`} name="message" rows="5" maxlength="2000" />
                   </div>
                   <button class="btn-sub" type="submit">{fSubmit}</button>
-                  <p class="form-disc">{fDisclaimer}</p>
+                  <p class="form-disc">This form sends a message to the office. It does not check which sites are open. {fDisclaimer}</p>
                 </form>
               </div>
             </div>
@@ -1096,6 +1122,17 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
       /* ── AmenityGridSection ── */
       if (item.type === 'AmenityGridSection') {
         const cards: any[] = safeJson(p.cards, []);
+        if (
+          pageSlug === 'index' &&
+          !cards.some((c: any) => c?.href === '/amenities#gazebo' || /gazebo/i.test(String(c?.name || '')))
+        ) {
+          cards.push({
+            icon: '🏡',
+            name: 'Gazebo Rental',
+            desc: 'Rent for 4 hours ($25) or 8 hours ($50). You do not need to be staying in the park.',
+            href: '/amenities#gazebo',
+          });
+        }
         const agChrome = getZone(puckData, p.id, 'section-chrome');
         return (
           <section {...sectionAttrs(p, 'padding:6.5rem 3rem')}>
@@ -1118,6 +1155,10 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
                       {c.icon && <span class="am-icon">{c.icon}</span>}
                       {c.name && <div class="am-name">{c.name}</div>}
                       {c.desc && <div class="am-desc">{c.desc}</div>}
+                      {c.note && <div class="am-note">{c.note}</div>}
+                      {c.moreHref && c.moreLabel && (
+                        <a class="am-more" href={c.moreHref}>{c.moreLabel}</a>
+                      )}
                     </>
                   );
                   const ext = typeof c.href === 'string' && c.href.startsWith('http');

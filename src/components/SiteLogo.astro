@@ -3,17 +3,22 @@
  * Official Crooked River Ranch mark (faithful vector of the manager's
  * CRRLOGO art) plus an RV Park qualifier so this reads as the park
  * inside the Ranch — not a restyle of the hat, sun, or wordmark.
+ *
+ * tone="dark" uses the charcoal logo on light chrome (nav).
+ * tone="light" uses the cream logo on dark chrome (footer).
  */
 export interface Props {
   variant?: 'nav' | 'footer';
+  tone?: 'light' | 'dark';
 }
 
-const { variant = 'nav' } = Astro.props;
+const { variant = 'nav', tone = variant === 'footer' ? 'light' : 'dark' } = Astro.props;
+const src = tone === 'light' ? '/brand/crr-logo-light.svg' : '/brand/crr-logo.svg';
 ---
-<a href="/" class={`site-logo site-logo-${variant}`}>
+<a href="/" class={`site-logo site-logo-${variant} site-logo-${tone}`}>
   <img
     class="site-logo-mark"
-    src="/brand/crr-logo-light.svg"
+    src={src}
     alt=""
     width="683"
     height="578"

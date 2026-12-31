@@ -14,15 +14,21 @@ function read(rel: string) {
 }
 
 describe('brand-defense SEO upgrades', () => {
-  it('keeps the owner address and the nine existing sameAs URLs', () => {
+  it('keeps the owner address and updates Facebook and Instagram sameAs URLs', () => {
     const site = read('src/lib/site.ts');
+    const footer = read('src/components/Footer.astro');
+    const llms = read('public/llms.txt');
     assert.match(site, /export const STREET_ADDRESS = '14875 Hays Rd'/);
     assert.match(site, /PARK_SAME_AS = \[/);
-    assert.match(site, /https:\/\/www\.facebook\.com\/CRRanch/);
-    assert.equal(site.includes('instagram.com'), false);
+    assert.match(site, /https:\/\/www\.facebook\.com\/crr\.rvpark/);
+    assert.match(site, /https:\/\/www\.instagram\.com\/crookedriverranch\//);
+    assert.equal(site.includes('facebook.com/CRRanch'), false);
+    assert.match(footer, /INSTAGRAM_URL/);
+    assert.match(llms, /https:\/\/www\.facebook\.com\/crr\.rvpark/);
+    assert.match(llms, /https:\/\/www\.instagram\.com\/crookedriverranch\//);
     const sameAsBlock = site.slice(site.indexOf('export const PARK_SAME_AS'), site.indexOf('export const CAMPGROUND_DESCRIPTION'));
     const urls = sameAsBlock.match(/https?:\/\/[^'"\s]+|[A-Z_]+_URL/g) ?? [];
-    assert.equal(urls.length, 9);
+    assert.equal(urls.length, 10);
   });
 
   it('adds homepage Organization alternateName without changing /guest', () => {

@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { fixPublicCopy, fixPublicCopyDeep } from './public-copy-fixes.ts';
+import {
+  CAMP_STORE_CARD_DESC,
+  CAMP_STORE_CARD_LINK_HREF,
+  CAMP_STORE_CARD_LINK_LABEL,
+  CAMP_STORE_CARD_NAME,
+  CAMP_STORE_CARD_NOTE,
+  CAMP_STORE_FULL_DESC,
+  fixPublicCopy,
+  fixPublicCopyDeep,
+} from './public-copy-fixes.ts';
 
 const STALE_CLIMBER =
   "The park sits on a bend in the Crooked River, with crags rising directly above the water. The rock is welcoming — large holds, positive placements, crimpy sections to sloppy depending on the formation. If you're a climber, Smith Rock is the main reason to be here.";
@@ -59,6 +68,17 @@ describe('area guide CMS copy fixes', () => {
     assert.equal(out.includes('<p>'), false);
   });
 
+  it('rewrites leftover Facebook CRRanch URLs to the confirmed park page', () => {
+    assert.equal(
+      fixPublicCopy('https://www.facebook.com/CRRanch'),
+      'https://www.facebook.com/crr.rvpark',
+    );
+    assert.equal(
+      fixPublicCopy('https://facebook.com/crranch/'),
+      'https://www.facebook.com/crr.rvpark',
+    );
+  });
+
   it('adds monthly-stay links on the homepage extend section and winter area-guide copy', () => {
     const home = fixPublicCopy('<h2 class="st">Guests who <em>extend their stay.</em></h2>');
     assert.match(home, /href="\/extended-stays">monthly stays<\/a>/);
@@ -91,5 +111,150 @@ describe('area guide CMS copy fixes', () => {
     assert.match(code, /Smith Rock State Park/);
     assert.match(code, /Phil's Trail/);
     assert.match(code, /Bend Ale Trail/);
+  });
+});
+
+describe('retired saltwater pool copy', () => {
+  it('rewrites saltwater / salt-water / salt water pool phrasing to swimming pool', () => {
+    assert.equal(fixPublicCopy('cool off in the saltwater pool'), 'cool off in the swimming pool');
+    assert.equal(fixPublicCopy('cool off in the salt-water pool'), 'cool off in the swimming pool');
+    assert.equal(fixPublicCopy('cool off in the salt water pool'), 'cool off in the swimming pool');
+    assert.equal(fixPublicCopy('Saltwater Pool'), 'Swimming Pool');
+    assert.equal(fixPublicCopy('Saltwater pool (seasonal)'), 'Swimming pool (seasonal)');
+  });
+
+  it('keeps an existing seasonal qualifier instead of doubling it', () => {
+    assert.equal(
+      fixPublicCopy('Seasonal saltwater pool (May through September).'),
+      'Seasonal swimming pool (May through September).',
+    );
+    assert.equal(
+      fixPublicCopy('Swim in the seasonal saltwater pool'),
+      'Swim in the seasonal swimming pool',
+    );
+    assert.equal(fixPublicCopy('seasonal seasonal swimming pool'), 'seasonal swimming pool');
+  });
+
+  it('collapses saltwater swimming pool without leaving a double swimming', () => {
+    assert.equal(fixPublicCopy('Saltwater Swimming Pool'), 'Swimming Pool');
+    assert.equal(
+      fixPublicCopy('walk to the saltwater swimming pool'),
+      'walk to the swimming pool',
+    );
+    assert.equal(fixPublicCopy('swimming swimming pool'), 'swimming pool');
+  });
+
+  it('rewrites a leftover saltwater mention to swimming pool', () => {
+    assert.equal(fixPublicCopy('walk to the saltwater'), 'walk to the swimming pool');
+  });
+
+  it('rewrites amenity cards and JSON-LD names through fixPublicCopyDeep', () => {
+    const cms = {
+      cards: [{ name: 'Saltwater Pool', desc: 'Seasonal saltwater pool open for guests.' }],
+      amenityFeature: [{ name: 'Saltwater Swimming Pool', value: true }],
+    };
+    const out = fixPublicCopyDeep(cms);
+    assert.equal(out.cards[0].name, 'Swimming Pool');
+    assert.equal(out.cards[0].desc, 'Seasonal swimming pool open for guests.');
+    assert.equal(out.amenityFeature[0].name, 'Swimming Pool');
+    assert.equal(JSON.stringify(out).toLowerCase().includes('saltwater'), false);
+    assert.equal(JSON.stringify(out).toLowerCase().includes('salt-water'), false);
+    assert.equal(JSON.stringify(out).toLowerCase().includes('salt water'), false);
+  });
+});
+
+const STALE_TRADING_POST_NAME = 'Trading Post & Propane';
+const STALE_TRADING_POST_DESC =
+  'On-site shop for RV supplies and convenience items. Propane refill available. Hours posted at office.';
+
+describe('retired Trading Post / propane amenity card', () => {
+  it('rewrites the stale card title and body so park propane never renders', () => {
+    assert.equal(fixPublicCopy(STALE_TRADING_POST_NAME), CAMP_STORE_CARD_NAME);
+    assert.equal(fixPublicCopy(`🛒 ${STALE_TRADING_POST_NAME}`), CAMP_STORE_CARD_NAME);
+    assert.equal(fixPublicCopy('Trading Post &amp; Propane'), CAMP_STORE_CARD_NAME);
+    assert.equal(fixPublicCopy(STALE_TRADING_POST_DESC), CAMP_STORE_CARD_DESC);
+    assert.equal(fixPublicCopy(STALE_TRADING_POST_DESC).includes('Propane refill available'), false);
+    assert.equal(fixPublicCopy(STALE_TRADING_POST_DESC).includes('On-site shop'), false);
+  });
+
+  it('rewrites amenity cards from CMS objects and JSON strings, and adds the Trading Post note', () => {
+    const cms = {
+      cards: [
+        { icon: '🛒', name: STALE_TRADING_POST_NAME, desc: STALE_TRADING_POST_DESC },
+      ],
+    };
+    const out = fixPublicCopyDeep(cms);
+    assert.equal(out.cards[0].name, CAMP_STORE_CARD_NAME);
+    assert.equal(out.cards[0].desc, CAMP_STORE_CARD_DESC);
+    assert.equal(out.cards[0].moreHref, CAMP_STORE_CARD_LINK_HREF);
+    assert.equal(out.cards[0].moreLabel, CAMP_STORE_CARD_LINK_LABEL);
+    assert.equal(out.cards[0].note, undefined);
+    assert.equal(JSON.stringify(out).includes('Propane refill available'), false);
+    assert.equal(JSON.stringify(out).includes('Trading Post & Propane'), false);
+    assert.equal(JSON.stringify(out).includes(CAMP_STORE_FULL_DESC), false);
+
+    const jsonCards = JSON.stringify(cms.cards);
+    const rewrittenJson = JSON.parse(fixPublicCopyDeep(jsonCards));
+    assert.equal(rewrittenJson[0].name, CAMP_STORE_CARD_NAME);
+    assert.equal(rewrittenJson[0].desc, CAMP_STORE_CARD_DESC);
+    assert.equal(rewrittenJson[0].moreHref, CAMP_STORE_CARD_LINK_HREF);
+    assert.equal(rewrittenJson[0].note, undefined);
+  });
+
+  it('shortens the camp store card and drops the long Trading Post note from the grid', () => {
+    const seeded = {
+      icon: '🛒',
+      name: CAMP_STORE_CARD_NAME,
+      desc: CAMP_STORE_FULL_DESC,
+      note: CAMP_STORE_CARD_NOTE,
+    };
+    const out = fixPublicCopyDeep(seeded);
+    assert.equal(out.desc, CAMP_STORE_CARD_DESC);
+    assert.equal(out.moreHref, CAMP_STORE_CARD_LINK_HREF);
+    assert.equal(out.moreLabel, CAMP_STORE_CARD_LINK_LABEL);
+    assert.equal(out.note, undefined);
+    assert.equal(out.desc.includes('sewer hose connectors'), false);
+  });
+
+  it('keeps the full camp store paragraph available for the dedicated section', () => {
+    assert.match(CAMP_STORE_FULL_DESC, /Our little camp store is right in the RV Park office lobby/);
+    assert.match(CAMP_STORE_FULL_DESC, /we can't take store orders online yet/);
+    assert.equal(fixPublicCopy(CAMP_STORE_FULL_DESC), CAMP_STORE_FULL_DESC);
+    assert.equal(CAMP_STORE_CARD_DESC, 'Ice, ice cream, RV basics, and park souvenirs, right in the office lobby.');
+  });
+
+  it('rewrites JSON-LD amenityFeature names that claimed park propane or a park Trading Post', () => {
+    const schema = {
+      amenityFeature: [
+        { '@type': 'LocationFeatureSpecification', name: 'Trading Post & Propane', value: true },
+        { '@type': 'LocationFeatureSpecification', name: 'Propane Refill', value: true },
+        { '@type': 'LocationFeatureSpecification', name: 'Free Wi-Fi', value: true },
+      ],
+    };
+    const out = fixPublicCopyDeep(schema);
+    assert.equal(out.amenityFeature[0].name, CAMP_STORE_CARD_NAME);
+    assert.equal(out.amenityFeature[1].name, CAMP_STORE_CARD_NAME);
+    assert.equal(out.amenityFeature[2].name, 'Free Wi-Fi');
+  });
+
+  it('leaves propane BBQ and fire-pit policy copy unchanged', () => {
+    const policy =
+      'No wood or charcoal fires; BBQs must be propane or electric. Propane fire pits are permitted with flames not exceeding 4 inches.';
+    assert.equal(fixPublicCopy(policy), policy);
+  });
+
+  it('keeps the clarifying Trading Post note instead of treating it as a park amenity claim', () => {
+    assert.equal(fixPublicCopy(CAMP_STORE_CARD_NOTE), CAMP_STORE_CARD_NOTE);
+    assert.match(CAMP_STORE_CARD_NOTE, /does not sell propane/);
+  });
+
+  it('rewrites booking buttons so availability checks name Firefly', () => {
+    assert.equal(fixPublicCopy('Check Availability →'), 'Check availability on Firefly');
+    assert.equal(fixPublicCopy('Check Group Availability'), 'Check group availability on Firefly');
+    assert.equal(fixPublicCopy('See Availability'), 'See availability on Firefly');
+    assert.equal(fixPublicCopy('Check availability for your dates.'), 'Check availability for your dates on Firefly.');
+    assert.equal(fixPublicCopy('Pick Your Site →'), 'Book on Firefly');
+    assert.equal(fixPublicCopy('Reserve Your Site'), 'Book on Firefly');
+    assert.equal(fixPublicCopy('Reserve Your Site →'), 'Book on Firefly');
   });
 });

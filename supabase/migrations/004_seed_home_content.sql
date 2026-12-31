@@ -206,7 +206,7 @@ begin
       [
         {"icon":"⛳","name":"Golf Course Adjacent","desc":"Walk from your site to the first tee of a nationally recognized 18-hole course. Canyon views on every hole."},
         {"icon":"🍺","name":"Local Dining & Drinks","desc":"Restaurants and bars nearby within the community. Oregon beer, good food, canyon views."},
-        {"icon":"🏊","name":"Saltwater Pool","desc":"Seasonal saltwater pool open for guests. Cool off after a day on the trail or the golf course."},
+        {"icon":"🏊","name":"Swimming Pool","desc":"Seasonal swimming pool open for guests. Cool off after a day on the trail or the golf course."},
         {"icon":"🎾","name":"Tennis & Pickleball","desc":"On-property courts available for guests. Great way to meet your neighbors."},
         {"icon":"🚿","name":"Renovated Bathhouse","desc":"Newly (partially) renovated facilities with free showers. Clean, coded entry for registered guests."},
         {"icon":"🐾","name":"Dog Run & Pet Friendly","desc":"On-site dog area and pet-friendly sites throughout. Up to two pets per site."},

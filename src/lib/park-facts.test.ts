@@ -116,14 +116,15 @@ describe('canonical park facts', () => {
     assert.equal(reviews, listing);
   });
 
-  it('lists nine verified sameAs URLs and omits Hipcamp', () => {
+  it('lists the verified sameAs URLs, including Facebook and Instagram, and omits Hipcamp', () => {
     const site = read('src/lib/site.ts');
     const availability = read('src/lib/availability.ts');
     assert.match(availability, /CROOKEDRIVERRANCHRVPARK/);
     assert.match(site, /PARK_SAME_AS = \[\s*FIREFLY_RESERVE_URL,/);
     const required = [
       'https://www.google.com/search?q=crooked+river+ranch+rv+park',
-      'https://www.facebook.com/CRRanch',
+      'https://www.facebook.com/crr.rvpark',
+      'https://www.instagram.com/crookedriverranch/',
       'https://www.pinterest.com/crrrvpark/',
       'https://x.com/CRRrvPark',
       'https://campgrounds.rvlife.com/regions/oregon/crooked-river-ranch/crooked-river-ranch-rv-park-7278',
@@ -134,6 +135,7 @@ describe('canonical park facts', () => {
     for (const url of required) {
       assert.ok(site.includes(url), url);
     }
+    assert.equal(site.includes('facebook.com/CRRanch'), false);
     assert.equal(site.includes('hipcamp.com'), false);
   });
 });

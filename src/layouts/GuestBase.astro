@@ -34,7 +34,7 @@ const canonicalUrl = canonicalize(canonical);
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : absUrl(ogImage);
 const productionAnalytics = isProductionDeploy();
 const enhanced = enhanceSchemas(schemas);
-const CSS_VERSION = 4;
+const CSS_VERSION = 10;
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -43,13 +43,22 @@ const CSS_VERSION = 4;
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{title}</title>
   <meta name="description" content={description}>
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#1F352E">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="CRR RV Park">
   <meta name="application-name" content={PARK_NAME}>
+  <script is:inline>
+    (function () {
+      try {
+        var standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+        var ios = window.navigator.standalone === true;
+        if (standalone || ios) document.documentElement.classList.add('gp-standalone');
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
 
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>

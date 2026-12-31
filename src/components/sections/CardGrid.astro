@@ -5,7 +5,7 @@ const { blocks } = Astro.props;
 const label = blockText(blocks, 'label', '');
 const headline = blockText(blocks, 'headline', '');
 const headlineItalic = blockText(blocks, 'headline_italic', '');
-const cards = blockJson<{ icon: string; name: string; desc: string; href?: string }[]>(blocks, 'cards', []);
+const cards = blockJson<{ icon: string; name: string; desc: string; note?: string; href?: string }[]>(blocks, 'cards', []);
 ---
 <section>
   <div class="container">
@@ -22,6 +22,7 @@ const cards = blockJson<{ icon: string; name: string; desc: string; href?: strin
             <span class="am-icon">{c.icon}</span>
             <div class="am-name">{c.name}</div>
             <div class="am-desc">{c.desc}</div>
+            {c.note && <div class="am-note">{c.note}</div>}
           </>
         );
         return c.href ? (

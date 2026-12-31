@@ -21,8 +21,10 @@ import ConsentBanner from '@components/ConsentBanner.astro';
 import Lightbox from '@components/Lightbox.astro';
 import AvailabilityBanner from '@components/AvailabilityBanner.astro';
 import FireflyHandoff from '@components/FireflyHandoff.astro';
+import MobileActionBar from '@components/MobileActionBar.astro';
 import { EXTENDED_STAYS } from '@lib/availability';
 import { canonicalize, enhanceSchemas, isProductionDeploy } from '@lib/site';
+import { fixPublicCopy, fixPublicCopyDeep } from '@lib/public-copy-fixes';
 
 export interface Props {
   title: string;
@@ -57,14 +59,16 @@ const {
 const canonicalUrl = canonicalize(canonical);
 const productionAnalytics = isProductionDeploy();
 const loadTrackers = !noAnalytics && productionAnalytics;
-const enhanced = enhanceSchemas(schemas);
+const publicTitle = fixPublicCopy(title);
+const publicDescription = fixPublicCopy(description);
+const enhanced = enhanceSchemas(fixPublicCopyDeep(schemas));
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <HeadMeta
-    title={title}
-    description={description}
+    title={publicTitle}
+    description={publicDescription}
     canonical={canonicalUrl}
     ogImage={ogImage}
     heroImagePreload={heroImagePreload}
@@ -83,7 +87,7 @@ const enhanced = enhanceSchemas(schemas);
   {loadTrackers && <GoogleTagManager enabled={true} slot="script" />}
   {loadTrackers && <ClarityScript />}
 </head>
-<body class:list={[EXTENDED_STAYS.applicationsOpen && 'has-announce']}>
+<body class:list={[EXTENDED_STAYS.applicationsOpen && 'has-announce', 'has-mobile-cta']}>
   {loadTrackers && <GoogleTagManager enabled={true} slot="noscript" />}
   <!--
     Auth-hash fallback: if a user arrives on a public page with
@@ -109,6 +113,7 @@ const enhanced = enhanceSchemas(schemas);
     <slot />
   </main>
   <Footer />
+  <MobileActionBar />
   <Lightbox />
   {!noAnalytics && <ConsentBanner slot="body" />}
   {!noAnalytics && <ConversionTracker />}

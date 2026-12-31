@@ -115,13 +115,24 @@
   for = "/sw.js"
   [headers.values]
     Cache-Control = "no-cache, no-store, must-revalidate"
-    Service-Worker-Allowed = "/"
+    Service-Worker-Allowed = "/guest"
 
 [[headers]]
   for = "/manifest.webmanifest"
   [headers.values]
     Content-Type = "application/manifest+json"
     Cache-Control = "public, max-age=86400"
+
+# Guest portal is an in-stay app, not a public landing page.
+[[headers]]
+  for = "/guest"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/guest/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
 
 # Admin routes must never be cached
 [[headers]]
@@ -158,6 +169,11 @@
 
 [functions."email-monthly-applications"]
   schedule = "*/5 * * * *"
+
+# 41 8 * * * UTC = 12:41 AM Pacific (PST) / 1:41 AM Pacific (PDT).
+# Deletes guest_reservations rows 30 days after departure.
+[functions."guest-reservations-purge"]
+  schedule = "41 8 * * *"
 
 # ---------- Pretty URLs (extensionless) ----------
 # With output:'server', Astro emits pages at their slug (no .html suffix)
@@ -241,6 +257,31 @@
   from = "/availability"
   to = "https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK"
   status = 302
+  force = true
+
+# Old rate and site-list URLs. Rates live on the homepage; sites live on the map.
+[[redirects]]
+  from = "/rates"
+  to = "/#rates"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/rates/"
+  to = "/#rates"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/sites"
+  to = "/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/sites/"
+  to = "/park-map"
+  status = 301
   force = true
 
 # /contact was never a page; send leftover links to the inquiry form.

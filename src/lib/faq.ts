@@ -17,12 +17,12 @@ export const PARK_FAQ: FaqItem[] = [
   {
     question: 'Where is Crooked River Ranch RV Park?',
     answer:
-      '14875 Hays Rd, Terrebonne, OR 97760. The park sits on the Crooked River canyon rim in Central Oregon, about 15 minutes from Smith Rock State Park, near Redmond and a short drive from Bend and Sisters.',
+      '14875 Hays Rd, Terrebonne, OR 97760. The RV park sits on the Crooked River canyon rim in Central Oregon, about 15 minutes from Smith Rock State Park, near Redmond and a short drive from Bend and Sisters.',
   },
   {
     question: 'How do I reserve a site?',
     answer:
-      'Book online through Firefly Reservations for live availability and instant confirmation, or call the office at 541-923-1441, Monday–Friday, 9:00 AM – 3:00 PM. The park can help with site selection, groups, and winter monthly applications.',
+      'Book online through Firefly Reservations, or call the office at 541-923-1441, Monday–Friday, 9:00 AM – 3:00 PM. The RV park office can help with site selection, groups, and winter monthly applications.',
     href: '/book-now',
   },
   {
@@ -43,9 +43,9 @@ export const PARK_FAQ: FaqItem[] = [
     linkLabel: 'Extended Stays page',
   },
   {
-    question: 'Is the park open in winter?',
+    question: 'Is the RV park open in winter?',
     answer:
-      'Yes. Crooked River Ranch RV Park is open 365 days a year. The office is open Monday–Friday, 9:00 AM – 3:00 PM; the park is staffed and accessible every day.',
+      'Yes. Crooked River Ranch RV Park is open 365 days a year. The office is open Monday–Friday, 9:00 AM – 3:00 PM; the RV park is staffed and accessible every day.',
   },
   {
     question: 'Are pets allowed?',
@@ -59,7 +59,7 @@ export const PARK_FAQ: FaqItem[] = [
   {
     question: 'Is there a golf course?',
     answer:
-      'Yes. An 18-hole canyon course sits next to the park — about 200 feet from RV sites to the first tee. Park guests receive discounted green fees. The course is independently managed (crookedriverranchgc.com, pro shop 541-923-6343).',
+      'Yes. An 18-hole canyon course sits next to the RV park — about 200 feet from RV sites to the first tee. RV park guests receive discounted green fees. The course is independently managed (crookedriverranchgc.com, pro shop 541-923-6343).',
     href: '/golf-course',
   },
   {
@@ -83,7 +83,13 @@ export const PARK_FAQ: FaqItem[] = [
   {
     question: 'Do you have Wi-Fi and EV charging?',
     answer:
-      'Complimentary Wi-Fi is available to registered guests throughout the park. EV charging is a $15/night add-on at 30/50 amp pedestals — bring your own adapter.',
+      'Complimentary Wi-Fi is available to registered guests throughout the RV park. EV charging is a $15/night add-on at 30/50 amp pedestals — bring your own adapter.',
+  },
+  {
+    question: 'Can I rent the gazebo?',
+    answer:
+      "Yes. You can rent the RV park gazebo for 4 hours ($25) or 8 hours ($50), and you don't need to be staying with us. Call the office at 541-923-1441, Monday–Friday, 9:00 AM – 3:00 PM.",
+    href: '/amenities#gazebo',
   },
 ];
 

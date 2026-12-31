@@ -346,6 +346,38 @@ function rewriteHonestLocationCopy(input: string): string {
       'Pack out all trash; the park is busy and it adds up.',
       'Pack out all trash; Smith Rock State Park is busy and it adds up.',
     ],
+    [
+      'The brewery capital of the Pacific Northwest is a half-hour drive.',
+      'Bend is about 25 minutes from the RV park.',
+    ],
+    [
+      'Year-round events · 20 min',
+      'Year-round events · 15 min',
+    ],
+    [
+      'Cascade sno-parks 45 min away.',
+      'Cascade sno-parks about 60 min away.',
+    ],
+    [
+      'picnic area ~25 min away.',
+      'picnic area ~35 min away.',
+    ],
+    [
+      '~10 min south on Hwy 97',
+      '~15 min south on Hwy 97',
+    ],
+    [
+      'About 15 minutes from the park',
+      'About 15 minutes from the RV park',
+    ],
+    [
+      'a few minutes from the park.',
+      'a few minutes from the RV park.',
+    ],
+    [
+      'just a few minutes from the park.',
+      'just a few minutes from the RV park.',
+    ],
   ];
   for (const [from, to] of replacements) {
     s = s.replaceAll(from, to);

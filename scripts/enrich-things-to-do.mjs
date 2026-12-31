@@ -179,7 +179,7 @@ const CURATED = {
   },
   'terrebonne-depot': {
     distance: '5 min',
-    para: "Restored historic train depot in Terrebonne, now a wine bar + small bites + local goods shop. Owners host wine tastings, live music nights, and seasonal events. Walk-distance from the park if you're up for it.",
+    para: "Restored historic train depot in Terrebonne, now a wine bar + small bites + local goods shop. Owners host wine tastings, live music nights, and seasonal events. Walk-distance from the RV park if you're up for it.",
     tips: ["Hours vary by season — check before heading out.", "Patio is great in shoulder season (May-June, Sept-Oct).", "Wine + small plates more than full dinner."],
     query: 'Terrebonne Depot Terrebonne Oregon',
   },

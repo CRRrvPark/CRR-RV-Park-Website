@@ -1193,7 +1193,7 @@ export const FeatureListSection: ComponentConfig = {
     headline: 'Why Choose Us',
     features: [
       { num: '01', title: 'Spacious Sites', body: 'Level, well-maintained pull-through and back-in sites.' },
-      { num: '02', title: 'Central Location', body: 'Minutes from Smith Rock, the Deschutes River, and more.' },
+      { num: '02', title: 'Central Location', body: 'Smith Rock is about 15 minutes away. Bend is about 25 minutes.' },
       { num: '03', title: 'Full Amenities', body: 'Restrooms, laundry, Wi-Fi, and a seasonal pool.' },
     ],
   },

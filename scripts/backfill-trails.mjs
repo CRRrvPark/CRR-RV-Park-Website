@@ -62,7 +62,7 @@ const trails = [
   {
     slug: 'crr-canyon-trail',
     name: 'CRR Canyon Trail (on-property)',
-    summary: "Crooked River Ranch's home trail — a short, accessible canyon-rim walk right from the park with views down into the gorge.",
+    summary: "Crooked River Ranch's home trail — a short, accessible canyon-rim walk right from the RV park with views down into the gorge.",
     description: "The signature on-property trail. Wide gravel path along the canyon rim suitable for casual walks at sunrise/sunset. Connects to the broader CRR trail network for longer outings (Otter Bench, Hollywood, Pinnacle).",
     distance_miles: 1.5,
     elevation_gain_feet: 80,

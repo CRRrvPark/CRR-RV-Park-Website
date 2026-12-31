@@ -1132,7 +1132,7 @@ export default [
               'Your canyon rim basecamp for',
             headlineLine2Italic: 'Central Oregon.',
             subtitle:
-              'Smith Rock, Bend, Sisters, and the Deschutes—all from a single home base on the gorge.',
+              'Smith Rock State Park is about 15 minutes from the RV park. Bend and Sisters are day trips.',
             backgroundImageUrl: '/images/smith_rock.jpg',
           },
         },
@@ -1167,7 +1167,7 @@ export default [
   <div class="container">
     <div class="prose">
 
-<p>Crooked River Ranch RV Park sits at the crossroads of Central Oregon's top destinations. Within 15 to 35 minutes of your site, you can access internationally recognized climbing, fly fishing, craft breweries, mountain biking, skiing, desert hiking, and historic small towns. Everything radiates from the canyon rim.</p>
+<p>Crooked River Ranch RV Park sits on the Crooked River canyon rim in Terrebonne. Smith Rock State Park and Redmond are about 15 minutes away. Bend is about 25 minutes, and Sisters is about 30 minutes. Mt. Bachelor is about an hour.</p>
 
 <div class="ag-section" id="smith-rock">
 <h2>Smith Rock State Park <span style="font-weight:300;font-size:.7em;color:var(--muted);">— 15 minutes</span></h2>
@@ -1176,7 +1176,7 @@ export default [
 <div class="ag-detail">
 <p>The park sits on a bend in the Crooked River, with crags rising directly above the water. The rock is welcoming — large holds, positive placements, crimpy sections to sloppy depending on the formation. If you're a climber, Smith Rock is the main reason to be here.</p>
 <p>The Crooked River Loop Trail (7.7 miles) circles the park and offers non-climbers excellent canyon hiking. Misery Ridge climbs 500 feet in roughly a mile and delivers views across the entire bend (3.7 miles round trip). The River Trail provides a gentler, beginner-friendly option that hugs the water. Monkey Face, the iconic 350-foot formation, can be viewed from multiple angles without climbing. The Burma Road traverses the opposite side with spectacular formation views.</p>
-<p><strong>Important for RV travelers:</strong> Smith Rock does not permit RV camping. The park has tent camping at the Bivy — a walk-in campground with limited sites — but no hookups, no RV parking for overnight stays, and no dump facilities. CRR is the closest full-hookup option, 15 minutes away with comfortable sites and full services.</p>
+<p><strong>Important for RV travelers:</strong> Smith Rock State Park does not permit RV camping. Smith Rock State Park has walk-in tent camping at the Bivy, with limited sites, but no hookups, no overnight RV parking, and no dump station. Crooked River Ranch RV Park is the closest full-hookup option, about 15 minutes away.</p>
 </div>
 </div>
 
@@ -1191,7 +1191,7 @@ export default [
 
 <div class="ag-section">
 <h2>Crooked River Fishing</h2>
-<p class="ag-summary">The river runs at the bottom of the gorge with healthy trout populations. Fly fishing access via wading and shoreline casts from public land. Cold, clear water year-round. The river is your backyard.</p>
+<p class="ag-summary">The Crooked River runs at the bottom of the gorge. You can fish by wading or from the shoreline on public land. From the RV park, the river is a hike down into the canyon.</p>
 </div>
 
 <div class="ag-section">
@@ -1255,7 +1255,7 @@ export default [
 
 <div class="ag-section">
 <h2>Newberry Volcanic Monument</h2>
-<p class="ag-summary">A geologically active area south of the park with obsidian flows, hot springs, crater lakes, and Paulina Falls (roughly 80 feet). The Deschutes River originates at Little Lava Lake nearby. Lava tubes and pumice fields create otherworldly hiking.</p>
+<p class="ag-summary">A geologically active area south of the RV park with obsidian flows, hot springs, crater lakes, and Paulina Falls (roughly 80 feet). The Deschutes River originates at Little Lava Lake nearby. Lava tubes and pumice fields create otherworldly hiking.</p>
 </div>
 
 <p style="margin-top:2rem;"><strong>The larger picture:</strong> Central Oregon's appeal is the density of different environments within short distances. Climb Smith Rock in the morning, fish the Deschutes in the afternoon, ski Mt. Bachelor the next day — all without moving your rig. CRR is the basecamp.</p>
@@ -1320,7 +1320,7 @@ export default [
             headline:
               'CRR is the basecamp. Book your canyon rim site.',
             body:
-              '<p>Full hookups from $62/night. Open year-round. Close to Smith Rock, Bend breweries, Metolius fishing, and ski areas.</p>',
+              '<p>Full hookups from $62/night. Open year-round. Smith Rock State Park is about 15 minutes away, and Bend is about 25 minutes. The Metolius River and Mt. Bachelor are longer drives.</p>',
             ctaLabel: 'Secure Your Dates on Firefly →',
             ctaUrl: FIREFLY_URL,
             darkBackground: true,

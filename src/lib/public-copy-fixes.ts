@@ -28,6 +28,26 @@ function monthlyRatesReplacement(): string {
   return `Monthly rates available now through ${stay.seasonEndLabel}. Apply for current extended-stay availability.`;
 }
 
+/** Align things-to-do drive labels that contradict the published town times. */
+const CONTRADICTING_THING_DISTANCES: Record<string, string> = {
+  'sisters-downtown': '30 min west',
+  'bend-brewery-tour': '25 min',
+  'bend-coffee-roaster': '25 min',
+  'high-desert-museum': '35 min',
+  'redmond-antiques': '15 min south',
+  'redmond-expo-center': '15 min south',
+  'sun-mountain-fun': '25 min south',
+  'pilot-butte': '25 min south',
+};
+
+export function alignContradictingDriveTime(
+  slug: string | undefined,
+  distance: string | null | undefined,
+): string | null | undefined {
+  if (!slug) return distance;
+  return CONTRADICTING_THING_DISTANCES[slug] ?? distance;
+}
+
 export function fixPublicCopy(input: string): string {
   if (!input) return input;
 
@@ -112,6 +132,7 @@ export function fixPublicCopy(input: string): string {
   );
 
   s = rewriteAreaGuidePassages(s);
+  s = rewriteHonestLocationCopy(s);
   s = rewriteBrandDefenseTieIns(s);
   s = rewriteRetiredTradingPostAmenityCopy(s);
   s = rewriteGroupSitesGazeboCopy(s);
@@ -252,6 +273,88 @@ const BEND_BREWERY_NEW =
 
 function wrappedOrPlain(inner: string): RegExp {
   return new RegExp(`(?:<p(?:\\s[^>]*)?>\\s*)?${inner}(?:\\s*<\\/p>)?`, 'g');
+}
+
+function rewriteHonestLocationCopy(input: string): string {
+  let s = input;
+  const replacements: Array<[string, string]> = [
+    [
+      "Crooked River Ranch RV Park sits at the crossroads of Central Oregon's top destinations. Within 15 to 35 minutes of your site, you can access internationally recognized climbing, fly fishing, craft breweries, mountain biking, skiing, desert hiking, and historic small towns. Everything radiates from the canyon rim.",
+      'Crooked River Ranch RV Park sits on the Crooked River canyon rim in Terrebonne. Smith Rock State Park and Redmond are about 15 minutes away. Bend is about 25 minutes, and Sisters is about 30 minutes. Mt. Bachelor is about an hour.',
+    ],
+    [
+      'Smith Rock, Bend, Sisters, and the Deschutes—all from a single home base on the gorge.',
+      'Smith Rock State Park is about 15 minutes from the RV park. Bend and Sisters are day trips.',
+    ],
+    [
+      'Smith Rock, Bend, Sisters, and the Deschutes-all from a single home base on the gorge.',
+      'Smith Rock State Park is about 15 minutes from the RV park. Bend and Sisters are day trips.',
+    ],
+    [
+      'Important for RV travelers: Smith Rock does not permit RV camping. The park has tent camping at the Bivy — a walk-in campground with limited sites — but no hookups, no RV parking for overnight stays, and no dump facilities. CRR is the closest full-hookup option, 15 minutes away with comfortable sites and full services.',
+      'Smith Rock State Park does not permit RV camping. Smith Rock State Park has walk-in tent camping at the Bivy, with limited sites, but no hookups, no overnight RV parking, and no dump station. Crooked River Ranch RV Park is the closest full-hookup option, about 15 minutes away.',
+    ],
+    [
+      'The river runs at the bottom of the gorge with healthy trout populations. Fly fishing access via wading and shoreline casts from public land. Cold, clear water year-round. The river is your backyard.',
+      'The Crooked River runs at the bottom of the gorge. You can fish by wading or from the shoreline on public land. From the RV park, the river is a hike down into the canyon.',
+    ],
+    [
+      'A geologically active area south of the park with obsidian flows, hot springs, crater lakes, and Paulina Falls (roughly 80 feet).',
+      'A geologically active area south of the RV park with obsidian flows, hot springs, crater lakes, and Paulina Falls (roughly 80 feet).',
+    ],
+    [
+      'Full hookups from $62/night. Open year-round. Close to Smith Rock, Bend breweries, Metolius fishing, and ski areas.',
+      'Full hookups from $62/night. Open year-round. Smith Rock State Park is about 15 minutes away, and Bend is about 25 minutes. The Metolius River and Mt. Bachelor are longer drives.',
+    ],
+    [
+      'see our favorites near the park.',
+      'see our favorites near the RV park.',
+    ],
+    [
+      'From Bend, head north on Highway 97 for about 20 minutes. From Redmond, head north on Highway 97 for about 10 minutes.',
+      'From Bend, the drive is about 25 minutes. From Redmond, the drive is about 15 minutes.',
+    ],
+    [
+      'The park is open 365 days a year.',
+      'The RV park is open 365 days a year.',
+    ],
+    [
+      'the park is staffed and accessible 365 days a year.',
+      'the RV park is staffed and accessible 365 days a year.',
+    ],
+    [
+      'within a short walk or drive of the park.',
+      'within a short walk or drive of the RV park.',
+    ],
+    [
+      'throughout the park.',
+      'throughout the RV park.',
+    ],
+    [
+      'The park has paved paths throughout the property',
+      'The RV park has paved paths throughout the property',
+    ],
+    [
+      'a short, accessible canyon-rim walk right from the park',
+      'a short, accessible canyon-rim walk right from the RV park',
+    ],
+    [
+      'No grills — pack a sandwich, not a BBQ.", "Pack out all trash; the park is busy and it adds up.',
+      'No grills — pack a sandwich, not a BBQ.", "Pack out all trash; Smith Rock State Park is busy and it adds up.',
+    ],
+    [
+      'Pack out all trash; the park is busy and it adds up.',
+      'Pack out all trash; Smith Rock State Park is busy and it adds up.',
+    ],
+  ];
+  for (const [from, to] of replacements) {
+    s = s.replaceAll(from, to);
+  }
+  s = s.replaceAll(
+    'Smith Rock does not permit RV camping. The park has tent camping at the Bivy',
+    'Smith Rock State Park does not permit RV camping. Smith Rock State Park has tent camping at the Bivy',
+  );
+  return s;
 }
 
 function rewriteAreaGuidePassages(input: string): string {

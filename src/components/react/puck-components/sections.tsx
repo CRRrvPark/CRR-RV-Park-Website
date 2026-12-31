@@ -1444,7 +1444,7 @@ export const RegionMapSection: ComponentConfig = {
     headline: 'See everything',
     headlineItalic: 'on one map.',
     intro:
-      '<p>Every trail and every activity with a location, pinned. Click a pin for details and a link to the full page. Pick a category to filter — or use the Highlights view to see our favorites near the park.</p>',
+      '<p>Every trail and every activity with a location, pinned. Click a pin for details and a link to the full page. Pick a category to filter — or use the Highlights view to see our favorites near the RV park.</p>',
     mapHeight: 560,
     centerLat: 44.3485,
     centerLng: -121.2055,

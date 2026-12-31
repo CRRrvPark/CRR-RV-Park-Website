@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  alignContradictingDriveTime,
   CAMP_STORE_CARD_DESC,
   CAMP_STORE_CARD_LINK_HREF,
   CAMP_STORE_CARD_LINK_LABEL,
@@ -256,5 +257,29 @@ describe('retired Trading Post / propane amenity card', () => {
     assert.equal(fixPublicCopy('Pick Your Site →'), 'Book on Firefly');
     assert.equal(fixPublicCopy('Reserve Your Site'), 'Book on Firefly');
     assert.equal(fixPublicCopy('Reserve Your Site →'), 'Book on Firefly');
+  });
+});
+
+describe('honest location copy', () => {
+  it('rewrites area-guide copy that put skiing inside 35 minutes or called Smith Rock the park', () => {
+    const intro =
+      "Crooked River Ranch RV Park sits at the crossroads of Central Oregon's top destinations. Within 15 to 35 minutes of your site, you can access internationally recognized climbing, fly fishing, craft breweries, mountain biking, skiing, desert hiking, and historic small towns. Everything radiates from the canyon rim.";
+    const out = fixPublicCopy(intro);
+    assert.match(out, /Mt\. Bachelor is about an hour/);
+    assert.equal(out.includes('Within 15 to 35 minutes'), false);
+    assert.equal(out.includes('Everything radiates from the canyon rim'), false);
+
+    const smithRock =
+      'Important for RV travelers: Smith Rock does not permit RV camping. The park has tent camping at the Bivy — a walk-in campground with limited sites — but no hookups, no RV parking for overnight stays, and no dump facilities. CRR is the closest full-hookup option, 15 minutes away with comfortable sites and full services.';
+    const rewritten = fixPublicCopy(smithRock);
+    assert.match(rewritten, /Smith Rock State Park has walk-in tent camping/);
+    assert.equal(rewritten.includes('The park has tent camping'), false);
+  });
+
+  it('aligns things-to-do drive labels that contradict the published town times', () => {
+    assert.equal(alignContradictingDriveTime('sisters-downtown', '40 min west'), '30 min west');
+    assert.equal(alignContradictingDriveTime('bend-brewery-tour', '40 min'), '25 min');
+    assert.equal(alignContradictingDriveTime('high-desert-museum', '50 min'), '35 min');
+    assert.equal(alignContradictingDriveTime('smith-rock-river-trail', '15 min'), '15 min');
   });
 });

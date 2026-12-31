@@ -66,7 +66,7 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     description:
       'Explore Smith Rock, Bend, Sisters, hiking, fishing, golf, and skiing from Crooked River Ranch RV Park, your canyon-rim basecamp in Terrebonne, Oregon.',
     breadcrumb: 'Area Guide',
-    h1: { line1: 'Smith Rock, Bend, Sisters', line2: 'from the canyon rim.' },
+    h1: { line1: 'Smith Rock, Bend, Sisters', line2: 'an easy drive away.' },
   },
 };
 

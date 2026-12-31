@@ -248,6 +248,26 @@ function zoneHtml(atoms: any[] | null): string {
   if (!atoms) return '';
   return atoms.map(renderAtom).join('');
 }
+
+/** Heading text from either V4 chrome atoms or leftover flat TwoColumn props. */
+function twoColumnHeadingText(p: Record<string, any>, chrome: any[] | null): string {
+  if (chrome) {
+    return chrome
+      .map((atom) => {
+        const ap = atom?.props || {};
+        return `${ap.text ?? ''} ${ap.inlineItalic ?? ''} ${ap.line2Italic ?? ''}`;
+      })
+      .join(' ');
+  }
+  return `${p.headline ?? ''} ${p.headlineItalic ?? ''}`;
+}
+
+function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string {
+  if (chrome) {
+    return chrome.map((atom) => String(atom?.props?.html ?? '')).join(' ');
+  }
+  return typeof p.body === 'string' ? p.body : '';
+}
 ---
 
 {usePageBuilder && puckData?.content ? (
@@ -574,6 +594,11 @@ function zoneHtml(atoms: any[] | null): string {
                 {p.body && <div class="section-body" set:html={p.body} />}
               </>
             )}
+            {pageSlug === 'index' &&
+              twoColumnHeadingText(p, twoColChromeZone).toLowerCase().includes('extend their stay') &&
+              !twoColumnBodyHtml(p, twoColChromeZone).includes('href="/extended-stays"') && (
+                <p class="section-body">If you want a winter month on the canyon rim, see <a href="/extended-stays">monthly stays</a> for current rates and how to apply.</p>
+              )}
             {features.length > 0 && (
               <div class="fl">
                 {features.map((f: any, i: number) => (

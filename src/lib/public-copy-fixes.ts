@@ -84,6 +84,9 @@ export function fixPublicCopy(input: string): string {
   s = s.replace(/Reserve Your Site\s*→/g, 'Book on Firefly');
   s = s.replace(/Reserve Your Site/g, 'Book on Firefly');
 
+  // Confirmed park Facebook page. Catch leftover CMS / seed variants.
+  s = s.replace(/https?:\/\/(?:www\.)?facebook\.com\/CRRanch\/?/gi, 'https://www.facebook.com/crr.rvpark');
+
   // Canonical street matches Google Maps: 14875 Hays Rd (no SW, never Lane).
   s = s.replace(/Hays Lane/g, 'Hays Rd');
   s = s.replace(/Hays\+Lane/g, 'Hays+Rd');
@@ -109,9 +112,33 @@ export function fixPublicCopy(input: string): string {
   );
 
   s = rewriteAreaGuidePassages(s);
+  s = rewriteBrandDefenseTieIns(s);
   s = rewriteRetiredTradingPostAmenityCopy(s);
   s = rewriteGroupSitesGazeboCopy(s);
   s = stripInternalHtmlHref(s);
+  return s;
+}
+
+function rewriteBrandDefenseTieIns(input: string): string {
+  let s = input;
+  const extendHeading = 'Guests who <em>extend their stay.</em></h2>';
+  const extendNote =
+    'Guests who <em>extend their stay.</em></h2><p class="section-body">If you want a winter month on the canyon rim, see <a href="/extended-stays">monthly stays</a> for current rates and how to apply.</p>';
+  if (s.includes(extendHeading) && !s.includes('href="/extended-stays">monthly stays</a>')) {
+    s = s.replace(extendHeading, extendNote);
+  }
+  const winter =
+    '<p><strong>Winter (December–February)</strong> transforms the region. Mt. Bachelor and Hoodoo receive reliable snow. Stargazing is exceptional on clear, cold nights. Winter fly fishing is productive for steelhead and trout. The canyon provides shelter from wind.</p>';
+  const winterWithMonthly =
+    '<p><strong>Winter (December–February)</strong> transforms the region. Mt. Bachelor and Hoodoo receive reliable snow. Stargazing is exceptional on clear, cold nights. Winter fly fishing is productive for steelhead and trout. The canyon provides shelter from wind. If you are staying through the winter, <a href="/extended-stays">monthly stays</a> at Crooked River Ranch RV Park run through April 30.</p>';
+  s = s.replace(winter, winterWithMonthly);
+  const bookNowMonthly =
+    `Monthly rates available now through ${stay.seasonEndLabel}. Apply for current extended-stay availability.`;
+  const bookNowMonthlyLinked =
+    `Winter <a href="/extended-stays">monthly rates</a> are available now through ${stay.seasonEndLabel}. Apply for current extended-stay availability.`;
+  if (s.includes(bookNowMonthly) && !s.includes('href="/extended-stays">monthly rates</a>')) {
+    s = s.replace(bookNowMonthly, bookNowMonthlyLinked);
+  }
   return s;
 }
 

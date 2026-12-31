@@ -278,7 +278,7 @@ export default [
   {
     slug: 'golf-course',
     title:
-      'Crooked River Ranch Golf Course | 18-Hole Canyon Course Oregon',
+      'Crooked River Ranch Golf Course | Next to Crooked River Ranch RV Park',
     meta_description:
       '18-hole par 71 golf course on the rim of the Crooked River Gorge. 5,661 yards through juniper and sage. RV park guests get $10 off 18 holes. Walking distance from your site.',
     canonical_url: 'https://www.crookedriverranchrv.com/golf-course',
@@ -293,7 +293,7 @@ export default [
         description:
           '18-hole par 71 canyon rim golf course in Central Oregon. 5,661 yards through juniper and sage with views into the Crooked River Gorge.',
         url: 'https://www.crookedriverranchgc.com',
-        telephone: '541-923-1441',
+        telephone: '541-923-6343',
         address: {
           '@type': 'PostalAddress',
           streetAddress: '5195 SW Clubhouse Rd',

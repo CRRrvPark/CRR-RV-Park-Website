@@ -38,7 +38,8 @@ export const GOLF_COURSE_URL = 'https://www.crookedriverranchgc.com/';
  */
 export const GOOGLE_LISTING_URL =
   'https://www.google.com/search?q=crooked+river+ranch+rv+park&si=AL3DRZEsmMGCryMMFSHJ3StBhOdZ2-6yYkXd_doETEE1OR-qOaxz-Wa7jb_95ElogqVVpkGrvX3PFXXWIYQiDFelErQ9QQDbJjqpe8ig1hJV3mU4HLSnBpn_GB838KNAuGcAbLVBdoYGwl03XMluXbveXREDWKzs6g%3D%3D';
-export const FACEBOOK_URL = 'https://www.facebook.com/CRRanch';
+export const FACEBOOK_URL = 'https://www.facebook.com/crr.rvpark';
+export const INSTAGRAM_URL = 'https://www.instagram.com/crookedriverranch/';
 export const PINTEREST_URL = 'https://www.pinterest.com/crrrvpark/';
 export const X_URL = 'https://x.com/CRRrvPark';
 export const RVLIFE_URL =
@@ -53,6 +54,7 @@ export const PARK_SAME_AS = [
   FIREFLY_RESERVE_URL,
   GOOGLE_LISTING_URL,
   FACEBOOK_URL,
+  INSTAGRAM_URL,
   PINTEREST_URL,
   X_URL,
   RVLIFE_URL,
@@ -168,8 +170,16 @@ function rewriteString(value: string): string {
     .replace(/\.html(?=["'/]|$)/g, '');
 }
 
-export function rewritePublicUrls<T>(value: T): T {
+export function rewritePublicUrls<T>(value: T, key?: string): T {
   if (typeof value === 'string') {
+    // Entity @id values keep their fragment (e.g. /#campground). canonicalize()
+    // strips hashes, which would collapse the park node onto the homepage URL.
+    if (key === '@id' && value.includes('crookedriverranchrv.com')) {
+      return value
+        .replace(/https:\/\/www\.crookedriverranchrv\.com/g, SITE_ORIGIN)
+        .replace(/http:\/\/www\.crookedriverranchrv\.com/g, SITE_ORIGIN)
+        .replace(/http:\/\/crookedriverranchrv\.com/g, SITE_ORIGIN) as T;
+    }
     if (value.includes('crookedriverranchrv.com') || value.endsWith('.html')) {
       if (/^https?:\/\//.test(value) || value.startsWith('/')) {
         try {
@@ -186,7 +196,7 @@ export function rewritePublicUrls<T>(value: T): T {
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      out[k] = rewritePublicUrls(v);
+      out[k] = rewritePublicUrls(v, k);
     }
     return out as T;
   }
@@ -196,6 +206,7 @@ export function rewritePublicUrls<T>(value: T): T {
 function rewriteParkFacts<T>(value: T): T {
   if (typeof value === 'string') {
     return value
+      .replace(/https?:\/\/(?:www\.)?facebook\.com\/CRRanch\/?/gi, FACEBOOK_URL)
       .replace(/Hays Lane/g, 'Hays Rd')
       .replace(/Hays\+Lane/g, 'Hays+Rd')
       .replace(/14875 SW Hays Rd/g, STREET_ADDRESS)
@@ -283,6 +294,12 @@ export function enhanceSchemas(
         enhanced.makesOffer = nightlyRateOffers();
       }
       return enhanced;
+    }
+    if (types.includes('GolfCourse')) {
+      return {
+        ...rewritten,
+        telephone: '541-923-6343',
+      };
     }
     return rewritten;
   });
@@ -405,6 +422,7 @@ export function campgroundSchema(): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': ['Campground', 'RVPark', 'LocalBusiness'],
+    '@id': `${SITE_ORIGIN}/#campground`,
     name: SITE_NAME,
     alternateName: SITE_ALTERNATE_NAMES,
     description: CAMPGROUND_DESCRIPTION,

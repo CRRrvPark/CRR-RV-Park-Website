@@ -50,7 +50,7 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     breadcrumb: 'Golf Stays',
   },
   'golf-course': {
-    title: 'Crooked River Ranch Golf Course | 18-Hole Canyon Course Oregon',
+    title: 'Crooked River Ranch Golf Course | Next to Crooked River Ranch RV Park',
     description:
       '18-hole par 71 golf course on the rim of the Crooked River Gorge. RV park guests get $10 off 18 holes. Walking distance from Crooked River Ranch RV Park.',
     breadcrumb: 'Golf Course',

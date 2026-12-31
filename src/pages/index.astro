@@ -17,6 +17,7 @@ import {
   websiteSchema,
   HOME_META_DESCRIPTION,
   HOME_TITLE,
+  SITE_ALTERNATE_NAMES,
   PHONE_DISPLAY,
   PHONE_TEL,
 } from '@lib/site';
@@ -30,7 +31,7 @@ const heroImagePreload = '/images/aerial_canyon_rim.webp';
 
 const schemas = [
   campgroundSchema(),
-  organizationSchema(),
+  { ...organizationSchema(), alternateName: SITE_ALTERNATE_NAMES },
   websiteSchema(),
   faqPageSchema(canonical),
 ];

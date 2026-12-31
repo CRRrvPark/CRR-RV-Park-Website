@@ -10,6 +10,7 @@ export interface FaqItem {
   question: string;
   answer: string;
   href?: string;
+  linkLabel?: string;
 }
 
 export const PARK_FAQ: FaqItem[] = [
@@ -39,6 +40,7 @@ export const PARK_FAQ: FaqItem[] = [
     answer:
       'Yes. Monthly full-hookup sites are $850/month through April 30. Crooked River Ranch property owners have a $800 monthly rate. Apply on the Extended Stays page or call the office to check current availability.',
     href: '/extended-stays',
+    linkLabel: 'Extended Stays page',
   },
   {
     question: 'Is the RV park open in winter?',

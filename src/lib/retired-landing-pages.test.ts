@@ -51,7 +51,14 @@ describe('retired local landing pages', () => {
   });
 
   it('leaves no internal hrefs to the retired slugs outside redirects', () => {
-    const allow = new Set(['netlify.toml', 'FILE_LOG.md', 'src/lib/site.ts', 'src/lib/retired-landing-pages.test.ts']);
+    const allow = new Set([
+      'netlify.toml',
+      'FILE_LOG.md',
+      'src/lib/site.ts',
+      'src/lib/retired-landing-pages.test.ts',
+      // Skip list so those slash URLs keep their existing one-hop 301s.
+      'netlify/edge-functions/strip-trailing-slash.ts',
+    ]);
     const offenders: string[] = [];
     for (const file of walk(root)) {
       const rel = path.relative(root, file).replaceAll('\\', '/');

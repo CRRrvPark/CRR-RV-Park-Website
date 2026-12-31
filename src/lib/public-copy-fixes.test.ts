@@ -68,6 +68,31 @@ describe('area guide CMS copy fixes', () => {
     assert.equal(out.includes('<p>'), false);
   });
 
+  it('rewrites leftover Facebook CRRanch URLs to the confirmed park page', () => {
+    assert.equal(
+      fixPublicCopy('https://www.facebook.com/CRRanch'),
+      'https://www.facebook.com/crr.rvpark',
+    );
+    assert.equal(
+      fixPublicCopy('https://facebook.com/crranch/'),
+      'https://www.facebook.com/crr.rvpark',
+    );
+  });
+
+  it('adds monthly-stay links on the homepage extend section and winter area-guide copy', () => {
+    const home = fixPublicCopy('<h2 class="st">Guests who <em>extend their stay.</em></h2>');
+    assert.match(home, /href="\/extended-stays">monthly stays<\/a>/);
+    const winter = fixPublicCopy(
+      '<p><strong>Winter (December–February)</strong> transforms the region. Mt. Bachelor and Hoodoo receive reliable snow. Stargazing is exceptional on clear, cold nights. Winter fly fishing is productive for steelhead and trout. The canyon provides shelter from wind.</p>',
+    );
+    assert.match(winter, /href="\/extended-stays">monthly stays<\/a>/);
+    assert.match(winter, /Smith Rock|winter|April 30/);
+    const bookNow = fixPublicCopy(
+      'Monthly rates available now through April 30. Apply for current extended-stay availability.',
+    );
+    assert.match(bookNow, /href="\/extended-stays">monthly rates<\/a>/);
+  });
+
   it('rewrites HtmlEmbed code through fixPublicCopyDeep', () => {
     const puck = {
       content: [

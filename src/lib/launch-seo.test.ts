@@ -55,8 +55,7 @@ describe('launch sitemap, robots, and guest indexing', () => {
     assert.match(banner, /has-cookie-banner/);
     assert.match(banner, /Reserve banner space before first paint/);
     assert.match(read('src/components/HeadMeta.astro'), /fraunces-500-italic\.woff2/);
-    assert.match(read('src/components/HeadMeta.astro'), /CRITICAL_CSS/);
-    assert.match(read('src/components/HeadMeta.astro'), /media="print" onload="this\.media='all'"/);
+    assert.match(read('src/components/HeadMeta.astro'), /rel="stylesheet" href=\{`\/styles\/global\.css\?v=\$\{CSS_VERSION\}`\}/);
   });
 
   it('publishes the nightly rates and reservation fee on the campground schema', () => {

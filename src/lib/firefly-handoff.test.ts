@@ -51,7 +51,7 @@ describe('Firefly handoff nudges', () => {
     const home = fs.readFileSync(path.join(root, 'src/pages/index.astro'), 'utf8');
     const bar = fs.readFileSync(path.join(root, 'src/components/MobileActionBar.astro'), 'utf8');
     const tracker = fs.readFileSync(path.join(root, 'src/components/ConversionTracker.astro'), 'utf8');
-    assert.match(home, /109 sites\. Find your fit\./);
+    assert.match(home, /RV or tent, hookups or dry camp — plan your stay/);
     assert.equal(home.includes('Book this site type'), false);
     assert.equal(home.includes('fireflyNudge'), false);
     assert.equal(/UNIT TYPE|ARRIVING|DEPARTING/.test(home), false);

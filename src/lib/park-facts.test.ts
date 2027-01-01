@@ -19,16 +19,19 @@ describe('canonical park facts', () => {
     assert.equal(site.includes("STREET_ADDRESS = '14875 SW Hays Rd'"), false);
     assert.equal(site.includes("STREET_ADDRESS = '14875 SW Hays Lane'"), false);
     assert.match(site, /export const SITE_COUNT = 109/);
-    assert.match(site, /109-site RV park on the canyon rim/);
+    assert.match(site, /RV park in Terrebonne, Oregon, open year-round, with 109 RV and tent sites/);
   });
 
-  it('keeps homepage and area-guide meta descriptions in the 150–160 range', () => {
+  it('keeps the approved homepage meta description and the area-guide meta length', () => {
     const site = read('src/lib/site.ts');
     const home = site.match(/export const HOME_META_DESCRIPTION =\s*'([^']+)'/)?.[1];
     const area = site.match(/export const AREA_GUIDE_META_DESCRIPTION =\s*'([^']+)'/)?.[1];
     assert.ok(home, 'HOME_META_DESCRIPTION');
     assert.ok(area, 'AREA_GUIDE_META_DESCRIPTION');
-    assert.ok(home.length >= 150 && home.length <= 160, `home meta ${home.length}`);
+    assert.equal(
+      home,
+      'An old-fashioned RV park where guests feel like family. Full hookups from $62, golf next door, and Smith Rock State Park about 15 minutes away.',
+    );
     assert.ok(area.length >= 150 && area.length <= 160, `area-guide meta ${area.length}`);
   });
 

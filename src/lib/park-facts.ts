@@ -21,10 +21,17 @@ export const ADDRESS_REGION = 'OR';
 export const ADDRESS_POSTAL = '97760';
 export const FULL_ADDRESS = `${STREET_ADDRESS}, ${ADDRESS_LOCALITY}, ${ADDRESS_REGION} ${ADDRESS_POSTAL}`;
 
-export const OFFICE_HOURS = 'Monday–Friday, 9:00 AM – 3:00 PM';
+export const OFFICE_HOURS_BUSY =
+  'Busy season (May 1 – Oct 1): Mon–Fri 9 AM–4 PM, Sat 9 AM–3 PM';
+export const OFFICE_HOURS_OFFSEASON =
+  'Fall & winter: Mon–Fri 9 AM–3 PM, closed weekends.';
+export const OFFICE_HOURS = `${OFFICE_HOURS_BUSY}. ${OFFICE_HOURS_OFFSEASON}`;
 export const CHECK_IN = '2:00 PM';
 export const CHECK_OUT = '12:00 PM (noon)';
 export const PARK_OPEN = 'Open 365 days a year';
+
+export const DISCOUNT_DEADLINE =
+  "Discount deadline: Call, text, email, or come by before 11 AM the day after arrival for Good Sam, military/first responder, and Harvest Hosts discounts. Saturday arrivals: before 11 AM Monday in fall and winter; in busy season, Monday applies only if you arrive after the office closes on Saturday (3 PM). Discounts can't be applied after payment is processed.";
 
 /** Canonical unfiltered Google reviews / Knowledge Panel URL. Never gate this. */
 export const GOOGLE_REVIEWS_URL =

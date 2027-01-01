@@ -631,3 +631,42 @@ footer .site-logo-name{font-size:.85rem;}
   .hero-ctas .btn-p,.hero-ctas .btn-g{flex:1;text-align:center;}
   .park-faq{padding:4rem 1.15rem;}
 }
+
+/* ---- APPROVED COPY REFRESH ---- */
+.hero-facts{list-style:none;margin:0 0 1.2rem;padding:0;max-width:640px;color:rgba(255,255,255,.94);font-size:.95rem;line-height:1.5;}
+.hero-facts li{margin:0 0 .4rem;padding-left:1rem;position:relative;}
+.hero-facts li::before{content:'';position:absolute;left:0;top:.55rem;width:6px;height:6px;border-radius:50%;background:#F0C9A0;}
+.golf-home-section{padding:4.5rem 3rem;background:var(--alabaster);}
+.golf-home-inner{display:grid;grid-template-columns:1.1fr .9fr;gap:2rem;align-items:center;}
+.golf-home-inner img{width:100%;height:auto;border-radius:var(--radius);display:block;}
+.discount-deadline{margin:1.25rem 0;padding:1rem 1.15rem;background:#F3EBE0;border:1px solid rgba(184,67,26,.28);border-radius:12px;color:var(--dark);}
+.discount-deadline p{margin:0;font-size:.95rem;line-height:1.6;}
+.rate-note-box .discount-deadline{background:rgba(255,255,255,.08);border-color:rgba(196,164,106,.35);color:#fff;text-align:left;}
+.office-hours{margin:.6rem 0 0;}
+.office-hours ul{margin:.35rem 0 0;padding-left:1.15rem;}
+.office-hours li,.office-hours p{margin:.2rem 0;line-height:1.5;}
+.book-band .office-hours,.book-band .discount-deadline{color:#fff;}
+.book-band .discount-deadline{background:rgba(255,255,255,.08);border-color:rgba(196,164,106,.35);}
+.book-band a{color:#F0C9A0;}
+.book-details{list-style:none;margin:1rem 0;padding:0;color:rgba(255,255,255,.86);}
+.book-details li{margin:0 0 .55rem;line-height:1.5;}
+.bento-text{background:var(--deep);display:flex;align-items:flex-end;}
+.bento-text .bento-copy{position:relative;background:none;}
+.bento-wide{grid-column:span 2;}
+.faq-page-section,.faq-page-close{padding:3.5rem 3rem;}
+.faq-page-item{padding:1.15rem 0;border-bottom:1px solid rgba(36,28,22,.08);scroll-margin-top:calc(var(--header-offset) + 1rem);}
+section[id]{scroll-margin-top:calc(var(--header-offset) + 1rem);}
+.faq-page-item h3{font-family:var(--serif);font-size:1.25rem;font-weight:500;margin-bottom:.55rem;}
+.faq-page-answer,.faq-page-answer p,.faq-page-answer li{color:var(--muted);line-height:1.65;}
+.faq-page-answer a{color:var(--rust);font-weight:500;text-decoration:none;}
+.faq-rate-table{width:100%;max-width:420px;border-collapse:collapse;margin:.4rem 0 1rem;}
+.faq-rate-table th,.faq-rate-table td{text-align:left;padding:.45rem .2rem;border-bottom:1px solid rgba(36,28,22,.08);}
+.policy-contents{padding:2rem 3rem 0;}
+.policy-contents ol{margin:.6rem 0 0;padding-left:1.2rem;}
+.policy-contents a{color:var(--rust);text-decoration:none;}
+.sec-dark .office-hours,.sec-dark .section-body a{color:rgba(255,255,255,.86);}
+@media(max-width:900px){
+  .golf-home-inner{grid-template-columns:1fr;}
+  .golf-home-section,.faq-page-section,.faq-page-close,.policy-contents{padding-left:1.15rem;padding-right:1.15rem;}
+  .bento-wide{grid-column:auto;}
+}

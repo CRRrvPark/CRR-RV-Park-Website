@@ -1,23 +1,29 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PARK_FAQ, faqPageSchema } from './faq.ts';
+import { FAQ_GROUPS, PARK_FAQ, faqPageSchema } from './faq.ts';
 
 describe('guest FAQ', () => {
-  it('includes a gazebo rental question with the published rates and office phone', () => {
-    const item = PARK_FAQ.find((entry) => entry.question === 'Can I rent the gazebo?');
-    assert.ok(item, 'Can I rent the gazebo?');
-    assert.match(item.answer, /4 hours \(\$25\)/);
-    assert.match(item.answer, /8 hours \(\$50\)/);
-    assert.match(item.answer, /541-923-1441/);
-    assert.match(item.answer, /Monday–Friday, 9:00 AM – 3:00 PM/);
-    assert.match(item.answer, /don't need to be staying/);
-    assert.equal(item.href, '/amenities#gazebo');
-    assert.equal(/capacity|tables|grill|fire pit|power/i.test(item.answer), false);
+  it('publishes the 28 approved questions, including after-hours arrival', () => {
+    assert.equal(PARK_FAQ.length, 28);
+    assert.equal(FAQ_GROUPS.length, 5);
+    const afterHours = PARK_FAQ.find((entry) => entry.question === 'What if I arrive after the office closes?');
+    assert.ok(afterHours);
+    assert.equal(afterHours.id, 'after-hours-arrival');
+    assert.match(afterHours.answer, /Glad you made it/);
+    assert.equal(PARK_FAQ.some((entry) => /200 feet/.test(entry.answer)), false);
+    assert.equal(PARK_FAQ.some((entry) => /Monday–Friday, 9:00 AM – 3:00 PM/.test(entry.answer)), false);
+    assert.match(PARK_FAQ[0].answer, /May 1 – Oct 1/);
   });
 
-  it('emits the gazebo question in FAQPage JSON-LD', () => {
-    const schema = faqPageSchema('https://crookedriverranchrv.com/');
+  it('emits FAQPage JSON-LD for every visible question', () => {
+    const schema = faqPageSchema('https://crookedriverranchrv.com/faq');
+    assert.equal(schema['@type'], 'FAQPage');
     const names = (schema.mainEntity as { name: string }[]).map((entry) => entry.name);
-    assert.ok(names.includes('Can I rent the gazebo?'));
+    assert.equal(names.length, 28);
+    assert.deepEqual(
+      names,
+      PARK_FAQ.map((entry) => entry.question),
+    );
+    JSON.parse(JSON.stringify(schema));
   });
 });

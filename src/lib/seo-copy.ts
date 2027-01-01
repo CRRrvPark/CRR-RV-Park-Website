@@ -19,14 +19,14 @@ export interface PageSeo {
 
 export const PAGE_SEO: Record<string, PageSeo> = {
   index: {
-    title: 'Crooked River Ranch RV Park | Terrebonne, Oregon',
+    title: 'Crooked River Ranch RV Park | Terrebonne, Oregon — A Great Place to Hang Your Hat',
     description:
-      'Official site of Crooked River Ranch RV Park in Terrebonne, Oregon — 15 minutes from Smith Rock. Full hookups, golf next door, monthly stays. Book direct.',
+      'An old-fashioned RV park where guests feel like family. Full hookups from $62, golf next door, and Smith Rock State Park about 15 minutes away.',
     breadcrumb: 'Home',
     h1: {
-      line1: 'Crooked River Ranch',
-      line2: 'RV Park',
-      eyebrow: 'Official site · Terrebonne, Oregon · Open 365 days',
+      line1: 'A Great Place to Hang Your Hat',
+      line2: '',
+      eyebrow: 'Crooked River Ranch RV Park · Terrebonne, Oregon',
     },
   },
   'book-now': {
@@ -46,8 +46,14 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   'golf-stays': {
     title: 'Golf RV Stays in Terrebonne, Oregon | Crooked River Ranch RV Park',
     description:
-      'Park your rig 200 feet from an 18-hole canyon course. Full hookup RV sites with discounted green fees at Crooked River Ranch RV Park. Book your golf stay.',
+      'Full hookup RV sites next to an 18-hole golf course in Terrebonne, Oregon. From $62 a night, with RV park guest discounts: $10 off 18 holes, $5 off 9.',
     breadcrumb: 'Golf Stays',
+  },
+  faq: {
+    title: 'FAQ | Crooked River Ranch RV Park, Terrebonne, Oregon',
+    description:
+      'Answers to common questions about booking, cancellations, rates, check-in, pets, hookups, and amenities at Crooked River Ranch RV Park.',
+    breadcrumb: 'FAQ',
   },
   'golf-course': {
     title: 'Crooked River Ranch Golf Course | Next to Crooked River Ranch RV Park',

@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
+
+function read(rel: string) {
+  return fs.readFileSync(path.join(root, rel), 'utf8');
+}
+
+describe('approved January 2027 website copy', () => {
+  it('ships the homepage hero, golf section, reviews line, and FAQ link', () => {
+    const home = read('src/pages/index.astro');
+    assert.match(home, /A Great Place to Hang Your Hat/);
+    assert.match(home, /Crooked River Ranch RV Park · Terrebonne, Oregon/);
+    assert.match(home, /Come for a round of golf/);
+    assert.match(home, /A multi-generational family tradition. First time here\? Make yourself at home./);
+    assert.match(home, /href="\/faq"/);
+    assert.equal(home.includes('ParkFaq'), false);
+    assert.equal(home.includes('faqPageSchema'), false);
+    assert.equal(home.includes('Pets welcome, 2 max'), false);
+    assert.match(home, /href="\/trails"/);
+    assert.equal(home.includes('crookedriverranch.com/activities-and-attractions'), false);
+  });
+
+  it('uses the confirmed busy-season hours and leaves no Matt placeholders', () => {
+    const files = [
+      'src/lib/park-facts.ts',
+      'src/components/Footer.astro',
+      'src/components/GazeboRental.astro',
+      'src/lib/faq.ts',
+      'src/pages/extended-stays.astro',
+      'src/pages/park-policies.astro',
+      'src/content/park-policies-page-source.astro',
+      'src/lib/park-policies-published.ts',
+      'public/llms.txt',
+      'src/pages/book-now.astro',
+      'src/pages/faq.astro',
+      'src/pages/index.astro',
+    ];
+    for (const file of files) {
+      const text = read(file);
+      assert.equal(text.includes('[Matt to'), false, file);
+      assert.equal(text.includes('Monday–Friday, 9:00 AM – 3:00 PM'), false, file);
+    }
+    assert.match(read('src/lib/park-facts.ts'), /May 1 – Oct 1/);
+    assert.match(read('src/components/Footer.astro'), /href="\/faq"/);
+  });
+
+  it('updates golf-stays booking copy and keeps the Firefly button', () => {
+    const page = read('src/pages/golf-stays.astro');
+    assert.match(page, /Book a site/);
+    assert.match(page, /Book your site today. Call the pro shop for tee times./);
+    assert.match(page, /Book on Firefly/);
+    assert.equal(page.includes('reserve your tee times'), false);
+    assert.equal(page.includes('200 feet'), false);
+  });
+
+  it('adds /faq to the sitemap and points llms.txt at it', () => {
+    assert.match(read('public/sitemap.xml'), /https:\/\/crookedriverranchrv.com\/faq/);
+    assert.match(read('public/llms.txt'), /https:\/\/crookedriverranchrv.com\/faq/);
+    assert.equal(read('public/llms.txt').includes('/#faq'), false);
+  });
+});

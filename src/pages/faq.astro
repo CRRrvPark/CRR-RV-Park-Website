@@ -1,0 +1,62 @@
+---
+export const prerender = true;
+
+import Base from '@layouts/Base.astro';
+import OfficeHours from '@components/OfficeHours.astro';
+import { FAQ_GROUPS, faqPageSchema } from '@lib/faq';
+import { PAGE_SEO } from '@lib/seo-copy';
+import { breadcrumbList, canonicalize, FIREFLY_RESERVE_URL } from '@lib/site';
+
+const seo = PAGE_SEO.faq;
+const title = seo.title;
+const description = seo.description;
+const canonical = canonicalize('/faq');
+const schemas = [
+  faqPageSchema(canonical),
+  breadcrumbList([
+    { name: 'Home', path: '/' },
+    { name: 'FAQ', path: '/faq' },
+  ]),
+];
+---
+<Base title={title} description={description} canonical={canonical} ogImage="https://crookedriverranchrv.com/images/aerial_canyon_rim.jpg" schemas={schemas}>
+  <section class="page-hero">
+    <div class="hero-bg">
+      <picture>
+        <source srcset="/images/canyon_day.webp" type="image/webp" />
+        <img src="/images/canyon_day.jpg" alt="Crooked River canyon below the rim near the RV park" width="1400" height="933" fetchpriority="high" />
+      </picture>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">FAQ</div>
+      <h1 class="hero-hl">Crooked River Ranch RV Park FAQ</h1>
+      <p class="hero-sub"><a href={FIREFLY_RESERVE_URL}>Book on Firefly</a> · <a href="/park-policies">RV park rules</a></p>
+    </div>
+  </section>
+
+  <div class="breadcrumbs"><a href="/">Home</a><span>›</span> FAQ</div>
+
+  {FAQ_GROUPS.map((group) => (
+    <section class="faq-page-section">
+      <div class="container">
+        <h2 class="st">{group.heading}</h2>
+        <div class="faq-page-list">
+          {group.items.map((item) => (
+            <article class="faq-page-item" id={item.id}>
+              <h3>{item.question}</h3>
+              <div class="faq-page-answer" set:html={item.answerHtml} />
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="faq-page-close">
+    <div class="container">
+      <p class="section-body">Still have a question? Call <strong>541-923-1441</strong> during office hours.</p>
+      <OfficeHours />
+    </div>
+  </section>
+</Base>

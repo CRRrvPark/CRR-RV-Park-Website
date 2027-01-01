@@ -7,9 +7,9 @@ import {
   FULL_ADDRESS,
   GOOGLE_DIRECTIONS_URL,
   GOOGLE_REVIEWS_URL,
-  OFFICE_HOURS,
+  OFFICE_HOURS_BUSY,
+  OFFICE_HOURS_OFFSEASON,
   PARK_NAME,
-  PARK_OPEN,
   PHONE_DISPLAY,
   PHONE_TEL,
 } from '@lib/park-facts';
@@ -136,8 +136,11 @@ export function HomeTab({ onTab, staffToken }: Props) {
           </summary>
           <div>
             <p>
-              Office: {OFFICE_HOURS}. The park is {PARK_OPEN.toLowerCase()}.
+              <strong>Office hours</strong>
             </p>
+            <p>{OFFICE_HOURS_BUSY}</p>
+            <p>{OFFICE_HOURS_OFFSEASON}</p>
+            <p>The RV park is open 365 days a year.</p>
             <p>
               Check-in {CHECK_IN}. Check-out {CHECK_OUT}.
             </p>

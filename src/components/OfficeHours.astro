@@ -1,0 +1,21 @@
+---
+/**
+ * Shared seasonal office hours. The RV park itself is open 24/7.
+ */
+import { OFFICE_HOURS_BUSY, OFFICE_HOURS_OFFSEASON } from '@lib/park-facts';
+
+interface Props {
+  heading?: boolean;
+  closedHolidays?: boolean;
+}
+
+const { heading = true, closedHolidays = false } = Astro.props;
+---
+<div class="office-hours">
+  {heading && <p class="office-hours-heading"><strong>Office hours</strong></p>}
+  <ul>
+    <li>{OFFICE_HOURS_BUSY}</li>
+    <li>{OFFICE_HOURS_OFFSEASON}</li>
+  </ul>
+  {closedHolidays && <p>Closed holidays. The RV park is staffed and accessible 365 days a year.</p>}
+</div>

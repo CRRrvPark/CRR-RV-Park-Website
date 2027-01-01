@@ -1,0 +1,265 @@
+---
+/**
+ * /book-now — code-owned so the approved reservation copy ships without a CMS edit.
+ * Unlisted sections stay as they were on the live page.
+ */
+export const prerender = true;
+
+import Base from '@layouts/Base.astro';
+import DiscountDeadline from '@components/DiscountDeadline.astro';
+import OfficeHours from '@components/OfficeHours.astro';
+import { PAGE_SEO } from '@lib/seo-copy';
+import { FIREFLY_GUEST_PORTAL_URL } from '@lib/park-facts';
+import {
+  absUrl,
+  breadcrumbList,
+  CAMPGROUND_DESCRIPTION,
+  canonicalize,
+  FIREFLY_RESERVE_URL,
+  lodgingCampgroundSchema,
+  nightlyRateOffers,
+  PHONE_TEL,
+} from '@lib/site';
+
+const seo = PAGE_SEO['book-now'];
+const title = seo.title;
+const description = seo.description;
+const canonical = canonicalize('/book-now');
+const schemas = [
+  {
+    ...lodgingCampgroundSchema({
+      url: canonical,
+      image: absUrl('/images/aerial_wide.jpg'),
+      offers: nightlyRateOffers(),
+    }),
+    description: CAMPGROUND_DESCRIPTION,
+    priceRange: '$36-$62/night',
+    checkinTime: '14:00',
+    checkoutTime: '12:00',
+  },
+  breadcrumbList([
+    { name: 'Home', path: '/' },
+    { name: 'Reservations', path: '/book-now' },
+  ]),
+];
+---
+<Base title={title} description={description} canonical={canonical} ogImage={absUrl('/images/hero.jpg')} heroImagePreload="/images/aerial_wide.webp" schemas={schemas}>
+  <section class="page-hero full">
+    <div class="hero-bg">
+      <picture>
+        <source media="(max-width:768px)" srcset="/images/aerial_wide-mobile.webp" type="image/webp" />
+        <source srcset="/images/aerial_wide.webp" type="image/webp" />
+        <img src="/images/aerial_wide.jpg" alt="Aerial view of Crooked River Ranch RV Park on the canyon rim in Terrebonne, Oregon" width="1600" height="900" fetchpriority="high" />
+      </picture>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Reservations</div>
+      <h1 class="hero-hl">Book your site<br /><em>on the canyon rim.</em></h1>
+      <div class="hero-sub">
+        <p>Book online in real time, or call the office for site selection help, group coordination, or winter monthly applications.</p>
+        <p><strong>Same-day stays:</strong> Book online or drop on in, 24/7, subject to availability.</p>
+      </div>
+      <div class="hero-ctas">
+        <a class="btn-p" href={FIREFLY_RESERVE_URL}>Book on Firefly</a>
+        <a class="btn-g" href={PHONE_TEL}>541-923-1441</a>
+      </div>
+      <p class="hero-book-meta">From $62/night full hookup · Tent from $36 · Monthly $850 · Call the office</p>
+    </div>
+  </section>
+
+  <section style="padding:5rem 3rem;background:var(--sand);text-align:center">
+    <div class="container" style="max-width:720px;">
+      <h2 class="st">Real-time availability and instant confirmation.</h2>
+      <div class="section-body" style="max-width:none;margin:0 auto;">
+        <p>Our reservation system shows live availability and allows you to book your preferred dates and site type immediately.</p>
+      </div>
+      <div class="section-cta" style="margin-top:2rem;">
+        <a href={FIREFLY_RESERVE_URL}>Book on Firefly Reservations</a>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:5rem 3rem;background:var(--sand);text-align:center">
+    <div class="container" style="max-width:720px;">
+      <h2 class="st">Manage your reservation.</h2>
+      <div class="section-body" style="max-width:none;margin:0 auto;text-align:left;">
+        <p>To review your dates, change your reservation, pay your balance, or cancel, use the <a href={FIREFLY_GUEST_PORTAL_URL}>Firefly guest portal</a>. Find your reservation with the lookup code from your confirmation email and your last name.</p>
+        <p>To change your dates or vehicle, you can also email <a href="mailto:rvpark@crookedriverranch.com">rvpark@crookedriverranch.com</a> or call the office. We'll make the change and send you a confirmation email.</p>
+        <p>Can't find your confirmation email or lookup code? Call 541-923-1441 during office hours.</p>
+        <OfficeHours />
+      </div>
+      <div class="section-cta" style="margin-top:2rem;">
+        <a href={FIREFLY_GUEST_PORTAL_URL}>Guest Portal →</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="park-map">
+    <div class="container">
+      <span class="section-label">Park Layout</span>
+      <h2 class="st">Find your <em>site.</em></h2>
+      <p class="section-body">Four loops — A, B, C, and D — each following the canyon rim. Tap the map to view full size. Office, bathhouse, dog area, gazebo, and dump station are all marked.</p>
+      <div class="map-wrap" style="text-align:center;">
+        <a href="/park-map" title="Open the interactive park map">
+          <picture>
+            <source srcset="/images/rv_park_map.webp" type="image/webp" />
+            <img src="/images/rv_park_map.jpg" alt="Crooked River Ranch RV Park site map showing loops A B C and D, office, bathhouse, dog area, and amenities" loading="lazy" style="width:100%;max-width:900px;border-radius:4px;cursor:pointer;" />
+          </picture>
+        </a>
+      </div>
+      <div class="section-cta-center" style="margin-top:1.5rem;">
+        <a href={FIREFLY_RESERVE_URL} class="btn-p">Book on Firefly</a>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:6.5rem 3rem;background:var(--deep);color:#fff">
+    <div class="container">
+      <span class="section-label" style="color:var(--gold);">Rates at a Glance</span>
+      <h2 class="st" style="color:#fff;">Site types and pricing.</h2>
+      <div class="rate-table-wrap">
+        <table class="rate-table">
+          <thead>
+            <tr><th>Site Type</th><th>Nightly</th><th>Weekly</th><th>Monthly</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="rate-type-cell">Full Hookup (FHU)</td><td class="rate-price">$62</td><td class="rate-price">$372</td><td class="rate-price">$850</td></tr>
+            <tr><td class="rate-type-cell">Water &amp; Electric (W&amp;E)</td><td class="rate-price">$57</td><td class="rate-price">$342</td><td class="rate-price">—</td></tr>
+            <tr><td class="rate-type-cell">Tent / Dry Camp</td><td class="rate-price">$36</td><td class="rate-price">—</td><td class="rate-price">—</td></tr>
+            <tr><td class="rate-type-cell">🔌 EV Charging Add-On</td><td class="rate-price">+$15</td><td class="rate-price">+$15/night</td><td class="rate-price">Call</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="rate-note-box" style="max-width:900px;margin:0 auto;">
+    <p><strong>Winter <a href="/extended-stays">monthly rates</a> are available now through April 30. Apply for current extended-stay availability.</strong> All rates exclude tax. $6 fee on every reservation. Good Sam, military/first responder, and Harvest Hosts members each receive 10% off nightly rates. Contact the office at <a href="tel:5419231441">541-923-1441</a> to discuss extended stays and property owner rates.</p>
+    <DiscountDeadline />
+    <p style="margin-top:1rem;text-align:center;"><a href={FIREFLY_RESERVE_URL} class="btn-p">Check availability on Firefly</a></p>
+  </div>
+
+  <section style="padding:6.5rem 3rem">
+    <div class="container">
+      <span class="section-label">How to Book</span>
+      <h2 class="st">Three ways to <em>reserve.</em></h2>
+      <div class="am-grid" style="margin-top:2.5rem;">
+        <a class="am-card am-card-link" href={FIREFLY_RESERVE_URL} target="_blank" rel="noopener noreferrer"><span class="am-icon">💻</span><div class="am-name">Online</div><div class="am-desc">Book instantly through Firefly Reservations. See real-time availability, select your preferred dates and site type, and receive immediate confirmation.</div></a>
+        <a class="am-card am-card-link" href="tel:5419231441"><span class="am-icon">📞</span><div class="am-name">Call the Office</div><div class="am-desc">Speak with the office team for help selecting a specific site, coordinating group reservations, or discussing extended winter stays. 541-923-1441</div></a>
+        <a class="am-card am-card-link" href="/extended-stays#monthly-form"><span class="am-icon">📋</span><div class="am-name">Monthly Application</div><div class="am-desc">Planning a winter month or extended stay? Apply online or call to discuss rates, site selection, and availability.</div></a>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:6.5rem 3rem">
+    <div class="container">
+      <span class="section-label">Site Types</span>
+      <h2 class="st">Choose your <em>site.</em></h2>
+      <div class="sites-intro"><p>Each site type offers different amenities and price points to match your needs.</p></div>
+      <div class="sites-grid">
+        <div class="site-card"><div class="site-card-label">Most Popular</div><h3>Full Hookup (FHU)</h3><p>Water, electric, sewer. Pull-throughs to 65 feet. Canyon rim views from most sites. The standard at Crooked River Ranch.</p><div class="site-price"><strong>62</strong><small>/night</small></div></div>
+        <div class="site-card"><h3>Water &amp; Electric (W&amp;E)</h3><p>Water and electric hookups, no sewer. A more economical option for travelers with dump facilities elsewhere.</p><div class="site-price"><strong>57</strong><small>/night</small></div></div>
+        <div class="site-card"><h3>Tent &amp; Dry Camp</h3><p>No hookups. Ideal for tent camping, dry RV camping, or extended day use. Access to park facilities and amenities.</p><div class="site-price"><strong>36</strong><small>/night</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:5rem 3rem;text-align:left">
+    <div style="max-width:900px;margin:0 auto;">
+      <span class="section-label">Discounts &amp; Programs</span>
+      <h2 class="st">Save with member <em>rates.</em></h2>
+      <DiscountDeadline />
+      <div class="section-body" style="max-width:none;">
+        <p><strong>Good Sam Club — 10% off:</strong> Good Sam members receive a 10% discount on nightly rates. Tell us about your membership before the discount deadline.</p>
+        <p><strong>Military &amp; First Responders — 10% off:</strong> Active military, veterans, and first responders receive a 10% discount on nightly rates. Call the office to verify and book: <a href="tel:5419231441">541-923-1441</a></p>
+        <p><strong>Harvest Hosts — 10% off:</strong> Harvest Hosts members receive a 10% discount on nightly rates. Mention your membership when booking, or tell us about it before the discount deadline.</p>
+        <p><strong>Property Owner Rates:</strong> Crooked River Ranch property owners and residents receive owner rates on RV park stays. Contact the office for details.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:5rem 3rem;text-align:left">
+    <div style="max-width:900px;margin:0 auto;">
+      <span class="section-label">Important Information</span>
+      <h2 class="st">Know before you <em>arrive.</em></h2>
+      <div class="section-body" style="max-width:none;">
+        <p><strong>Check-In:</strong> 2:00 pm | <strong>Check-Out:</strong> 12:00 pm</p>
+        <p>Early arrival or late checkout may be available. Call the office to arrange: <a href="tel:5419231441">541-923-1441</a></p>
+        <p><strong>After hours:</strong> Scan the QR code at the office to check in and pay, or take an envelope from beside the office door and go to your site. For drop-ins, check the map on the board by the office door; it's updated daily and highlights available sites. Leave a completed envelope in the after-hours drop box.</p>
+        <p><strong>Payment:</strong> The full stay is charged at 11 AM the day after arrival.</p>
+        <p><strong>Saturday arrivals:</strong> Charged at 11 AM Monday in fall and winter. In busy season, the Monday charge applies only if you arrive after the office closes on Saturday (3 PM).</p>
+        <p><strong>Leaving before the charge:</strong> We'll charge the card on your envelope or on file at 11 AM on the next office day.</p>
+        <p><strong>Pets:</strong> Pets are welcome. Maximum of two pets per site. Leash laws apply. Please clean up after your pets.</p>
+        <p><strong>Year-Round Operations:</strong> The RV park is open 365 days a year. Winter visits are popular for clear skies, solitude, and hiking. Snow is rare but possible; the canyon rim drains and dries quickly.</p>
+        <p><strong>Site Assignment:</strong> Firefly Reservations assigns sites based on availability. If you have a specific preference (corner lot, closer to amenities, higher elevation), call the office to discuss: <a href="tel:5419231441">541-923-1441</a></p>
+        <p><strong>Cancellation Policy:</strong> Deposits are required and non-refundable. Cancel with more than 72 hours' notice and you lose only the deposit; less than 72 hours requires full payment. Holiday weekends need 10 days' notice. No refunds for early departures. See <a href="/park-policies">Park Policies</a>. If you leave after arriving but before your payment is processed, the stay is still charged at the next scheduled 11 AM payment time.</p>
+        <p><strong>Office Hours:</strong></p>
+        <OfficeHours heading={false} closedHolidays={true} />
+        <p><strong>🔌 EV Charging:</strong> Electric vehicle owners can charge at their site using our 30/50 amp pedestals. $15/night add-on — bring your own EV adapter. Let us know when booking so we can assign an appropriate site.</p>
+        <p><strong>📶 Free Wi-Fi:</strong> Complimentary Wi-Fi is available to all registered guests throughout the RV park. Great for staying connected, checking email, and light browsing.</p>
+        <p><strong>Group Reservations:</strong> Groups of 10 or more should contact the office directly to coordinate multiple adjacent sites and special arrangements: <a href="tel:5419231441">541-923-1441</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="section-label">Getting Here</span>
+      <h2 class="st">Directions from <em>Highway 97.</em></h2>
+      <p class="section-body">From Highway 97, turn west onto SW Lower Bridge Way (between Redmond and Terrebonne). Follow Lower Bridge Way approximately 5 miles. Turn left onto SW Clubhouse Road, then right onto Hays Rd. The RV park entrance is on your left at <strong>14875 Hays Rd, Terrebonne, OR 97760</strong>.</p>
+      <p class="section-body">From Bend, the drive is about 25 minutes. From Redmond, the drive is about 15 minutes. The Lower Bridge Way turnoff is well-signed from either direction.</p>
+      <div class="alert-box">
+        <strong>Construction Notice:</strong> There is active construction on Lower Bridge Way, the main access road into Crooked River Ranch. Follow the posted detour signs. Allow a few extra minutes for your arrival. The detour is clearly marked and all destinations within the ranch remain accessible.
+      </div>
+      <div class="map-wrap">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2845.5!2d-121.2055!3d44.3485!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x54b8c0a3f1a2d7e7%3A0x0!2s14875+Hays+Rd%2C+Terrebonne%2C+OR+97760!5e0!3m2!1sen!2sus!4v1700000000000" title="Map showing Crooked River Ranch RV Park at 14875 Hays Rd, Terrebonne, OR 97760" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" style="width:100%;min-height:400px;border:0;"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:6.5rem 3rem" id="reserve">
+    <div class="container">
+      <div class="rl">
+        <div>
+          <span class="section-label">Contact the Office</span>
+          <h2 class="st">Questions? We're here to <em>help.</em></h2>
+          <div class="section-body"><p>Fill out this form and we'll get back to you within 24 hours. For faster response, call 541-923-1441.</p></div>
+        </div>
+        <form class="res-form" id="contact-form" name="inquiry" method="POST" action="/__forms.html" data-netlify="true" data-netlify-honeypot="bot-field" data-clarity-mask="true">
+          <input type="hidden" name="form-name" value="inquiry" />
+          <p style="display:none;"><label>Don't fill this out: <input name="bot-field" /></label></p>
+          <h3>Inquiry Form</h3>
+          <div class="fr">
+            <div class="fg"><label for="rf_inquiry_first_name">First Name</label><input id="rf_inquiry_first_name" type="text" name="first_name" maxlength="60" required data-clarity-mask="true" /></div>
+            <div class="fg"><label for="rf_inquiry_last_name">Last Name</label><input id="rf_inquiry_last_name" type="text" name="last_name" maxlength="60" required data-clarity-mask="true" /></div>
+          </div>
+          <div class="fg"><label for="rf_inquiry_email">Email</label><input id="rf_inquiry_email" type="email" name="email" maxlength="120" required data-clarity-mask="true" /></div>
+          <div class="fg"><label for="rf_inquiry_phone">Phone</label><input id="rf_inquiry_phone" type="tel" name="phone" maxlength="25" data-clarity-mask="true" /></div>
+          <div class="fr">
+            <div class="fg"><label for="rf_inquiry_arrival">Arrival date for your message</label><input id="rf_inquiry_arrival" type="date" name="arrival_date" /></div>
+            <div class="fg"><label for="rf_inquiry_departure">Departure date for your message</label><input id="rf_inquiry_departure" type="date" name="departure_date" /></div>
+          </div>
+          <div class="fg"><label for="rf_inquiry_rig">RV type or rig size, if you want the office to know</label><input id="rf_inquiry_rig" type="text" name="rig_size" maxlength="120" placeholder="e.g., Class C 32ft, Travel Trailer 24ft" /></div>
+          <div class="fg"><label for="rf_inquiry_message">Message or Questions</label><textarea id="rf_inquiry_message" name="message" rows="5" maxlength="2000"></textarea></div>
+          <button class="btn-sub" type="submit">Send Inquiry</button>
+          <p class="form-disc">This form sends a message to the office. It does not check which sites are open. We'll get back to you within 24 hours. For faster response, call 541-923-1441.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:5rem 3rem;background:var(--deep);text-align:center">
+    <div class="container" style="max-width:720px;">
+      <h2 class="st" style="color:#fff;">Book your canyon rim site now.</h2>
+      <div class="section-body" style="max-width:none;margin:0 auto;color:rgba(255,255,255,.7);"><p>Open year-round. Check-in 2 pm. Check-out 12 pm.</p></div>
+      <div class="section-cta section-cta-dark" style="margin-top:2rem;"><a href={FIREFLY_RESERVE_URL}>Book on Firefly →</a></div>
+    </div>
+  </section>
+
+  <section style="padding:3rem;">
+    <div class="container" style="max-width:720px;text-align:center;">
+      <p class="section-body">Questions before booking? <a href="/faq">Read the FAQ</a></p>
+    </div>
+  </section>
+</Base>

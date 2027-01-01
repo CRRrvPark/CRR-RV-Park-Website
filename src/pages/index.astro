@@ -5,8 +5,9 @@
 export const prerender = true;
 
 import Base from '@layouts/Base.astro';
-import ParkFaq from '@components/ParkFaq.astro';
 import CheckAvailability from '@components/CheckAvailability.astro';
+import DiscountDeadline from '@components/DiscountDeadline.astro';
+import OfficeHours from '@components/OfficeHours.astro';
 import {
   absUrl,
   canonicalize,
@@ -21,7 +22,6 @@ import {
   PHONE_DISPLAY,
   PHONE_TEL,
 } from '@lib/site';
-import { faqPageSchema } from '@lib/faq';
 
 const title = HOME_TITLE;
 const description = HOME_META_DESCRIPTION;
@@ -33,7 +33,6 @@ const schemas = [
   campgroundSchema(),
   { ...organizationSchema(), alternateName: SITE_ALTERNATE_NAMES },
   websiteSchema(),
-  faqPageSchema(canonical),
 ];
 
 const reviews = [
@@ -60,14 +59,20 @@ const reviews = [
       <picture>
         <source media="(max-width:768px)" srcset="/images/aerial_canyon_rim-mobile.webp" type="image/webp" />
         <source srcset="/images/aerial_canyon_rim.webp" type="image/webp" />
-        <img src="/images/aerial_canyon_rim.jpg" alt="Aerial view of Crooked River Ranch RV Park on the Crooked River canyon rim in Terrebonne, Oregon" width="1400" height="1050" fetchpriority="high" />
+        <img src="/images/aerial_canyon_rim.jpg" alt="Aerial view of RV sites and trees at Crooked River Ranch RV Park in Terrebonne, Oregon, with the canyon in the background" width="1400" height="1050" fetchpriority="high" />
       </picture>
     </div>
     <div class="hero-overlay"></div>
     <div class="hero-content">
-      <div class="hero-eyebrow">Terrebonne, Oregon · Open year-round</div>
-      <h1 class="hero-hl">Crooked River Ranch<br><em>RV Park</em></h1>
-      <p class="hero-sub">Full hookup sites on the rim of the Crooked River canyon. Golf next door, Smith Rock 15 minutes away, and a quiet high-desert base for Redmond, Bend, and Sisters.</p>
+      <div class="hero-eyebrow">Crooked River Ranch RV Park · Terrebonne, Oregon</div>
+      <h1 class="hero-hl">A Great Place to Hang Your Hat</h1>
+      <p class="hero-sub">A Western welcome, a second home. We're glad you made it.</p>
+      <ul class="hero-facts">
+        <li><strong>RV and tent sites</strong> in Crooked River Ranch (Terrebonne), Oregon</li>
+        <li>Full hookups · Nightly and winter monthly stays · Open all year</li>
+        <li>18-hole golf course surrounding the RV park, along the canyon edge</li>
+        <li><strong>Drive times:</strong> Smith Rock State Park and Redmond 15 min · Bend 25 min · Sisters ~30 min</li>
+      </ul>
       <CheckAvailability />
     </div>
   </section>
@@ -81,11 +86,30 @@ const reviews = [
     </div>
   </section>
 
+  <section class="golf-home-section">
+    <div class="container golf-home-inner">
+      <div>
+        <h2 class="st">Come for a round of golf</h2>
+        <p class="section-body">Walk to the first tee. RV park guests get discounted green fees. The course is independently managed.</p>
+        <p class="section-body">18 holes surrounding the RV park, along the edge of the canyon.</p>
+        <p class="section-body">Sites A1–A9 are right by the 10th hole, and several other sites are close to the course.</p>
+        <p class="section-body"><strong>Guest discounts:</strong> $10 off 18 holes · $5 off 9 holes, including for monthly guests.</p>
+        <p class="rates-foot"><a href="/golf-stays">Golf stays at the RV park</a><span aria-hidden="true"> · </span><a href="/golf-course">About the golf course</a></p>
+      </div>
+      <picture>
+        <source media="(max-width:768px)" srcset="/images/golf_course-mobile.webp" type="image/webp" />
+        <source srcset="/images/golf_course.webp" type="image/webp" />
+        <img src="/images/golf_course.jpg" alt="Golf green and pond at Crooked River Ranch Golf Course next to the RV park" width="1200" height="800" loading="lazy" />
+      </picture>
+    </div>
+  </section>
+
   <section class="rates-section" id="rates">
     <div class="container">
       <span class="section-label">Sites &amp; rates</span>
-      <h2 class="st">109 sites. Find your fit.</h2>
-      <p class="section-body">Nightly rates exclude tax. Every online booking has a $6 reservation fee. Pull-throughs take rigs up to 65 feet. Good Sam, military/first responder, and Harvest Hosts members get 10% off nightly rates.</p>
+      <h2 class="st">RV or tent, hookups or dry camp — plan your stay</h2>
+      <p class="section-body">The RV park has 109 RV and tent sites. Nightly rates don't include tax, and there's a $6 fee for every reservation. Pull-through sites take RVs up to 65 feet. Good Sam members, military members and first responders, and Harvest Hosts members get 10% off nightly rates.</p>
+      <DiscountDeadline />
       <div class="rate-cards">
         <article class="rate-card featured">
           <p class="rate-kicker">Most popular</p>
@@ -95,7 +119,6 @@ const reviews = [
             <li>Water, 30/50 amp, and sewer</li>
             <li>Pull-throughs up to 65 ft</li>
             <li>Slide-outs on both sides at most sites</li>
-            <li>Pets welcome, 2 max</li>
           </ul>
         </article>
         <article class="rate-card">
@@ -118,10 +141,12 @@ const reviews = [
             <li>Dry camp for vans and small rigs</li>
             <li>No hookups</li>
             <li>Dump station available</li>
+            <li>Most sites fit 2–3 small tents or one big tent.</li>
           </ul>
         </article>
         <article class="rate-card winter">
           <p class="rate-kicker">October–April</p>
+          <p class="section-body">Settle in for the winter and make yourself at home.</p>
           <h3>Winter Extended Stays</h3>
           <p class="rate-amount"><strong>$850</strong><span>/month</span></p>
           <ul>
@@ -142,30 +167,18 @@ const reviews = [
 
   <section class="life-section">
     <div class="container">
-      <span class="section-label">Life on the canyon rim</span>
-      <h2 class="st">Stay at the RV park. Use what’s right here.</h2>
-      <p class="section-body">Crooked River Ranch RV Park sits on the canyon rim, with the golf course and everyday amenities close enough to walk.</p>
+      <span class="section-label">At the RV park</span>
+      <h2 class="st">What's at the RV park</h2>
       <div class="bento">
-        <a class="bento-card bento-lg" href="/golf-course">
-          <picture>
-            <source media="(max-width:768px)" srcset="/images/golf_course-mobile.webp" type="image/webp" />
-            <source srcset="/images/golf_course.webp" type="image/webp" />
-            <img src="/images/golf_course.jpg" alt="Golf green and pond at Crooked River Ranch Golf Course next to the RV park" width="1200" height="800" loading="lazy" />
-          </picture>
-          <div class="bento-copy">
-            <h3>18-hole golf next door</h3>
-            <p>Walk to the first tee. RV park guests get discounted green fees. The course is independently managed.</p>
-          </div>
-        </a>
-        <a class="bento-card" href="/area-guide">
+        <a class="bento-card" href="/trails">
           <picture>
             <source media="(max-width:768px)" srcset="/images/canyon_day-mobile.webp" type="image/webp" />
             <source srcset="/images/canyon_day.webp" type="image/webp" />
             <img src="/images/canyon_day.jpg" alt="Crooked River canyon below the rim near the RV park" width="1200" height="900" loading="lazy" />
           </picture>
           <div class="bento-copy">
-            <h3>Canyon rim trails</h3>
-            <p>The gorge is right off the RV park. Smith Rock State Park hiking is a 15-minute drive.</p>
+            <h3>Trails near the RV park</h3>
+            <p>There are walking trails near the RV park, including some along the Crooked River canyon. Smith Rock State Park has its own hiking trails and is about 15 minutes away by car.</p>
           </div>
         </a>
         <a class="bento-card" href="/amenities">
@@ -187,7 +200,19 @@ const reviews = [
           </picture>
           <div class="bento-copy">
             <h3>Dog park &amp; pets</h3>
-            <p>On-site dog area. Two pets per site, leash required.</p>
+            <p>Bring the dog. On-site dog run and paved paths for walks around the RV park.</p>
+          </div>
+        </a>
+        <a class="bento-card bento-text" href="/amenities">
+          <div class="bento-copy">
+            <h3>Bathhouse</h3>
+            <p>Hot showers, restrooms, and laundry. Open 24/7.</p>
+          </div>
+        </a>
+        <a class="bento-card bento-text" href="/amenities">
+          <div class="bento-copy">
+            <h3>Tennis &amp; pickleball</h3>
+            <p>Courts for both sports, with equipment available to rent.</p>
           </div>
         </a>
         <a class="bento-card" href="/amenities">
@@ -197,11 +222,18 @@ const reviews = [
             <img src="/images/gazebo_fall.jpg" alt="Gazebo, lawn, and canyon backdrop at Crooked River Ranch RV Park" width="1200" height="900" loading="lazy" />
           </picture>
           <div class="bento-copy">
-            <h3>Bathhouse, courts, gazebo</h3>
-            <p>Renovated bathhouse, tennis and pickleball courts, and a lawn gazebo for slower evenings.</p>
+            <h3>Gazebo</h3>
+            <p>$25 for 4 hours or $50 for 8 hours.</p>
+          </div>
+        </a>
+        <a class="bento-card bento-text bento-wide" href="/amenities">
+          <div class="bento-copy">
+            <h3>Camp store</h3>
+            <p>There's a small camp store in the RV park office lobby. We sell items there in person only, and we don't sell propane. The Crooked River Ranch Trading Post is a separate business about half a mile up the road.</p>
           </div>
         </a>
       </div>
+      <p class="rates-foot"><a href="/trails">See nearby trails</a></p>
       <div class="home-cta-row">
         <a class="btn-p" href={FIREFLY_RESERVE_URL} data-cta="home_amenities_book_firefly">Book on Firefly</a>
       </div>
@@ -214,7 +246,7 @@ const reviews = [
         <div>
           <span class="section-label">Your base for Central Oregon</span>
           <h2 class="st">An easy drive to Smith Rock, Redmond, and Bend.</h2>
-          <p class="section-body">Smith Rock State Park has no RV camping and no hookups. Crooked River Ranch RV Park is the closest full-hookup RV park, about 15 minutes away.</p>
+          <p class="section-body"><strong>Approximate drive times</strong></p>
         </div>
         <a class="btn-p" href="/area-guide">Open the Area Guide</a>
       </div>
@@ -234,7 +266,7 @@ const reviews = [
           <picture>
             <source media="(max-width:768px)" srcset="/images/golf_aerial_canyon-mobile.webp" type="image/webp" />
             <source srcset="/images/golf_aerial_canyon.webp" type="image/webp" />
-            <img src="/images/golf_aerial_canyon.jpg" alt="Aerial view of the canyon, golf course, and high desert around Crooked River Ranch" width="1200" height="900" loading="lazy" />
+            <img src="/images/golf_aerial_canyon.jpg" alt="Aerial view of the golf course, high desert, and canyon around Crooked River Ranch" width="1200" height="900" loading="lazy" />
           </picture>
           <div>
             <strong>15 min</strong>
@@ -256,7 +288,7 @@ const reviews = [
           <picture>
             <source media="(max-width:768px)" srcset="/images/winter_sunset-mobile.webp" type="image/webp" />
             <source srcset="/images/winter_sunset.webp" type="image/webp" />
-            <img src="/images/winter_sunset.jpg" alt="Winter sunset over the canyon rim at Crooked River Ranch RV Park" width="1200" height="900" loading="lazy" />
+            <img src="/images/winter_sunset.jpg" alt="Winter sunset behind a tree and picnic tables at Crooked River Ranch RV Park" width="1200" height="900" loading="lazy" />
           </picture>
           <div>
             <strong>30 min</strong>
@@ -272,8 +304,9 @@ const reviews = [
       <div class="rev-header">
         <div>
           <span class="section-label">Google reviews</span>
-          <h2 class="st">What guests already said.</h2>
-          <p class="section-body">These quotes are from reviews already published for the RV park. Read the full set on Google.</p>
+          <h2 class="st">Reviews from guests</h2>
+          <p class="section-body">You can read more reviews of Crooked River Ranch RV Park on Google.</p>
+          <p class="section-body">A multi-generational family tradition. First time here? Make yourself at home.</p>
         </div>
         <div class="rev-overall">
           <div class="rev-big-score">4.3</div>
@@ -300,7 +333,20 @@ const reviews = [
       <div>
         <span class="section-label">Reservations</span>
         <h2 class="st">Ready to book?</h2>
-        <p class="section-body">Book a site at Crooked River Ranch RV Park on Firefly, or call the office. The address is 14875 Hays Rd, Terrebonne, OR 97760.</p>
+        <p class="section-body">Book a site at Crooked River Ranch RV Park on Firefly, or call the office.</p>
+        <ul class="book-details">
+          <li><strong>Address:</strong> 14875 Hays Rd, Terrebonne, OR 97760</li>
+          <li><strong>Phone:</strong> 541-923-1441</li>
+          <li>
+            <strong>Office hours:</strong>
+            <OfficeHours heading={false} />
+          </li>
+          <li><strong>After-hours arrival:</strong> Self check-in by QR code at the office, or take an envelope from beside the office door. Drop-ins welcome 24/7, subject to availability. <a href="/faq#after-hours-arrival">After-hours details</a></li>
+          <li><strong>Check-in / check-out:</strong> 2 PM / noon</li>
+          <li><strong>RV park:</strong> Open 365 days a year</li>
+        </ul>
+        <DiscountDeadline />
+        <p class="rates-foot">Questions before booking? <a href="/faq">Read the FAQ</a></p>
       </div>
       <div class="book-band-actions">
         <a class="btn-p" href={FIREFLY_RESERVE_URL} data-cta="home_reviews_ready_to_book">Book on Firefly</a>
@@ -313,7 +359,7 @@ const reviews = [
     <div class="container guest-spot-inner">
       <div>
         <span class="section-label">Guest App</span>
-        <h2 class="st">The RV park, on your phone. No App Store.</h2>
+        <h2 class="st">Guest app</h2>
         <p class="section-body">Once you’re booked, open the Guest App for directions, a local guide, and office requests. It runs in the browser and can be added to your home screen.</p>
         <a class="btn-p" href="/guest">Open the Guest App</a>
       </div>
@@ -324,6 +370,4 @@ const reviews = [
       </ul>
     </div>
   </section>
-
-  <ParkFaq />
 </Base>

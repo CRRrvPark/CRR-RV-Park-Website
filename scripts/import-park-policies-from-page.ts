@@ -8,8 +8,10 @@
  * Full sync (default): upsert each substantive section, bump version when
  * title or body changes, and remove leftover PLACEHOLDER rows.
  *
- * --bootstrap: replace PLACEHOLDER rows and insert missing published slugs.
- * Existing non-placeholder wording is left alone so CMS edits survive deploys.
+ * --bootstrap: replace PLACEHOLDER rows and insert missing published slugs
+ * only when the table has no published policies yet. Existing non-placeholder
+ * wording is left alone so CMS edits survive deploys. Deploy previews skip
+ * the import so a preview build cannot write the production policy table.
  *
  * Requires PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
  */
@@ -27,6 +29,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = new Set(process.argv.slice(2));
 const bootstrap = args.has('--bootstrap');
 const ifConfigured = args.has('--if-configured');
+const deployContext = process.env.CONTEXT || process.env.NETLIFY_CONTEXT || '';
+
+if (ifConfigured && deployContext && deployContext !== 'production') {
+  console.warn(`[park-policies] Skipping import on ${deployContext} deploys.`);
+  process.exit(0);
+}
 
 loadDotenv(resolve(root, '.env'));
 
@@ -103,6 +111,12 @@ async function main(): Promise<void> {
   for (const policy of parsed.policies) {
     const current = bySlug.get(policy.slug);
     if (!current) {
+      const hasPublishedRows = existing.some((row) => !isPlaceholder(row));
+      if (bootstrap && hasPublishedRows) {
+        unchanged += 1;
+        console.log(`Skipped new slug ${policy.slug}; existing published policies stay in place.`);
+        continue;
+      }
       await rest('park_policies', {
         method: 'POST',
         headers: { Prefer: 'return=minimal' },

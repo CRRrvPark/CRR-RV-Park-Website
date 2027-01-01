@@ -74,13 +74,13 @@ describe('retired local landing pages', () => {
   it('keeps the PR #16 brand title, address, and homepage schema helpers', () => {
     const site = read('src/lib/site.ts');
     const home = read('src/pages/index.astro');
-    assert.match(site, /HOME_TITLE = 'Crooked River Ranch RV Park \| Terrebonne, Oregon'/);
+    assert.match(site, /HOME_TITLE =\s*'Crooked River Ranch RV Park \| Terrebonne, Oregon — A Great Place to Hang Your Hat'/);
     assert.match(site, /STREET_ADDRESS = '14875 Hays Rd'/);
     assert.match(site, /alternateName: SITE_ALTERNATE_NAMES/);
     assert.match(site, /sameAs: PARK_SAME_AS/);
     assert.match(home, /campgroundSchema\(\)/);
     assert.match(home, /organizationSchema\(\)/);
     assert.match(home, /websiteSchema\(\)/);
-    assert.match(home, /Crooked River Ranch<br><em>RV Park<\/em>/);
+    assert.match(home, /A Great Place to Hang Your Hat/);
   });
 });

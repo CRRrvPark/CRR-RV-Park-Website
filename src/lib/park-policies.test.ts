@@ -166,7 +166,7 @@ describe('submitPolicySignature', () => {
     assert.equal(result.emailedOffice, false);
     assert.deepEqual(saved[0], [
       { id: POLICIES[0].id, version: 2, title: POLICIES[0].title },
-      { id: POLICIES[1].id, version: 1, title: POLICIES[1].title },
+      { id: POLICIES[1].id, version: 1, title: 'Pet Policy: Pets (PLACEHOLDER)' },
     ]);
   });
 

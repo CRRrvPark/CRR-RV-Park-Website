@@ -527,17 +527,22 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
       if (item.type === 'TwoColumnSection') {
         const features: any[] = safeJson(p.featureList, []);
         const imgRight = p.imagePosition === 'right';
+        const twoColChromeZone = getZone(puckData, p.id, 'section-chrome');
+        const gorgeHeading = twoColumnHeadingText(p, twoColChromeZone).toLowerCase();
+        const replaceGorgeImage = pageSlug === 'golf-course' && gorgeHeading.includes('gorge');
         const twoColImgStyle = [] as string[];
-        if (p.imageWidth) twoColImgStyle.push(`width:${p.imageWidth}px`);
-        else twoColImgStyle.push('width:100%');
-        if (p.imageHeight) twoColImgStyle.push(`height:${p.imageHeight}px`);
+        if (replaceGorgeImage) {
+          twoColImgStyle.push('width:1600px', 'height:1404px');
+        } else {
+          if (p.imageWidth) twoColImgStyle.push(`width:${p.imageWidth}px`);
+          else twoColImgStyle.push('width:100%');
+          if (p.imageHeight) twoColImgStyle.push(`height:${p.imageHeight}px`);
+        }
         if (p.imageObjectFit) twoColImgStyle.push(`object-fit:${p.imageObjectFit}`);
         if (p.imageBorderRadius) twoColImgStyle.push(`border-radius:${p.imageBorderRadius}px`);
         twoColImgStyle.push('max-width:100%');
         // Opt out of lightbox if this image is intentionally a link
         // (e.g., admin set imageLinkUrl) — navigation wins over zoom.
-        const gorgeHeading = `${p.headline ?? ''} ${p.headlineItalic ?? ''}`.toLowerCase();
-        const replaceGorgeImage = pageSlug === 'golf-course' && gorgeHeading.includes('gorge');
         const sectionImage = replaceGorgeImage ? '/images/golf-on-the-gorge-1600.webp' : p.image;
         const twoColImgLightbox = sectionImage && !p.imageLinkUrl && p.imageLightbox !== false;
         // Serve a -mobile.webp variant to narrow viewports when one exists
@@ -593,7 +598,6 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
             {p.imageCaption && <span class="sv-tag">{p.imageCaption}</span>}
           </div>
         );
-        const twoColChromeZone = getZone(puckData, p.id, 'section-chrome');
         const twoColCtasZone = getZone(puckData, p.id, 'section-ctas');
         const textBlock = (
           <div>

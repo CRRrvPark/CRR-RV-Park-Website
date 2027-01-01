@@ -280,12 +280,24 @@ describe('golf distance copy', () => {
     });
     assert.equal(heading.headline, '18 holes, a short walk from your site.');
     assert.equal(heading.headlineItalic, '');
+    const migratedHeading = fixPublicCopyDeep({
+      text: '18 holes on the',
+      inlineItalic: 'canyon rim.',
+    });
+    assert.equal(migratedHeading.text, '18 holes, a short walk from your site.');
+    assert.equal(migratedHeading.inlineItalic, '');
     const walk = fixPublicCopyDeep({
       headline: '200 feet from your RV site to the',
       headlineItalic: 'first tee.',
     });
     assert.equal(walk.headline, 'A short walk from your RV to the');
     assert.equal(walk.headlineItalic, 'first tee.');
+    const migratedWalk = fixPublicCopyDeep({
+      text: '200 feet from your RV site to the',
+      inlineItalic: 'first tee.',
+    });
+    assert.equal(migratedWalk.text, 'A short walk from your RV to the');
+    assert.equal(migratedWalk.inlineItalic, 'first tee.');
 
     assert.equal(fixPublicCopy('Book your canyon rim golf stay.'), 'Book your stay.');
     assert.equal(

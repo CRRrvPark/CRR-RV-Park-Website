@@ -189,6 +189,22 @@ function rewriteGolfHeadingFields(record: Record<string, unknown>): Record<strin
       headlineItalic: 'first tee.',
     };
   }
+  // V4 pages lift the same heading into an EditableHeading atom.
+  const text = typeof record.text === 'string' ? record.text : '';
+  const inlineItalic = typeof record.inlineItalic === 'string' ? record.inlineItalic : '';
+  if (text === '18 holes on the' && /^canyon rim\.?$/i.test(inlineItalic)) {
+    return { ...record, text: '18 holes, a short walk from your site.', inlineItalic: '' };
+  }
+  if (
+    /^(?:200 feet|a short walk) from your RV(?: site)? to the$/i.test(text) &&
+    /^first tee\.?$/i.test(inlineItalic)
+  ) {
+    return {
+      ...record,
+      text: 'A short walk from your RV to the',
+      inlineItalic: 'first tee.',
+    };
+  }
   return record;
 }
 

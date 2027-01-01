@@ -664,6 +664,10 @@ footer .site-logo-name{font-size:.85rem;}
 .bento-text{background:var(--deep);display:flex;align-items:flex-end;}
 .bento-text .bento-copy{position:relative;background:none;}
 .bento-wide{grid-column:span 2;}
+.bento-card.bento-focus-end img{object-position:center;}
+@media(max-width:900px){
+  .bento-card.bento-focus-end img{object-position:75% center;}
+}
 .faq-page-section,.faq-page-close{padding:3.5rem 3rem;}
 .faq-page-item{padding:1.15rem 0;border-bottom:1px solid rgba(36,28,22,.08);scroll-margin-top:calc(var(--header-offset) + 1rem);}
 section[id]{scroll-margin-top:calc(var(--header-offset) + 1rem);}

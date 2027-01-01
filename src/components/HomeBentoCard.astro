@@ -10,19 +10,47 @@ interface Props {
   image?: string;
   imageMobile?: string;
   imageWebp?: string;
+  imageSrcset?: string;
+  imageSizes?: string;
   alt?: string;
   wide?: boolean;
+  width?: number;
+  height?: number;
+  focusEnd?: boolean;
 }
 
-const { href, title, body, image, imageMobile, imageWebp, alt = '', wide = false } = Astro.props;
+const {
+  href,
+  title,
+  body,
+  image,
+  imageMobile,
+  imageWebp,
+  imageSrcset,
+  imageSizes,
+  alt = '',
+  wide = false,
+  width = 1200,
+  height = 900,
+  focusEnd = false,
+} = Astro.props;
 const hasImage = Boolean(image);
 ---
-<a class:list={['bento-card', { 'bento-text': !hasImage, 'bento-wide': wide }]} href={href}>
+<a class:list={['bento-card', { 'bento-text': !hasImage, 'bento-wide': wide, 'bento-focus-end': focusEnd }]} href={href}>
   {hasImage && (
     <picture>
       {imageMobile && <source media="(max-width:768px)" srcset={imageMobile} type="image/webp" />}
       {imageWebp && <source srcset={imageWebp} type="image/webp" />}
-      <img src={image} alt={alt} width="1200" height="900" loading="lazy" />
+      <img
+        src={image}
+        srcset={imageSrcset}
+        sizes={imageSizes}
+        alt={alt}
+        width={width}
+        height={height}
+        loading="lazy"
+        decoding="async"
+      />
     </picture>
   )}
   <div class="bento-copy">

@@ -23,7 +23,13 @@ describe('approved January 2027 website copy', () => {
     assert.equal(home.includes('Pull-through sites take RVs up to 65 feet'), false);
     assert.match(read('src/components/DiscountDeadline.astro'), /Things to know/);
     assert.match(read('src/components/HomeBentoCard.astro'), /image\?: string/);
+    assert.match(home, /bathhouse-card-800\.webp 800w, \/images\/bathhouse-card-1600\.webp 1600w/);
+    assert.match(home, /camp-store-card-800\.webp 800w, \/images\/camp-store-card-1600\.webp 1600w/);
+    assert.match(home, /title="Tennis & pickleball"/);
+    assert.equal(home.includes('tennis-pickleball'), false);
     assert.match(read('src/components/CampStore.astro'), /data-image-slot="camp-store"/);
+    assert.match(read('src/components/CampStore.astro'), /camp-store-amenities-800\.webp/);
+    assert.match(read('src/components/sections/PuckRenderer.astro'), /golf-on-the-gorge-800\.webp 800w/);
     assert.match(home, /A multi-generational family tradition. First time here\? Make yourself at home./);
     assert.match(home, /href="\/faq"/);
     assert.equal(home.includes('ParkFaq'), false);

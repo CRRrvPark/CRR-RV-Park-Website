@@ -141,15 +141,19 @@ export function fixPublicCopy(input: string): string {
   return s;
 }
 
-const AMENITIES_GOLF_OLD =
-  `<h2 class="st">18 holes on the <em>canyon rim.</em></h2><div class="section-body"><p>The course sits within walking distance of every site—about 200 feet from some. It's routed through junipers and sage with views down into the Crooked River Gorge. Eighteen holes designed for challenge and beauty, not to punish.</p><p>Park guests get $10 off 18 holes and $5 off 9 holes on green fees. The pro shop handles reservations and cart rentals, and the practice green is available for warming up before your round. Visit <a href="https://www.crookedriverranchgc.com" target="_blank" rel="noopener noreferrer">crookedriverranchgc.com</a> for current rates and tee times.</p><p>In the off-season, you might have the course to yourself. Summer and weekends get busier, but nothing like a resort course. It's the kind of golf experience where you remember every hole.</p></div>`;
+const AMENITIES_GOLF_BODY_OLD =
+  `<p>The course sits within walking distance of every site—about 200 feet from some. It's routed through junipers and sage with views down into the Crooked River Gorge. Eighteen holes designed for challenge and beauty, not to punish.</p><p>Park guests get $10 off 18 holes and $5 off 9 holes on green fees. The pro shop handles reservations and cart rentals, and the practice green is available for warming up before your round. Visit <a href="https://www.crookedriverranchgc.com" target="_blank" rel="noopener noreferrer">crookedriverranchgc.com</a> for current rates and tee times.</p><p>In the off-season, you might have the course to yourself. Summer and weekends get busier, but nothing like a resort course. It's the kind of golf experience where you remember every hole.</p>`;
 
-const AMENITIES_GOLF_NEW =
-  `<h2 class="st">18 holes, a short walk from your site.</h2><div class="section-body"><p>The course is a short walk from every site. It runs through junipers and sage, with views into the Crooked River Gorge.</p><p>Park guests get $10 off 18 holes and $5 off 9 holes. The pro shop handles tee times and cart rentals.</p><p>Current rates and tee times: <a href="https://www.crookedriverranchgc.com" target="_blank" rel="noopener noreferrer">crookedriverranchgc.com</a>.</p></div>`;
+const AMENITIES_GOLF_BODY_NEW =
+  `<p>The course is a short walk from every site. It runs through junipers and sage, with views into the Crooked River Gorge.</p><p>Park guests get $10 off 18 holes and $5 off 9 holes. The pro shop handles tee times and cart rentals.</p><p>Current rates and tee times: <a href="https://www.crookedriverranchgc.com" target="_blank" rel="noopener noreferrer">crookedriverranchgc.com</a>.</p>`;
 
 function rewriteGolfDistanceCopy(input: string): string {
   let s = input;
-  s = s.replaceAll(AMENITIES_GOLF_OLD, AMENITIES_GOLF_NEW);
+  s = s.replaceAll(AMENITIES_GOLF_BODY_OLD, AMENITIES_GOLF_BODY_NEW);
+  s = s.replaceAll(
+    'The course sits within walking distance of every site—a short walk from some sites.',
+    'The course is a short walk from every site.',
+  );
   s = s.replaceAll('18 holes on the <em>canyon rim.</em>', '18 holes, a short walk from your site.');
   s = s.replaceAll('Book your canyon rim golf stay.', 'Book your stay.');
   s = s.replaceAll(
@@ -157,6 +161,7 @@ function rewriteGolfDistanceCopy(input: string): string {
     'A short walk from your RV to the <em>first tee.</em>',
   );
   s = s.replaceAll('200 feet from your RV site to the first tee.', 'A short walk from your RV to the first tee.');
+  s = s.replaceAll('a short walk from your RV site to the', 'A short walk from your RV to the');
   s = s.replaceAll('Tee off 200 feet from your rig', 'Tee off a short walk from your rig');
   s = s.replaceAll('about 200 feet from some', 'a short walk from some sites');
   s = s.replaceAll("you're 200 feet above the gorge", "you're above the gorge");
@@ -166,6 +171,25 @@ function rewriteGolfDistanceCopy(input: string): string {
   s = s.replace(/\b200\s*feet\b/gi, 'a short walk');
   s = s.replace(/\b200\s*ft\b/gi, 'a short walk');
   return s;
+}
+
+function rewriteGolfHeadingFields(record: Record<string, unknown>): Record<string, unknown> {
+  const headline = typeof record.headline === 'string' ? record.headline : '';
+  const italic = typeof record.headlineItalic === 'string' ? record.headlineItalic : '';
+  if (headline === '18 holes on the' && /^canyon rim\.?$/i.test(italic)) {
+    return { ...record, headline: '18 holes, a short walk from your site.', headlineItalic: '' };
+  }
+  if (
+    /^(?:200 feet|a short walk) from your RV(?: site)? to the$/i.test(headline) &&
+    /^first tee\.?$/i.test(italic)
+  ) {
+    return {
+      ...record,
+      headline: 'A short walk from your RV to the',
+      headlineItalic: 'first tee.',
+    };
+  }
+  return record;
 }
 
 function rewriteBrandDefenseTieIns(input: string): string {
@@ -479,7 +503,7 @@ export function fixPublicCopyDeep<T>(value: T, key?: string): T {
     if (typeof out.desc === 'string' || typeof out.icon === 'string' || typeof out.note === 'string') {
       return rewriteAmenityCardObject(out) as T;
     }
-    return out as T;
+    return rewriteGolfHeadingFields(out) as T;
   }
   return value;
 }

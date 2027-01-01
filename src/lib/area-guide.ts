@@ -598,5 +598,5 @@ export function formatDistance(t: Trail): string {
 
 export function formatElevation(t: Trail): string {
   if (!t.elevation_gain_feet) return '';
-  return `${t.elevation_gain_feet.toLocaleString()} ft gain`;
+  return `${t.elevation_gain_feet.toLocaleString()}-foot gain`;
 }

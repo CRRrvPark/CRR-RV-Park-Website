@@ -64,6 +64,8 @@ describe('approved January 2027 website copy', () => {
     assert.match(page, /Book on Firefly/);
     assert.equal(page.includes('reserve your tee times'), false);
     assert.equal(page.includes('200 feet'), false);
+    assert.match(read('src/lib/area-guide.ts'), /-foot gain/);
+    assert.equal(read('src/lib/area-guide.ts').includes('ft gain'), false);
   });
 
   it('adds /faq to the sitemap and points llms.txt at it', () => {

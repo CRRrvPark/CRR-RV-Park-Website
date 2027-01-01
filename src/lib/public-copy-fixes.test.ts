@@ -268,13 +268,24 @@ describe('retired Trading Post / propane amenity card', () => {
 
 describe('golf distance copy', () => {
   it('replaces 200-feet golf claims and the amenities canyon-rim heading', () => {
-    const amenities =
-      `<h2 class="st">18 holes on the <em>canyon rim.</em></h2><div class="section-body"><p>The course sits within walking distance of every site—about 200 feet from some. It's routed through junipers and sage with views down into the Crooked River Gorge. Eighteen holes designed for challenge and beauty, not to punish.</p><p>Park guests get $10 off 18 holes and $5 off 9 holes on green fees. The pro shop handles reservations and cart rentals, and the practice green is available for warming up before your round. Visit <a href="https://www.crookedriverranchgc.com" target="_blank" rel="noopener noreferrer">crookedriverranchgc.com</a> for current rates and tee times.</p><p>In the off-season, you might have the course to yourself. Summer and weekends get busier, but nothing like a resort course. It's the kind of golf experience where you remember every hole.</p></div>`;
-    const out = fixPublicCopy(amenities);
-    assert.match(out, /18 holes, a short walk from your site\./);
-    assert.equal(out.includes('canyon rim'), false);
+    const amenitiesBody =
+      `<p>The course sits within walking distance of every site—about 200 feet from some. It's routed through junipers and sage with views down into the Crooked River Gorge. Eighteen holes designed for challenge and beauty, not to punish.</p><p>Park guests get $10 off 18 holes and $5 off 9 holes on green fees. The pro shop handles reservations and cart rentals, and the practice green is available for warming up before your round. Visit <a href="https://www.crookedriverranchgc.com" target="_blank" rel="noopener noreferrer">crookedriverranchgc.com</a> for current rates and tee times.</p><p>In the off-season, you might have the course to yourself. Summer and weekends get busier, but nothing like a resort course. It's the kind of golf experience where you remember every hole.</p>`;
+    const out = fixPublicCopy(amenitiesBody);
+    assert.match(out, /The course is a short walk from every site\./);
     assert.equal(/200\s*(feet|ft)/i.test(out), false);
     assert.match(out, /\$10 off 18 holes and \$5 off 9 holes/);
+    const heading = fixPublicCopyDeep({
+      headline: '18 holes on the',
+      headlineItalic: 'canyon rim.',
+    });
+    assert.equal(heading.headline, '18 holes, a short walk from your site.');
+    assert.equal(heading.headlineItalic, '');
+    const walk = fixPublicCopyDeep({
+      headline: '200 feet from your RV site to the',
+      headlineItalic: 'first tee.',
+    });
+    assert.equal(walk.headline, 'A short walk from your RV to the');
+    assert.equal(walk.headlineItalic, 'first tee.');
 
     assert.equal(fixPublicCopy('Book your canyon rim golf stay.'), 'Book your stay.');
     assert.equal(

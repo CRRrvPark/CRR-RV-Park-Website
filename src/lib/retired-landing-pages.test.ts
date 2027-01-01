@@ -81,6 +81,6 @@ describe('retired local landing pages', () => {
     assert.match(home, /campgroundSchema\(\)/);
     assert.match(home, /organizationSchema\(\)/);
     assert.match(home, /websiteSchema\(\)/);
-    assert.match(home, /A Great Place to Hang Your <span class="hat-word">Ha<span class="hat-t">t/);
+    assert.match(home, /A Great Place to Hang Your Hat/);
   });
 });

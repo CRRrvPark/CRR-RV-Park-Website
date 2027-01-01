@@ -13,17 +13,16 @@ function read(rel: string) {
 describe('approved January 2027 website copy', () => {
   it('ships the homepage hero, golf section, reviews line, and FAQ link', () => {
     const home = read('src/pages/index.astro');
-    assert.match(home, /A Great Place to Hang Your <span class="hat-word">Ha<span class="hat-t">t<img src="\/images\/hat-on-t\.svg" alt="" aria-hidden="true" width="120" height="66"><\/span><\/span><\/h1>/);
+    assert.match(home, /<h1 class="hero-hl">A Great Place to Hang Your Hat<\/h1>/);
     assert.equal(home.includes('hero-facts'), false);
+    assert.equal(home.includes('hat-t'), false);
+    assert.equal(home.includes('hat-on-t'), false);
     assert.equal(home.includes('18-hole golf course surrounding the RV park'), false);
-    assert.match(read('public/styles/global.css'), /\.hat-t\{position:relative;display:inline-block;overflow:visible;\}/);
-    assert.match(read('public/styles/global.css'), /\.hat-t img\{position:absolute;width:1\.1em;height:auto;max-width:none;left:-.436em;top:-.053em;transform:rotate\(30deg\);transform-origin:50% 71%;/);
-    assert.match(read('public/styles/global.css'), /\.home-hero\.page-hero,\n\.home-hero\.page-hero\.full\{overflow:visible;\}/);
-    assert.match(read('public/styles/global.css'), /\.hat-word\{white-space:nowrap;overflow:visible;\}/);
-    assert.match(read('public/styles/global.css'), /\.home-hero h1\.hero-hl\{[^}]*overflow:visible;\}/);
+    assert.equal(read('public/styles/global.css').includes('.hat-t'), false);
+    assert.equal(read('public/styles/global.css').includes('.hat-word'), false);
     assert.equal(read('public/styles/global.css').includes('.hero-facts'), false);
     assert.equal(read('public/styles/global.css').includes('.hat-slot'), false);
-    assert.match(read('public/images/hat-on-t.svg'), /viewBox="0 0 120 66"/);
+    assert.equal(fs.existsSync(path.join(root, 'public/images/hat-on-t.svg')), false);
     assert.match(home, /Crooked River Ranch RV Park · Terrebonne, Oregon/);
     assert.match(home, /Come for a round of golf/);
     assert.match(home, /Walk to the first tee\./);

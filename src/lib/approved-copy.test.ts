@@ -63,4 +63,15 @@ describe('approved January 2027 website copy', () => {
     assert.match(read('public/llms.txt'), /https:\/\/crookedriverranchrv.com\/faq/);
     assert.equal(read('public/llms.txt').includes('/#faq'), false);
   });
+
+  it('keeps the FAQ hero image prioritized and the dark-band text light', () => {
+    const faq = read('src/pages/faq.astro');
+    assert.match(faq, /heroImagePreload="\/images\/canyon_day\.webp"/);
+    assert.match(faq, /canyon_day-mobile\.webp/);
+    assert.match(faq, /fetchpriority="high"/);
+    assert.equal(faq.includes('loading="lazy"'), false);
+    const css = read('public/styles/global.css');
+    assert.match(css, /\.book-band \.rates-foot\{color:rgba\(255,255,255,\.86\);\}/);
+    assert.match(css, /\.hero-sub a\{color:#F0C9A0;/);
+  });
 });

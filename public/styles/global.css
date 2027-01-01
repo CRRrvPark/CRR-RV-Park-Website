@@ -126,6 +126,7 @@ img[src*="rv_park_map"]{width:100%;height:auto;aspect-ratio:1200/928;}
 h1.hero-hl{font-family:var(--serif);font-size:clamp(2.7rem,6.4vw,5.1rem);font-weight:500;line-height:1.02;color:#fff;margin-bottom:1.15rem;letter-spacing:-.02em;}
 h1.hero-hl em{font-style:italic;color:#F0C9A0;font-weight:500;}
 .hero-sub{font-size:1.08rem;font-weight:400;color:rgba(255,255,255,.92);line-height:1.65;max-width:560px;margin-bottom:1.6rem;}
+.hero-sub a{color:#F0C9A0;text-decoration:underline;text-underline-offset:2px;}
 .hero-content-center .hero-sub,
 .hero-content[style*="text-align:center"] .hero-sub,
 .hero-content[style*="text-align: center"] .hero-sub{margin-left:auto;margin-right:auto;}

@@ -17,7 +17,7 @@ describe('approved January 2027 website copy', () => {
     assert.equal(home.includes('hero-facts'), false);
     assert.equal(home.includes('18-hole golf course surrounding the RV park'), false);
     assert.match(read('public/styles/global.css'), /\.hat-t\{position:relative;display:inline-block;overflow:visible;\}/);
-    assert.match(read('public/styles/global.css'), /\.hat-t img\{position:absolute;width:\.6em;height:auto;max-width:none;left:-.14em;top:\.07em;/);
+    assert.match(read('public/styles/global.css'), /\.hat-t img\{position:absolute;width:1\.1em;height:auto;max-width:none;left:-.436em;top:-.053em;transform:rotate\(30deg\);transform-origin:50% 71%;/);
     assert.match(read('public/styles/global.css'), /\.home-hero\.page-hero,\n\.home-hero\.page-hero\.full\{overflow:visible;\}/);
     assert.match(read('public/styles/global.css'), /\.hat-word\{white-space:nowrap;overflow:visible;\}/);
     assert.match(read('public/styles/global.css'), /\.home-hero h1\.hero-hl\{[^}]*overflow:visible;\}/);

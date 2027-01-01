@@ -26,6 +26,8 @@ describe('approved January 2027 website copy', () => {
     assert.match(home, /bathhouse-card-800\.webp 800w, \/images\/bathhouse-card-1600\.webp 1600w/);
     assert.match(home, /camp-store-card-800\.webp 800w, \/images\/camp-store-card-1600\.webp 1600w/);
     assert.match(home, /title="Tennis & pickleball"/);
+    assert.match(home, /One court lined for both, with equipment to rent\./);
+    assert.equal(home.includes('Courts for both sports'), false);
     assert.equal(home.includes('tennis-pickleball'), false);
     assert.match(read('src/components/CampStore.astro'), /data-image-slot="camp-store"/);
     assert.match(read('src/components/CampStore.astro'), /camp-store-amenities-800\.webp/);

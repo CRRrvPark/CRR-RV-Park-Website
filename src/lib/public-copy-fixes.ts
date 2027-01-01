@@ -137,7 +137,28 @@ export function fixPublicCopy(input: string): string {
   s = rewriteRetiredTradingPostAmenityCopy(s);
   s = rewriteGroupSitesGazeboCopy(s);
   s = rewriteGolfDistanceCopy(s);
+  s = rewriteSharedCourtCopy(s);
   s = stripInternalHtmlHref(s);
+  return s;
+}
+
+/** Tennis and pickleball share one lined court. */
+function rewriteSharedCourtCopy(input: string): string {
+  let s = input;
+  s = s.replaceAll(
+    'Court space for both sports. Equipment rental available. Leagues and casual play throughout the year.',
+    'One court lined for both, with equipment to rent.',
+  );
+  s = s.replaceAll('Courts for both sports, with equipment available to rent.', 'One court lined for both, with equipment to rent.');
+  s = s.replaceAll('Tennis & Pickleball Courts', 'Tennis & Pickleball Court');
+  s = s.replaceAll('Tennis and pickleball courts', 'One tennis and pickleball court');
+  s = s.replaceAll('tennis and pickleball courts', 'one tennis and pickleball court');
+  s = s.replaceAll('Play tennis or pickleball at the park courts', 'Play tennis or pickleball on one park court');
+  s = s.replaceAll('On-site courts available to guests.', 'One court, lined for tennis and pickleball, is available to guests.');
+  s = s.replaceAll(
+    'Beyond the pool, the courts are busy most evenings. Tennis, pickleball, basketball, volleyball—all available.',
+    'Beyond the pool, evenings stay busy. One court is lined for tennis and pickleball. Basketball and volleyball are available too.',
+  );
   return s;
 }
 

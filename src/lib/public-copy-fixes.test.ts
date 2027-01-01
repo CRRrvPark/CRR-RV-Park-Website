@@ -266,6 +266,33 @@ describe('retired Trading Post / propane amenity card', () => {
   });
 });
 
+describe('shared tennis and pickleball court copy', () => {
+  it('rewrites plural tennis and pickleball court claims to one shared court', () => {
+    assert.equal(
+      fixPublicCopy('Court space for both sports. Equipment rental available. Leagues and casual play throughout the year.'),
+      'One court lined for both, with equipment to rent.',
+    );
+    assert.equal(fixPublicCopy('Tennis and pickleball courts'), 'One tennis and pickleball court');
+    assert.equal(fixPublicCopy('Tennis & Pickleball Courts'), 'Tennis & Pickleball Court');
+    assert.equal(
+      fixPublicCopy('Play tennis or pickleball at the park courts'),
+      'Play tennis or pickleball on one park court',
+    );
+    assert.equal(
+      fixPublicCopy('On-site courts available to guests.'),
+      'One court, lined for tennis and pickleball, is available to guests.',
+    );
+    assert.equal(
+      fixPublicCopy('Beyond the pool, the courts are busy most evenings. Tennis, pickleball, basketball, volleyball—all available.'),
+      'Beyond the pool, evenings stay busy. One court is lined for tennis and pickleball. Basketball and volleyball are available too.',
+    );
+    assert.equal(
+      fixPublicCopy('Courts on property for pick-up games and organized play.'),
+      'Courts on property for pick-up games and organized play.',
+    );
+  });
+});
+
 describe('golf distance copy', () => {
   it('replaces 200-feet golf claims and the amenities canyon-rim heading', () => {
     const amenitiesBody =

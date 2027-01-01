@@ -90,6 +90,17 @@ export function HomeTab({ onTab, staffToken }: Props) {
           Book or extend on Firefly
           <IconExternal size={16} />
         </a>
+        <a
+          className="gp-btn gp-btn-ghost"
+          href="/guest#policies"
+          data-cta="guest_home_read_sign_rules"
+          onClick={(event) => {
+            event.preventDefault();
+            onTab('policies');
+          }}
+        >
+          Read &amp; sign park rules
+        </a>
       </section>
 
       {guestSigninEnabled() ? <GuestStaysCard /> : null}
@@ -149,11 +160,6 @@ export function HomeTab({ onTab, staffToken }: Props) {
             </p>
           </div>
         </details>
-        <button type="button" className="gp-row-link" onClick={() => onTab('policies')}>
-          <IconPolicy />
-          Read and sign park rules
-          <IconChevron />
-        </button>
         <a className="gp-row-link" href="/park-policies" target="_blank" rel="noopener noreferrer">
           <IconPolicy />
           Full park rules page

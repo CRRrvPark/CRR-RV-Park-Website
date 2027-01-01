@@ -64,7 +64,7 @@ const DESTINATIONS = [
 <p>One of the top three sport climbing destinations in North America and the birthplace of American sport climbing. Over 2,000 routes from 5.6 to 5.13+. Canyon hiking, Misery Ridge, and Monkey Face — all a quarter hour from your site. CRR is the closest full-hookup RV park to Smith Rock.</p>
 <p>The park sits on a bend in the Crooked River, with crags rising directly above the water. The rock is welcoming — large holds, positive placements, crimpy sections to sloppy depending on the formation. If you're a climber, Smith Rock is the main reason to be here.</p>
 <p>The Crooked River Loop Trail (7.7 miles) circles the park and offers non-climbers excellent canyon hiking. Misery Ridge climbs 500 feet in roughly a mile and delivers views across the entire bend (3.7 miles round trip). The River Trail provides a gentler, beginner-friendly option that hugs the water. Monkey Face, the iconic 350-foot formation, can be viewed from multiple angles without climbing. The Burma Road traverses the opposite side with spectacular formation views.</p>
-<p><strong>Important for RV travelers:</strong> Smith Rock does not permit RV camping. The park has tent camping at the Bivy — a walk-in campground with limited sites — but no hookups, no RV parking for overnight stays, and no dump facilities. CRR is the closest full-hookup option, 15 minutes away with comfortable sites and full services.</p>
+<p><strong>Important for RV travelers:</strong> Smith Rock State Park does not permit RV camping. Smith Rock State Park has walk-in tent camping at the Bivy, with limited sites, but no hookups, no overnight RV parking, and no dump station. Crooked River Ranch RV Park is the closest full-hookup option, about 15 minutes away.</p>
 `.trim(),
     ctaLabel: 'Trails near Smith Rock',
     ctaUrl: '/trails',
@@ -154,7 +154,7 @@ const DESTINATIONS = [
     imageCaption: 'Central Oregon',
     imagePosition: 'right',
     body: `
-<p>One of the West's most popular outdoor towns. Breweries, Deschutes River dining, mountain biking, fly fishing, and the Old Mill District. The brewery capital of the Pacific Northwest is a half-hour drive.</p>
+<p>One of the West's most popular outdoor towns. Breweries, Deschutes River dining, mountain biking, fly fishing, and the Old Mill District. Bend is about 25 minutes from the RV park.</p>
 <p>Downtown Bend sits along the Deschutes River with breweries, restaurants, and shops. The Old Mill District houses retail, dining, and entertainment. Drake Park overlooks Mirror Pond with waterfront trails. The entire downtown core is walkable.</p>
 <p>Mountain biking dominates recreation — Phil's trail, a flow trail with banked turns and berms, sits within minutes of downtown. Fly fishing on the Deschutes is excellent in summer and fall.</p>
 <p>The brewery scene is the city's primary draw. Deschutes Brewery, 10 Barrel Brewing, and Crux Fermentation lead the pack, with dozens of smaller producers rounding out the scene. Follow the Ale Trail to visit multiple taprooms. Food quality is consistently high across the downtown and mill district.</p>
@@ -230,7 +230,7 @@ const DESTINATIONS = [
     imageCaption: 'Canyon rim',
     imagePosition: 'left',
     body: `
-<p>A geologically active area south of the park with obsidian flows, hot springs, crater lakes, and Paulina Falls (roughly 80 feet). The Deschutes River originates at Little Lava Lake nearby. Lava tubes and pumice fields create otherworldly hiking.</p>
+<p>A geologically active area south of the RV park with obsidian flows, hot springs, crater lakes, and Paulina Falls (roughly 80 feet). The Deschutes River originates at Little Lava Lake nearby. Lava tubes and pumice fields create otherworldly hiking.</p>
 `.trim(),
     ctaLabel: '',
     ctaUrl: '',
@@ -250,7 +250,7 @@ function buildRegionMapSection() {
       headline: 'See everything',
       headlineItalic: 'on one map.',
       intro:
-        '<p>Every trail and every activity with a location, pinned. Click a pin for details and a link to the full page. Pick a category to filter — or use the Highlights view to see our favorites near the park.</p>',
+        '<p>Every trail and every activity with a location, pinned. Click a pin for details and a link to the full page. Pick a category to filter — or use the Highlights view to see our favorites near the RV park.</p>',
       mapHeight: 560,
       centerLat: 44.3485,
       centerLng: -121.2055,

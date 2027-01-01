@@ -282,4 +282,26 @@ describe('honest location copy', () => {
     assert.equal(alignContradictingDriveTime('high-desert-museum', '50 min'), '35 min');
     assert.equal(alignContradictingDriveTime('smith-rock-river-trail', '15 min'), '15 min');
   });
+
+  it('rewrites leftover copy that contradicted published drive times or left the RV park unnamed', () => {
+    const out = fixPublicCopy(
+      [
+        'The brewery capital of the Pacific Northwest is a half-hour drive.',
+        'Year-round events · 20 min',
+        'Cascade sno-parks 45 min away.',
+        'picnic area ~25 min away.',
+        '~10 min south on Hwy 97',
+        'About 15 minutes from the park',
+        'a few minutes from the park.',
+      ].join(' '),
+    );
+    assert.match(out, /Bend is about 25 minutes from the RV park/);
+    assert.equal(out.includes('half-hour drive'), false);
+    assert.match(out, /Year-round events · 15 min/);
+    assert.match(out, /Cascade sno-parks about 60 min away/);
+    assert.match(out, /picnic area ~35 min away/);
+    assert.match(out, /~15 min south on Hwy 97/);
+    assert.match(out, /About 15 minutes from the RV park/);
+    assert.match(out, /a few minutes from the RV park/);
+  });
 });

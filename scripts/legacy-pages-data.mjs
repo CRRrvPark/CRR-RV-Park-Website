@@ -1228,7 +1228,7 @@ export default [
 
 <div class="ag-section" id="bend">
 <h2>Bend <span style="font-weight:300;font-size:.7em;color:var(--muted);">— 25 minutes</span></h2>
-<p class="ag-summary">One of the West's most popular outdoor towns. Breweries, Deschutes River dining, mountain biking, fly fishing, and the Old Mill District. The brewery capital of the Pacific Northwest is a half-hour drive.</p>
+<p class="ag-summary">One of the West's most popular outdoor towns. Breweries, Deschutes River dining, mountain biking, fly fishing, and the Old Mill District. Bend is about 25 minutes from the RV park.</p>
 <button class="ag-toggle">Read more</button>
 <div class="ag-detail">
 <p>Downtown Bend sits along the Deschutes River with breweries, restaurants, and shops. The Old Mill District houses retail, dining, and entertainment. Drake Park overlooks Mirror Pond with waterfront trails. The entire downtown core is walkable.</p>

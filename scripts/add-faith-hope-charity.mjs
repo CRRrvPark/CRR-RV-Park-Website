@@ -48,7 +48,7 @@ const OUR_DESCRIPTION =
   "lunch + dinner menu, and a list of estate-grown wines (Marquette, " +
   "Leon Millot, Frontenac) plus sourced Pinot Noir and Merlot. Live " +
   "music Friday and Saturday evenings year-round. About 15 minutes " +
-  "from the park — one of the few destination dining experiences this " +
+  "from the RV park — one of the few destination dining experiences this " +
   "close to CRR.";
 
 const DETAIL_FIELDS = [

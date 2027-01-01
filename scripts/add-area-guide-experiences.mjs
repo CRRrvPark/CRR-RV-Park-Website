@@ -97,7 +97,7 @@ const NEW_CARDS = [
   {
     id: 'area-guide-expo',
     headline: 'Stay near Deschutes County Expo events',
-    label: 'Year-round events · 20 min',
+    label: 'Year-round events · 15 min',
     body: "<p>The Deschutes County Fair & Expo Center hosts the County Fair, Monster Jam-style truck shows, motocross + dirt bike + BMX, livestock + dog shows, gun shows, RV shows, motorhome rallies, wrestling tournaments, conferences, and holiday markets year-round. CRR is one of the closest full-hookup RV parks — bring the rig.</p>",
     ctaUrl: '/things-to-do/redmond-expo-center',
     ctaLabel: 'Plan around an event →',

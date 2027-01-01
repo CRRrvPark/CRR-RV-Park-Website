@@ -13,7 +13,12 @@ function read(rel: string) {
 describe('approved January 2027 website copy', () => {
   it('ships the homepage hero, golf section, reviews line, and FAQ link', () => {
     const home = read('src/pages/index.astro');
-    assert.match(home, /A Great Place to Hang Your Hat/);
+    assert.match(home, /A Great Place to Hang Your <span class="hat-word">Ha<span class="hat-t">t<span class="hat-slot" aria-hidden="true"><\/span><\/span><\/span><\/h1>/);
+    assert.equal(home.includes('hero-facts'), false);
+    assert.equal(home.includes('18-hole golf course surrounding the RV park'), false);
+    assert.match(read('public/styles/global.css'), /\.hat-t\{position:relative/);
+    assert.match(read('public/styles/global.css'), /\.hat-slot\{position:absolute/);
+    assert.equal(read('public/styles/global.css').includes('.hero-facts'), false);
     assert.match(home, /Crooked River Ranch RV Park · Terrebonne, Oregon/);
     assert.match(home, /Come for a round of golf/);
     assert.match(home, /Walk to the first tee\./);

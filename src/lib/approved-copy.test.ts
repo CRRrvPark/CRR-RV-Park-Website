@@ -33,6 +33,8 @@ describe('approved January 2027 website copy', () => {
     assert.match(read('src/components/CampStore.astro'), /camp-store-amenities-800\.webp/);
     assert.match(read('src/components/sections/PuckRenderer.astro'), /golf-on-the-gorge-800\.webp 800w/);
     assert.match(read('src/components/sections/PuckRenderer.astro'), /twoColumnHeadingText\(p, twoColChromeZone\)/);
+    assert.match(read('src/components/sections/PuckRenderer.astro'), /object-position:center 70%/);
+    assert.equal(read('src/components/sections/PuckRenderer.astro').includes('height:1404px'), false);
     assert.match(home, /A multi-generational family tradition. First time here\? Make yourself at home./);
     assert.match(home, /href="\/faq"/);
     assert.equal(home.includes('ParkFaq'), false);

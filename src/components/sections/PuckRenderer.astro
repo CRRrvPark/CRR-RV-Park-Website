@@ -532,15 +532,19 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
         const replaceGorgeImage = pageSlug === 'golf-course' && gorgeHeading.includes('gorge');
         const twoColImgStyle = [] as string[];
         if (replaceGorgeImage) {
-          twoColImgStyle.push('width:1600px', 'height:1404px');
+          // Keep the photo inside the fixed section slot. Pixel width and height
+          // attributes stay on the img for layout; inline pixel sizes would
+          // override the slot and clip the green, flag, and bridge.
+          twoColImgStyle.push('width:100%', 'height:100%');
         } else {
           if (p.imageWidth) twoColImgStyle.push(`width:${p.imageWidth}px`);
           else twoColImgStyle.push('width:100%');
           if (p.imageHeight) twoColImgStyle.push(`height:${p.imageHeight}px`);
         }
-        if (p.imageObjectFit) twoColImgStyle.push(`object-fit:${p.imageObjectFit}`);
+        if (p.imageObjectFit && !replaceGorgeImage) twoColImgStyle.push(`object-fit:${p.imageObjectFit}`);
         if (p.imageBorderRadius) twoColImgStyle.push(`border-radius:${p.imageBorderRadius}px`);
         twoColImgStyle.push('max-width:100%');
+        if (replaceGorgeImage) twoColImgStyle.push('object-fit:cover', 'object-position:center 70%');
         // Opt out of lightbox if this image is intentionally a link
         // (e.g., admin set imageLinkUrl) — navigation wins over zoom.
         const sectionImage = replaceGorgeImage ? '/images/golf-on-the-gorge-1600.webp' : p.image;

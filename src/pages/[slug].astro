@@ -15,10 +15,13 @@ import ParkFaq from '@components/ParkFaq.astro';
 import LocalBase from '@components/LocalBase.astro';
 import { serverClient } from '@lib/supabase';
 import {
+  absUrl,
   breadcrumbList,
   canonicalize,
   isFileRoutedSlug,
+  lodgingCampgroundSchema,
   MARKETING_SLUGS,
+  nightlyRateOffers,
   RETIRED_PUBLIC_SLUGS,
 } from '@lib/site';
 import { faqPageSchema } from '@lib/faq';
@@ -101,7 +104,26 @@ if (!page || page.is_draft) {
 
 const canonical = canonicalize(page.canonical_url ?? `/${page.slug}`);
 const seo = pageSeo(page.slug);
-const schemas = Array.isArray(page.schemas) ? page.schemas as Record<string, unknown>[] : [];
+const PAGE_SCHEMA_IMAGE: Record<string, string> = {
+  'golf-stays': '/images/golf_aerial_canyon.jpg',
+  'group-sites': '/images/family_reunion.jpg',
+};
+function schemaTypes(type: unknown): string[] {
+  if (Array.isArray(type)) return type.map(String);
+  if (typeof type === 'string') return [type];
+  return [];
+}
+let schemas = Array.isArray(page.schemas) ? page.schemas as Record<string, unknown>[] : [];
+schemas = schemas.filter((schema) => !schemaTypes(schema['@type']).includes('Product'));
+if (page.slug in PAGE_SCHEMA_IMAGE && !schemas.some((schema) => schemaTypes(schema['@type']).includes('Campground'))) {
+  schemas.unshift(
+    lodgingCampgroundSchema({
+      url: canonical,
+      image: absUrl(PAGE_SCHEMA_IMAGE[page.slug]),
+      offers: nightlyRateOffers(),
+    }),
+  );
+}
 if (page.slug === 'book-now') {
   schemas.push(faqPageSchema(canonical));
 }

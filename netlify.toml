@@ -175,10 +175,1442 @@
 [functions."guest-reservations-purge"]
   schedule = "41 8 * * *"
 
+# ---------- One-hop canonical redirects ----------
+# Domain-level rules use a full origin in `from` (Netlify docs: Domain-level
+# redirects). Host is not a conditions key. force/! is required so the www
+# alias does not shadow the rule and serve the page on www.
+#
+# Order: specials and .html / slash variants first, then the generic www
+# splat. Apex trailing-slash stripping stays in the edge function because a
+# same-host /page/ → /page rule loops after CDN slash normalization.
+# A www /page/ → apex /page rule is safe: the host changes.
+#
+# Netlify force-SSL still upgrades http → https before these rules can run,
+# so http://www… may take an HTTPS hop that config cannot remove. The http
+# rules below still collapse host + path when the request reaches redirects.
+#
+# These host rules never match *.netlify.app deploy previews.
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/rates"
+  to = "https://crookedriverranchrv.com/#rates"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/rates/"
+  to = "https://crookedriverranchrv.com/#rates"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/sites"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/sites/"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/availability"
+  to = "https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/availability/"
+  to = "https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/contact"
+  to = "https://crookedriverranchrv.com/book-now#contact-form"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/contact/"
+  to = "https://crookedriverranchrv.com/book-now#contact-form"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/rv-park-near-smith-rock"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/rv-park-near-smith-rock/"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/camping-near-redmond-oregon"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/camping-near-redmond-oregon/"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/rv-park-near-bend-sisters"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/rv-park-near-bend-sisters/"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/index.html"
+  to = "https://crookedriverranchrv.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/book-now.html"
+  to = "https://crookedriverranchrv.com/book-now"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/golf-stays.html"
+  to = "https://crookedriverranchrv.com/golf-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/golf-course.html"
+  to = "https://crookedriverranchrv.com/golf-course"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/group-sites.html"
+  to = "https://crookedriverranchrv.com/group-sites"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/extended-stays.html"
+  to = "https://crookedriverranchrv.com/extended-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/amenities.html"
+  to = "https://crookedriverranchrv.com/amenities"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/area-guide.html"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/trails.html"
+  to = "https://crookedriverranchrv.com/trails"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/things-to-do.html"
+  to = "https://crookedriverranchrv.com/things-to-do"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/dining.html"
+  to = "https://crookedriverranchrv.com/dining"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/park-map.html"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/events.html"
+  to = "https://crookedriverranchrv.com/events"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/park-policies.html"
+  to = "https://crookedriverranchrv.com/park-policies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/privacy.html"
+  to = "https://crookedriverranchrv.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/terms.html"
+  to = "https://crookedriverranchrv.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/guest.html"
+  to = "https://crookedriverranchrv.com/guest"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/booking-confirmed.html"
+  to = "https://crookedriverranchrv.com/booking-confirmed"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/admin.html"
+  to = "https://crookedriverranchrv.com/admin"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/"
+  to = "https://crookedriverranchrv.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/book-now/"
+  to = "https://crookedriverranchrv.com/book-now"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/book-now"
+  to = "https://crookedriverranchrv.com/book-now"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/extended-stays/"
+  to = "https://crookedriverranchrv.com/extended-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/extended-stays"
+  to = "https://crookedriverranchrv.com/extended-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/golf-stays/"
+  to = "https://crookedriverranchrv.com/golf-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/golf-stays"
+  to = "https://crookedriverranchrv.com/golf-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/golf-course/"
+  to = "https://crookedriverranchrv.com/golf-course"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/golf-course"
+  to = "https://crookedriverranchrv.com/golf-course"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/group-sites/"
+  to = "https://crookedriverranchrv.com/group-sites"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/group-sites"
+  to = "https://crookedriverranchrv.com/group-sites"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/amenities/"
+  to = "https://crookedriverranchrv.com/amenities"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/amenities"
+  to = "https://crookedriverranchrv.com/amenities"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/area-guide/"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/area-guide"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/trails/"
+  to = "https://crookedriverranchrv.com/trails"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/trails"
+  to = "https://crookedriverranchrv.com/trails"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/things-to-do/"
+  to = "https://crookedriverranchrv.com/things-to-do"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/things-to-do"
+  to = "https://crookedriverranchrv.com/things-to-do"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/dining/"
+  to = "https://crookedriverranchrv.com/dining"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/dining"
+  to = "https://crookedriverranchrv.com/dining"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/park-map/"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/park-map"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/events/"
+  to = "https://crookedriverranchrv.com/events"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/events"
+  to = "https://crookedriverranchrv.com/events"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/park-policies/"
+  to = "https://crookedriverranchrv.com/park-policies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/park-policies"
+  to = "https://crookedriverranchrv.com/park-policies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/privacy/"
+  to = "https://crookedriverranchrv.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/privacy"
+  to = "https://crookedriverranchrv.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/terms/"
+  to = "https://crookedriverranchrv.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/terms"
+  to = "https://crookedriverranchrv.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/guest/"
+  to = "https://crookedriverranchrv.com/guest"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/guest"
+  to = "https://crookedriverranchrv.com/guest"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/booking-confirmed/"
+  to = "https://crookedriverranchrv.com/booking-confirmed"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/booking-confirmed"
+  to = "https://crookedriverranchrv.com/booking-confirmed"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/admin/"
+  to = "https://crookedriverranchrv.com/admin"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/admin"
+  to = "https://crookedriverranchrv.com/admin"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/rates"
+  to = "https://crookedriverranchrv.com/#rates"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/rates/"
+  to = "https://crookedriverranchrv.com/#rates"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/sites"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/sites/"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/availability"
+  to = "https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/availability/"
+  to = "https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/contact"
+  to = "https://crookedriverranchrv.com/book-now#contact-form"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/contact/"
+  to = "https://crookedriverranchrv.com/book-now#contact-form"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/rv-park-near-smith-rock"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/rv-park-near-smith-rock/"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/camping-near-redmond-oregon"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/camping-near-redmond-oregon/"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/rv-park-near-bend-sisters"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/rv-park-near-bend-sisters/"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/index.html"
+  to = "https://crookedriverranchrv.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/book-now.html"
+  to = "https://crookedriverranchrv.com/book-now"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/golf-stays.html"
+  to = "https://crookedriverranchrv.com/golf-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/golf-course.html"
+  to = "https://crookedriverranchrv.com/golf-course"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/group-sites.html"
+  to = "https://crookedriverranchrv.com/group-sites"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/extended-stays.html"
+  to = "https://crookedriverranchrv.com/extended-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/amenities.html"
+  to = "https://crookedriverranchrv.com/amenities"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/area-guide.html"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/trails.html"
+  to = "https://crookedriverranchrv.com/trails"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/things-to-do.html"
+  to = "https://crookedriverranchrv.com/things-to-do"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/dining.html"
+  to = "https://crookedriverranchrv.com/dining"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/park-map.html"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/events.html"
+  to = "https://crookedriverranchrv.com/events"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/park-policies.html"
+  to = "https://crookedriverranchrv.com/park-policies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/privacy.html"
+  to = "https://crookedriverranchrv.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/terms.html"
+  to = "https://crookedriverranchrv.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/guest.html"
+  to = "https://crookedriverranchrv.com/guest"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/booking-confirmed.html"
+  to = "https://crookedriverranchrv.com/booking-confirmed"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/admin.html"
+  to = "https://crookedriverranchrv.com/admin"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/"
+  to = "https://crookedriverranchrv.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/book-now/"
+  to = "https://crookedriverranchrv.com/book-now"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/book-now"
+  to = "https://crookedriverranchrv.com/book-now"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/extended-stays/"
+  to = "https://crookedriverranchrv.com/extended-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/extended-stays"
+  to = "https://crookedriverranchrv.com/extended-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/golf-stays/"
+  to = "https://crookedriverranchrv.com/golf-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/golf-stays"
+  to = "https://crookedriverranchrv.com/golf-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/golf-course/"
+  to = "https://crookedriverranchrv.com/golf-course"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/golf-course"
+  to = "https://crookedriverranchrv.com/golf-course"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/group-sites/"
+  to = "https://crookedriverranchrv.com/group-sites"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/group-sites"
+  to = "https://crookedriverranchrv.com/group-sites"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/amenities/"
+  to = "https://crookedriverranchrv.com/amenities"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/amenities"
+  to = "https://crookedriverranchrv.com/amenities"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/area-guide/"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/area-guide"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/trails/"
+  to = "https://crookedriverranchrv.com/trails"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/trails"
+  to = "https://crookedriverranchrv.com/trails"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/things-to-do/"
+  to = "https://crookedriverranchrv.com/things-to-do"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/things-to-do"
+  to = "https://crookedriverranchrv.com/things-to-do"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/dining/"
+  to = "https://crookedriverranchrv.com/dining"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/dining"
+  to = "https://crookedriverranchrv.com/dining"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/park-map/"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/park-map"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/events/"
+  to = "https://crookedriverranchrv.com/events"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/events"
+  to = "https://crookedriverranchrv.com/events"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/park-policies/"
+  to = "https://crookedriverranchrv.com/park-policies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/park-policies"
+  to = "https://crookedriverranchrv.com/park-policies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/privacy/"
+  to = "https://crookedriverranchrv.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/privacy"
+  to = "https://crookedriverranchrv.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/terms/"
+  to = "https://crookedriverranchrv.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/terms"
+  to = "https://crookedriverranchrv.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/guest/"
+  to = "https://crookedriverranchrv.com/guest"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/guest"
+  to = "https://crookedriverranchrv.com/guest"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/booking-confirmed/"
+  to = "https://crookedriverranchrv.com/booking-confirmed"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/booking-confirmed"
+  to = "https://crookedriverranchrv.com/booking-confirmed"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/admin/"
+  to = "https://crookedriverranchrv.com/admin"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/admin"
+  to = "https://crookedriverranchrv.com/admin"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/rates"
+  to = "https://crookedriverranchrv.com/#rates"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/rates/"
+  to = "https://crookedriverranchrv.com/#rates"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/sites"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/sites/"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/availability"
+  to = "https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/availability/"
+  to = "https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/contact"
+  to = "https://crookedriverranchrv.com/book-now#contact-form"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/contact/"
+  to = "https://crookedriverranchrv.com/book-now#contact-form"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/rv-park-near-smith-rock"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/rv-park-near-smith-rock/"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/camping-near-redmond-oregon"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/camping-near-redmond-oregon/"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/rv-park-near-bend-sisters"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/rv-park-near-bend-sisters/"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/index.html"
+  to = "https://crookedriverranchrv.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/book-now.html"
+  to = "https://crookedriverranchrv.com/book-now"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/golf-stays.html"
+  to = "https://crookedriverranchrv.com/golf-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/golf-course.html"
+  to = "https://crookedriverranchrv.com/golf-course"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/group-sites.html"
+  to = "https://crookedriverranchrv.com/group-sites"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/extended-stays.html"
+  to = "https://crookedriverranchrv.com/extended-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/amenities.html"
+  to = "https://crookedriverranchrv.com/amenities"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/area-guide.html"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/trails.html"
+  to = "https://crookedriverranchrv.com/trails"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/things-to-do.html"
+  to = "https://crookedriverranchrv.com/things-to-do"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/dining.html"
+  to = "https://crookedriverranchrv.com/dining"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/park-map.html"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/events.html"
+  to = "https://crookedriverranchrv.com/events"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/park-policies.html"
+  to = "https://crookedriverranchrv.com/park-policies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/privacy.html"
+  to = "https://crookedriverranchrv.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/terms.html"
+  to = "https://crookedriverranchrv.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/guest.html"
+  to = "https://crookedriverranchrv.com/guest"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/booking-confirmed.html"
+  to = "https://crookedriverranchrv.com/booking-confirmed"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/admin.html"
+  to = "https://crookedriverranchrv.com/admin"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/"
+  to = "https://crookedriverranchrv.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/book-now/"
+  to = "https://crookedriverranchrv.com/book-now"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/book-now"
+  to = "https://crookedriverranchrv.com/book-now"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/extended-stays/"
+  to = "https://crookedriverranchrv.com/extended-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/extended-stays"
+  to = "https://crookedriverranchrv.com/extended-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/golf-stays/"
+  to = "https://crookedriverranchrv.com/golf-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/golf-stays"
+  to = "https://crookedriverranchrv.com/golf-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/golf-course/"
+  to = "https://crookedriverranchrv.com/golf-course"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/golf-course"
+  to = "https://crookedriverranchrv.com/golf-course"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/group-sites/"
+  to = "https://crookedriverranchrv.com/group-sites"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/group-sites"
+  to = "https://crookedriverranchrv.com/group-sites"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/amenities/"
+  to = "https://crookedriverranchrv.com/amenities"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/amenities"
+  to = "https://crookedriverranchrv.com/amenities"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/area-guide/"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/area-guide"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/trails/"
+  to = "https://crookedriverranchrv.com/trails"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/trails"
+  to = "https://crookedriverranchrv.com/trails"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/things-to-do/"
+  to = "https://crookedriverranchrv.com/things-to-do"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/things-to-do"
+  to = "https://crookedriverranchrv.com/things-to-do"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/dining/"
+  to = "https://crookedriverranchrv.com/dining"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/dining"
+  to = "https://crookedriverranchrv.com/dining"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/park-map/"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/park-map"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/events/"
+  to = "https://crookedriverranchrv.com/events"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/events"
+  to = "https://crookedriverranchrv.com/events"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/park-policies/"
+  to = "https://crookedriverranchrv.com/park-policies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/park-policies"
+  to = "https://crookedriverranchrv.com/park-policies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/privacy/"
+  to = "https://crookedriverranchrv.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/privacy"
+  to = "https://crookedriverranchrv.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/terms/"
+  to = "https://crookedriverranchrv.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/terms"
+  to = "https://crookedriverranchrv.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/guest/"
+  to = "https://crookedriverranchrv.com/guest"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/guest"
+  to = "https://crookedriverranchrv.com/guest"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/booking-confirmed/"
+  to = "https://crookedriverranchrv.com/booking-confirmed"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/booking-confirmed"
+  to = "https://crookedriverranchrv.com/booking-confirmed"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/admin/"
+  to = "https://crookedriverranchrv.com/admin"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/admin"
+  to = "https://crookedriverranchrv.com/admin"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/*"
+  to = "https://crookedriverranchrv.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/*"
+  to = "https://crookedriverranchrv.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/*"
+  to = "https://crookedriverranchrv.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.crookedriverranchrv.com/"
+  to = "https://crookedriverranchrv.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.crookedriverranchrv.com/"
+  to = "https://crookedriverranchrv.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://crookedriverranchrv.com/"
+  to = "https://crookedriverranchrv.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/index.html"
+  to = "https://crookedriverranchrv.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/book-now.html"
+  to = "https://crookedriverranchrv.com/book-now"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/golf-stays.html"
+  to = "https://crookedriverranchrv.com/golf-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/golf-course.html"
+  to = "https://crookedriverranchrv.com/golf-course"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/group-sites.html"
+  to = "https://crookedriverranchrv.com/group-sites"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/extended-stays.html"
+  to = "https://crookedriverranchrv.com/extended-stays"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/amenities.html"
+  to = "https://crookedriverranchrv.com/amenities"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/area-guide.html"
+  to = "https://crookedriverranchrv.com/area-guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/trails.html"
+  to = "https://crookedriverranchrv.com/trails"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/things-to-do.html"
+  to = "https://crookedriverranchrv.com/things-to-do"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/dining.html"
+  to = "https://crookedriverranchrv.com/dining"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/park-map.html"
+  to = "https://crookedriverranchrv.com/park-map"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/events.html"
+  to = "https://crookedriverranchrv.com/events"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/park-policies.html"
+  to = "https://crookedriverranchrv.com/park-policies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/privacy.html"
+  to = "https://crookedriverranchrv.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/terms.html"
+  to = "https://crookedriverranchrv.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/guest.html"
+  to = "https://crookedriverranchrv.com/guest"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/booking-confirmed.html"
+  to = "https://crookedriverranchrv.com/booking-confirmed"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://crookedriverranchrv.com/admin.html"
+  to = "https://crookedriverranchrv.com/admin"
+  status = 301
+  force = true
+
 # ---------- Pretty URLs (extensionless) ----------
 # With output:'server', Astro emits pages at their slug (no .html suffix)
 # so these redirects keep any old inbound links working. Harmless if the
 # target already serves.
+[[redirects]]
+  from = "/index.html"
+  to = "/"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/book-now.html"
   to = "/book-now"

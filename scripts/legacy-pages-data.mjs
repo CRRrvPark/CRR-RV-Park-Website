@@ -64,12 +64,6 @@ export default [
         ],
         priceRange: '$36-$62/night',
         image: 'https://www.crookedriverranchrv.com/images/hero.jpg',
-        aggregateRating: {
-          '@type': 'AggregateRating',
-          ratingValue: '5.0',
-          reviewCount: '200',
-          bestRating: '5',
-        },
       },
       {
         '@context': 'https://schema.org',
@@ -130,19 +124,27 @@ export default [
     schemas: [
       {
         '@context': 'https://schema.org',
-        '@type': 'Product',
-        name: 'Golf & RV Stay Package',
+        '@type': ['Campground', 'LodgingBusiness', 'RVPark'],
+        name: 'Crooked River Ranch RV Park',
         description:
           'Park your rig 200 feet from an 18-hole canyon course. Full hookup RV sites with discounted green fees at Crooked River Ranch in Central Oregon.',
-        url: 'https://www.crookedriverranchrv.com/golf-stays',
-        brand: { '@type': 'Organization', name: 'Crooked River Ranch RV Park' },
-        offers: {
+        url: 'https://crookedriverranchrv.com/golf-stays',
+        image: 'https://crookedriverranchrv.com/images/golf_aerial_canyon.jpg',
+        telephone: '+1-541-923-1441',
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: '14875 Hays Rd',
+          addressLocality: 'Terrebonne',
+          addressRegion: 'OR',
+          postalCode: '97760',
+          addressCountry: 'US',
+        },
+        makesOffer: {
           '@type': 'Offer',
+          name: 'Full hookup RV site',
           priceCurrency: 'USD',
-          price: '62',
-          priceValidUntil: '2026-12-31',
-          availability: 'https://schema.org/InStock',
-          url: FIREFLY_URL,
+          price: '62.00',
+          url: 'https://crookedriverranchrv.com/book-now',
         },
       },
       {
@@ -448,19 +450,27 @@ export default [
     schemas: [
       {
         '@context': 'https://schema.org',
-        '@type': 'Product',
-        name: 'Group RV Sites',
+        '@type': ['Campground', 'LodgingBusiness', 'RVPark'],
+        name: 'Crooked River Ranch RV Park',
         description:
           'Book group RV sites at Crooked River Ranch. Reunions, club rallies, and group camping on the canyon rim with adjacent full hookup sites, golf, pool, and dining.',
-        url: 'https://www.crookedriverranchrv.com/group-sites',
-        brand: { '@type': 'Organization', name: 'Crooked River Ranch RV Park' },
-        offers: {
+        url: 'https://crookedriverranchrv.com/group-sites',
+        image: 'https://crookedriverranchrv.com/images/family_reunion.jpg',
+        telephone: '+1-541-923-1441',
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: '14875 Hays Rd',
+          addressLocality: 'Terrebonne',
+          addressRegion: 'OR',
+          postalCode: '97760',
+          addressCountry: 'US',
+        },
+        makesOffer: {
           '@type': 'Offer',
+          name: 'Full hookup RV site',
           priceCurrency: 'USD',
-          price: '62',
-          priceValidUntil: '2026-12-31',
-          availability: 'https://schema.org/InStock',
-          url: FIREFLY_URL,
+          price: '62.00',
+          url: 'https://crookedriverranchrv.com/book-now',
         },
       },
       {

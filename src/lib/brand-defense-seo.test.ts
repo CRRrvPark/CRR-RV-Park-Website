@@ -63,7 +63,8 @@ describe('brand-defense SEO upgrades', () => {
       assert.match(faq, new RegExp(item.question.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     }
     JSON.parse(JSON.stringify(schema));
-    assert.match(page, /'@type': \['Campground', 'RVPark'\]/);
+    assert.match(page, /'@type': \['Campground', 'LodgingBusiness', 'RVPark'\]/);
+    assert.match(page, /winter_sunset\.jpg/);
     assert.match(page, /price: '850'/);
     assert.match(page, /price: '800'/);
     assert.match(page, /href="\/park-policies"/);
@@ -104,13 +105,22 @@ describe('brand-defense SEO upgrades', () => {
   it('301s trailing-slash public pages without touching / or /api', () => {
     const toml = read('netlify.toml');
     const edge = read('netlify/edge-functions/strip-trailing-slash.ts');
-    assert.match(edge, /Response\.redirect\(url, 301\)/);
+    assert.match(edge, /Response\.redirect\(/);
     assert.match(edge, /pathname\.endsWith\('\/'\)/);
     assert.match(edge, /\/api\/\*/);
+    assert.match(edge, /www\.crookedriverranchrv\.com/);
     assert.equal(toml.includes('from = "/*/"'), false);
     assert.equal(toml.includes('from = "/extended-stays/"'), false);
     assert.match(toml, /pretty_urls = false/);
     assert.match(toml, /from = "\/book-now.html"[\s\S]*?to = "\/book-now"/);
     assert.match(toml, /from = "\/extended-stays.html"[\s\S]*?to = "\/extended-stays"/);
+    assert.match(toml, /from = "https:\/\/www\.crookedriverranchrv\.com\/\*"/);
+    assert.match(toml, /from = "http:\/\/www\.crookedriverranchrv\.com\/\*"/);
+    const wwwSplat = toml.indexOf('from = "https://www.crookedriverranchrv.com/*"');
+    const wwwSlash = toml.indexOf('from = "https://www.crookedriverranchrv.com/golf-stays/"');
+    const wwwHtml = toml.indexOf('from = "https://www.crookedriverranchrv.com/golf-stays.html"');
+    assert.ok(wwwHtml >= 0 && wwwHtml < wwwSplat);
+    assert.ok(wwwSlash >= 0 && wwwSlash < wwwSplat);
+    assert.equal(/from = "https:\/\/[^"]*netlify\.app/.test(toml), false);
   });
 });

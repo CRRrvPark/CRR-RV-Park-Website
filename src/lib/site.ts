@@ -81,6 +81,8 @@ export const SITE_ALTERNATE_NAMES = [
 export const LOGO_PATH = '/brand/crr-logo.png';
 export const LOGO_LIGHT_PATH = '/brand/crr-logo-light.svg';
 export const MARK_PATH = '/brand/crr-mark.png';
+/** Real park photo already used on the public site. Absolute URL for JSON-LD. */
+export const PARK_IMAGE_PATH = '/images/hero.jpg';
 
 /**
  * Top-level slugs that have their own `src/pages` file (or folder).
@@ -249,6 +251,109 @@ function schemaTypes(type: unknown): string[] {
   return [];
 }
 
+function schemaHasType(schema: Record<string, unknown>, type: string): boolean {
+  return schemaTypes(schema['@type']).includes(type);
+}
+
+function absoluteImageUrl(value: unknown): string {
+  if (typeof value === 'string' && value.trim()) {
+    const trimmed = value.trim();
+    if (/^https?:\/\//i.test(trimmed)) {
+      try {
+        const u = new URL(trimmed);
+        if (u.hostname === 'www.crookedriverranchrv.com' || u.hostname === 'crookedriverranchrv.com') {
+          return absUrl(u.pathname);
+        }
+        return trimmed;
+      } catch {
+        return absUrl(PARK_IMAGE_PATH);
+      }
+    }
+    if (trimmed.startsWith('/')) return absUrl(trimmed);
+  }
+  if (Array.isArray(value) && value.length > 0) return absoluteImageUrl(value[0]);
+  if (value && typeof value === 'object' && 'url' in (value as Record<string, unknown>)) {
+    return absoluteImageUrl((value as Record<string, unknown>).url);
+  }
+  return absUrl(PARK_IMAGE_PATH);
+}
+
+function offerFromUnknown(value: unknown, fallbackName: string, fallbackUrl: string): Record<string, unknown> | null {
+  if (!value || typeof value !== 'object') return null;
+  const offer = value as Record<string, unknown>;
+  const price = offer.price ?? (offer.priceSpecification as Record<string, unknown> | undefined)?.price;
+  if (price == null || price === '') return null;
+  const next: Record<string, unknown> = {
+    '@type': 'Offer',
+    name: typeof offer.name === 'string' && offer.name.trim() ? offer.name : fallbackName,
+    price: String(price),
+    priceCurrency: typeof offer.priceCurrency === 'string' ? offer.priceCurrency : 'USD',
+    url: canonicalize(String(offer.url || fallbackUrl)),
+  };
+  if (offer.priceSpecification && typeof offer.priceSpecification === 'object') {
+    next.priceSpecification = offer.priceSpecification;
+  }
+  return next;
+}
+
+function offersFromProduct(schema: Record<string, unknown>, pageUrl: string): Record<string, unknown>[] {
+  const raw = schema.offers ?? schema.makesOffer;
+  const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  const offers = list
+    .map((item) => offerFromUnknown(item, String(schema.name || 'RV park stay'), pageUrl))
+    .filter((item): item is Record<string, unknown> => Boolean(item));
+  return offers.length > 0 ? offers : nightlyRateOffers();
+}
+
+/** Convert a Product/merchant node into the park Campground entity. */
+export function productToCampgroundSchema(
+  schema: Record<string, unknown>,
+): Record<string, unknown> {
+  const pageUrl = canonicalize(String(schema.url || SITE_ORIGIN));
+  return {
+    '@context': 'https://schema.org',
+    '@type': ['Campground', 'LodgingBusiness', 'RVPark'],
+    '@id': `${SITE_ORIGIN}/#campground`,
+    name: SITE_NAME,
+    description:
+      typeof schema.description === 'string' && schema.description.trim()
+        ? schema.description
+        : CAMPGROUND_DESCRIPTION,
+    url: pageUrl,
+    image: absoluteImageUrl(schema.image),
+    telephone: '+1-541-923-1441',
+    email: OFFICE_EMAIL,
+    address: postalAddress,
+    makesOffer: offersFromProduct(schema, pageUrl),
+  };
+}
+
+export function lodgingCampgroundSchema(opts: {
+  url: string;
+  image?: string;
+  offers?: Record<string, unknown>[];
+}): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': ['Campground', 'LodgingBusiness', 'RVPark'],
+    '@id': `${SITE_ORIGIN}/#campground`,
+    name: SITE_NAME,
+    url: canonicalize(opts.url),
+    image: absoluteImageUrl(opts.image || PARK_IMAGE_PATH),
+    telephone: '+1-541-923-1441',
+    address: postalAddress,
+    makesOffer: opts.offers ?? nightlyRateOffers(),
+  };
+}
+
+function stripInventedRatings(schema: Record<string, unknown>): Record<string, unknown> {
+  const next = { ...schema };
+  delete next.aggregateRating;
+  delete next.review;
+  delete next.reviews;
+  return next;
+}
+
 export const postalAddress = {
   '@type': 'PostalAddress' as const,
   streetAddress: STREET_ADDRESS,
@@ -262,12 +367,17 @@ export function enhanceSchemas(
   schemas: Record<string, unknown>[],
 ): Record<string, unknown>[] {
   return schemas.map((schema) => {
-    const rewritten = fixPublicCopyDeep(rewriteParkFacts(rewritePublicUrls(schema)));
+    let rewritten = fixPublicCopyDeep(rewriteParkFacts(rewritePublicUrls(schema)));
+    if (schemaHasType(rewritten, 'Product')) {
+      rewritten = productToCampgroundSchema(rewritten);
+    }
+    rewritten = stripInventedRatings(rewritten);
     const types = schemaTypes(rewritten['@type']);
     if (
       types.includes('Organization') ||
       types.includes('Campground') ||
       types.includes('RVPark') ||
+      types.includes('LodgingBusiness') ||
       types.includes('LocalBusiness')
     ) {
       const logo = typeof rewritten.logo === 'string' ? rewritten.logo : '';
@@ -284,14 +394,18 @@ export function enhanceSchemas(
         sameAs: PARK_SAME_AS,
         openingHours: rewritten.openingHours || 'Mo-Su 00:00-24:00',
       };
-      if (types.includes('Campground') || types.includes('RVPark')) {
+      if (types.includes('Campground') || types.includes('RVPark') || types.includes('LodgingBusiness')) {
+        if (!types.includes('LodgingBusiness')) {
+          enhanced['@type'] = [...types, 'LodgingBusiness'];
+        }
+        enhanced.image = absoluteImageUrl(enhanced.image);
         enhanced.numberOfRooms = SITE_COUNT;
         if (typeof enhanced.description !== 'string' || !enhanced.description.trim()) {
           enhanced.description = CAMPGROUND_DESCRIPTION;
         }
         enhanced.amenityFeature = ensureGazeboAmenityFeature(enhanced.amenityFeature);
         enhanced.priceRange = enhanced.priceRange || '$36-$62/night';
-        enhanced.makesOffer = nightlyRateOffers();
+        if (!enhanced.makesOffer) enhanced.makesOffer = nightlyRateOffers();
       }
       return enhanced;
     }
@@ -421,7 +535,7 @@ export function nightlyRateOffers(): Record<string, unknown>[] {
 export function campgroundSchema(): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
-    '@type': ['Campground', 'RVPark', 'LocalBusiness'],
+    '@type': ['Campground', 'LodgingBusiness', 'RVPark', 'LocalBusiness'],
     '@id': `${SITE_ORIGIN}/#campground`,
     name: SITE_NAME,
     alternateName: SITE_ALTERNATE_NAMES,
@@ -435,7 +549,7 @@ export function campgroundSchema(): Record<string, unknown> {
     checkoutTime: '12:00',
     openingHours: 'Mo-Su 00:00-24:00',
     logo: absUrl(LOGO_PATH),
-    image: absUrl('/images/hero.jpg'),
+    image: absUrl(PARK_IMAGE_PATH),
     sameAs: PARK_SAME_AS,
     amenityFeature: [
       { '@type': 'LocationFeatureSpecification', name: 'Full Hookups', value: true },
@@ -450,7 +564,6 @@ export function campgroundSchema(): Record<string, unknown> {
     priceRange: '$36-$62/night',
     makesOffer: nightlyRateOffers(),
     numberOfRooms: SITE_COUNT,
-    aggregateRating: { '@type': 'AggregateRating', ratingValue: '5.0', reviewCount: '200', bestRating: '5' },
   };
 }
 

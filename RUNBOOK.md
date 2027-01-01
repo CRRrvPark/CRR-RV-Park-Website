@@ -23,7 +23,7 @@
 
 ## 1. SYSTEM OVERVIEW
 
-The Crooked River Ranch RV Park website lives at **https://www.crookedriverranchrv.com**.
+The Crooked River Ranch RV Park website lives at **https://crookedriverranchrv.com**. `www`, `http`, trailing-slash, and `.html` variants 301 to that apex URL. Netlify force-SSL may still upgrade `http` to `https` before the host hop.
 
 It is built from three connected services:
 

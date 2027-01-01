@@ -46,6 +46,11 @@ describe('approved January 2027 website copy', () => {
     assert.equal(read('src/components/sections/PuckRenderer.astro').includes('height:1404px'), false);
     assert.match(home, /A multi-generational family tradition. First time here\? Make yourself at home./);
     assert.match(home, /href="\/faq"/);
+    assert.match(home, /class="btn-p" href=\{FIREFLY_RESERVE_URL\} data-cta="home_reviews_ready_to_book">Book on Firefly/);
+    assert.match(home, /class="btn-g" href="\/park-policies" data-cta="home_reviews_ready_to_policies">Read &amp; Sign Park Policies/);
+    assert.equal(home.includes('fb-rules'), false);
+    assert.match(read('src/components/Footer.astro'), /!isHome && <a href="\/park-policies" class="fb-rules">/);
+    assert.match(read('src/components/Footer.astro'), /href="\/park-policies">Park Rules<\/a>/);
     assert.equal(home.includes('ParkFaq'), false);
     assert.equal(home.includes('faqPageSchema'), false);
     assert.equal(home.includes('Pets welcome, 2 max'), false);

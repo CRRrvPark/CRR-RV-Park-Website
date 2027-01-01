@@ -208,6 +208,10 @@ h2.st em{font-style:italic;color:var(--rust);}
 .book-band .section-body{color:rgba(255,255,255,.78);}
 .book-band-inner{display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap;}
 .book-band-actions{display:flex;flex-wrap:wrap;gap:.75rem;}
+.book-band-actions .btn-p,
+.book-band-actions .btn-g,
+.book-band-actions .btn-p:hover,
+.book-band-actions .btn-g:hover{color:#fff;max-width:100%;text-align:center;}
 .rates-foot{margin-top:1.4rem;color:var(--muted);}
 .rates-foot a{color:var(--rust);font-weight:500;text-decoration:none;}
 .rates-foot a:hover{text-decoration:underline;}
@@ -560,6 +564,9 @@ html.has-cookie-banner .page-hero.full .hero-content{padding-bottom:max(5.5rem,c
   .avail-bar{grid-template-columns:1fr;}
   .home-hero .avail-bar{grid-template-columns:1fr;}
   footer{padding:3rem 1.15rem 2rem;}
+  .book-band-actions{width:100%;}
+  .book-band-actions .btn-p,
+  .book-band-actions .btn-g{flex:1 1 100%;}
 }
 
 .am-card-link,

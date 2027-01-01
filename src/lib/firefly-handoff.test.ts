@@ -66,6 +66,7 @@ describe('Firefly handoff nudges', () => {
     assert.equal(hero.includes('avail-type'), false);
     assert.equal(/Any site|Site type|UNIT TYPE|ARRIVING|DEPARTING/.test(hero), false);
     assert.match(home, /data-cta="home_reviews_ready_to_book"/);
+    assert.match(home, /data-cta="home_reviews_ready_to_policies"/);
     assert.match(home, /Ready to book\?/);
     assert.match(bar, /data-cta="mobile_book"/);
     assert.match(bar, /data-cta="mobile_call"/);

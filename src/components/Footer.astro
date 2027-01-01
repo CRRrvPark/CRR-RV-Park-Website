@@ -21,6 +21,7 @@ import {
 import SiteLogo from '@components/SiteLogo.astro';
 
 const currentYear = new Date().getFullYear();
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
 ---
 <footer>
   <div class="container">
@@ -29,7 +30,7 @@ const currentYear = new Date().getFullYear();
         <SiteLogo variant="footer" tone="light" />
         <p><strong>A great place to hang your hat.</strong></p>
         <p>RV and tent sites in Terrebonne, Oregon, open 365 days a year. Full hookups, pull-throughs to 65 feet, golf course next door, and monthly winter stays.</p>
-        <a href="/park-policies" class="fb-rules">Park Rules &amp; Policies →</a>
+        {!isHome && <a href="/park-policies" class="fb-rules">Park Rules &amp; Policies →</a>}
       </div>
       <div class="fc">
         <h4>Stay</h4>

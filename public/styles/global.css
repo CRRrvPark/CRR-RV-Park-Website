@@ -136,7 +136,7 @@ h1.hero-hl em{font-style:italic;color:#F0C9A0;font-weight:500;}
 .home-hero .hero-sub{margin-bottom:1.35rem;}
 .hat-word{white-space:nowrap;}
 .hat-t{position:relative;display:inline-block;}
-.hat-t img{position:absolute;width:.6em;height:auto;max-width:none;left:-.14em;top:.04em;transform:rotate(-14deg);transform-origin:50% 90%;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.45));pointer-events:none;}
+.hat-t img{position:absolute;width:.6em;height:auto;max-width:none;left:-.14em;top:.07em;transform:rotate(-14deg);transform-origin:50% 90%;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.45));pointer-events:none;}
 
 /* ---- AVAILABILITY FORM ---- */
 .avail-bar{display:grid;grid-template-columns:1fr;gap:.7rem;align-items:stretch;background:rgba(251,247,241,.96);border:1px solid rgba(255,255,255,.4);border-radius:18px;padding:1rem;box-shadow:0 18px 50px rgba(0,0,0,.22);max-width:520px;}

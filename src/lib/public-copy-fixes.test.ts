@@ -149,6 +149,12 @@ describe('retired saltwater pool copy', () => {
     assert.equal(fixPublicCopy('walk to the saltwater'), 'walk to the swimming pool');
   });
 
+  it('leaves a denial that the pool is saltwater unchanged', () => {
+    const denial = "It's not a saltwater pool.";
+    assert.equal(fixPublicCopy(denial), denial);
+    assert.equal(fixPublicCopyDeep({ text: denial }).text, denial);
+  });
+
   it('rewrites amenity cards and JSON-LD names through fixPublicCopyDeep', () => {
     const cms = {
       cards: [{ name: 'Saltwater Pool', desc: 'Seasonal saltwater pool open for guests.' }],

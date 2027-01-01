@@ -392,6 +392,19 @@ function preserveCopyCase(original: string, replacement: string): string {
 
 function rewriteRetiredSaltwaterPoolCopy(input: string): string {
   let s = input;
+  // Keep denials such as "It's not a saltwater pool." The FAQ answer uses
+  // that sentence, and rewriting it would claim the opposite of the page.
+  const held: string[] = [];
+  s = s.replace(
+    new RegExp(
+      String.raw`\b(?:not|isn't|is not)\s+(?:a\s+)?(?:seasonal\s+)?${SALTWATER}(?:\s+swimming)?\s+pool\b`,
+      'gi',
+    ),
+    (match) => {
+      held.push(match);
+      return `\u0000SALT${held.length - 1}\u0000`;
+    },
+  );
   s = s.replace(new RegExp(String.raw`\bseasonal\s+${SALTWATER}\s+swimming\s+pool\b`, 'gi'), (match) =>
     preserveCopyCase(match, 'seasonal swimming pool'),
   );
@@ -413,6 +426,7 @@ function rewriteRetiredSaltwaterPoolCopy(input: string): string {
   s = s.replace(/\bswimming\s+swimming\s+pool\b/gi, (match) =>
     preserveCopyCase(match, 'swimming pool'),
   );
+  s = s.replace(/\u0000SALT(\d+)\u0000/g, (_, index) => held[Number(index)] ?? '');
   return s;
 }
 

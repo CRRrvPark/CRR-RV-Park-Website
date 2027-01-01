@@ -19,10 +19,11 @@ const schemas = [
   ]),
 ];
 ---
-<Base title={title} description={description} canonical={canonical} ogImage="https://crookedriverranchrv.com/images/aerial_canyon_rim.jpg" schemas={schemas}>
+<Base title={title} description={description} canonical={canonical} ogImage="https://crookedriverranchrv.com/images/aerial_canyon_rim.jpg" heroImagePreload="/images/canyon_day.webp" schemas={schemas}>
   <section class="page-hero">
     <div class="hero-bg">
       <picture>
+        <source media="(max-width:768px)" srcset="/images/canyon_day-mobile.webp" type="image/webp" />
         <source srcset="/images/canyon_day.webp" type="image/webp" />
         <img src="/images/canyon_day.jpg" alt="Crooked River canyon below the rim near the RV park" width="1400" height="933" fetchpriority="high" />
       </picture>

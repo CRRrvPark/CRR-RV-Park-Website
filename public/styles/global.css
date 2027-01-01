@@ -648,6 +648,8 @@ footer .site-logo-name{font-size:.85rem;}
 .book-band .office-hours,.book-band .discount-deadline{color:#fff;}
 .book-band .discount-deadline{background:rgba(255,255,255,.08);border-color:rgba(196,164,106,.35);}
 .book-band a{color:#F0C9A0;}
+.book-band .rates-foot{color:rgba(255,255,255,.86);}
+.book-band .rates-foot a{color:#F0C9A0;}
 .book-details{list-style:none;margin:1rem 0;padding:0;color:rgba(255,255,255,.86);}
 .book-details li{margin:0 0 .55rem;line-height:1.5;}
 .bento-text{background:var(--deep);display:flex;align-items:flex-end;}

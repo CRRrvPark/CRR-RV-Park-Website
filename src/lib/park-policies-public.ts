@@ -6,7 +6,12 @@
  * public markup (strong labels, links, office hours, Things to know).
  */
 
-import { DISCOUNT_DEADLINE, OFFICE_HOURS_BUSY, OFFICE_HOURS_OFFSEASON } from './park-facts.ts';
+import {
+  DISCOUNT_DEADLINE,
+  DISCOUNT_DEADLINE_LINES,
+  OFFICE_HOURS_BUSY,
+  OFFICE_HOURS_OFFSEASON,
+} from './park-facts.ts';
 import { FIREFLY_GUEST_PORTAL_URL } from './park-facts.ts';
 
 export const POLICY_SECTION_IDS: Record<string, string> = {
@@ -113,6 +118,15 @@ export function policyBlocks(body: string): PolicyBlock[] {
     }
     if (paragraph === DISCOUNT_DEADLINE) {
       blocks.push({ kind: 'discount' });
+      continue;
+    }
+    if (
+      paragraph === DISCOUNT_DEADLINE_LINES[0] &&
+      paragraphs[i + 1] === DISCOUNT_DEADLINE_LINES[1] &&
+      paragraphs[i + 2] === DISCOUNT_DEADLINE_LINES[2]
+    ) {
+      blocks.push({ kind: 'discount' });
+      i += 2;
       continue;
     }
     blocks.push({ kind: 'html', html: formatPolicyParagraph(paragraph) });

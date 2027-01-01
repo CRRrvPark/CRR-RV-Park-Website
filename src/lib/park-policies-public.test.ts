@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DISCOUNT_DEADLINE } from './park-facts.ts';
+import { DISCOUNT_DEADLINE, DISCOUNT_DEADLINE_LINES, DISCOUNT_DEADLINE_SIGNED } from './park-facts.ts';
 import { PUBLISHED_PARK_POLICIES } from './park-policies-published.ts';
 import {
   formatPolicyParagraph,
@@ -23,8 +23,18 @@ describe('public park-policies rendering', () => {
     const arrivalBlocks = policyBlocks(arrival.body);
     assert.equal(arrivalBlocks.some((block) => block.kind === 'hours'), true);
     assert.equal(arrivalBlocks.some((block) => block.kind === 'discount'), true);
-    assert.equal(arrival.body.includes(DISCOUNT_DEADLINE), true);
+    assert.equal(arrival.body.includes(DISCOUNT_DEADLINE_SIGNED), true);
+    assert.equal(deposits.body.includes(DISCOUNT_DEADLINE_SIGNED), true);
     assert.equal(policyBlocks(deposits.body).some((block) => block.kind === 'discount'), true);
+    assert.equal(
+      policyBlocks(`${DISCOUNT_DEADLINE}\n\nProperty owners.`).some((block) => block.kind === 'discount'),
+      true,
+    );
+    assert.deepEqual(DISCOUNT_DEADLINE_LINES, [
+      'Discount deadline: Call, text, email, or come by before 11 AM the day after arrival for Good Sam, military/first responder, and Harvest Hosts discounts.',
+      'Saturday arrivals: before 11 AM Monday in fall and winter. In busy season, Monday applies only if you arrive after the office closes on Saturday (3 PM).',
+      "Discounts can't be applied after payment is processed.",
+    ]);
   });
 
   it('keeps the approved labels and reservation links', () => {

@@ -33,6 +33,15 @@ export const PARK_OPEN = 'Open 365 days a year';
 export const DISCOUNT_DEADLINE =
   "Discount deadline: Call, text, email, or come by before 11 AM the day after arrival for Good Sam, military/first responder, and Harvest Hosts discounts. Saturday arrivals: before 11 AM Monday in fall and winter; in busy season, Monday applies only if you arrive after the office closes on Saturday (3 PM). Discounts can't be applied after payment is processed.";
 
+/** Same sentences guests sign and /park-policies shows under Things to know. */
+export const DISCOUNT_DEADLINE_LINES = [
+  'Discount deadline: Call, text, email, or come by before 11 AM the day after arrival for Good Sam, military/first responder, and Harvest Hosts discounts.',
+  'Saturday arrivals: before 11 AM Monday in fall and winter. In busy season, Monday applies only if you arrive after the office closes on Saturday (3 PM).',
+  "Discounts can't be applied after payment is processed.",
+] as const;
+
+export const DISCOUNT_DEADLINE_SIGNED = DISCOUNT_DEADLINE_LINES.join('\n\n');
+
 /** Canonical unfiltered Google reviews / Knowledge Panel URL. Never gate this. */
 export const GOOGLE_REVIEWS_URL =
   'https://www.google.com/search?q=crooked+river+ranch+rv+park&si=AL3DRZEsmMGCryMMFSHJ3StBhOdZ2-6yYkXd_doETEE1OR-qOaxz-Wa7jb_95ElogqVVpkGrvX3PFXXWIYQiDFelErQ9QQDbJjqpe8ig1hJV3mU4HLSnBpn_GB838KNAuGcAbLVBdoYGwl03XMluXbveXREDWKzs6g%3D%3D';

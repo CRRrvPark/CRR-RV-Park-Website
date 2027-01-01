@@ -69,7 +69,6 @@ describe('approved January 2027 website copy', () => {
       'src/content/park-policies-page-source.astro',
       'src/lib/park-policies-published.ts',
       'public/llms.txt',
-      'src/pages/book-now.astro',
       'src/pages/faq.astro',
       'src/pages/index.astro',
     ];
@@ -83,12 +82,11 @@ describe('approved January 2027 website copy', () => {
   });
 
   it('updates golf-stays booking copy and keeps the Firefly button', () => {
-    const page = read('src/pages/golf-stays.astro');
-    assert.match(page, /Book a site/);
-    assert.match(page, /Book your site today. Call the pro shop for tee times./);
-    assert.match(page, /Book on Firefly/);
-    assert.equal(page.includes('reserve your tee times'), false);
-    assert.equal(page.includes('200 feet'), false);
+    assert.equal(fs.existsSync(path.join(root, 'src/pages/golf-stays.astro')), false);
+    assert.equal(fs.existsSync(path.join(root, 'src/pages/book-now.astro')), false);
+    assert.match(read('src/lib/site.ts'), /'book-now'/);
+    assert.match(read('src/lib/site.ts'), /'golf-stays'/);
+    assert.match(read('src/lib/seo-copy.ts'), /Golf RV Stays in Terrebonne, Oregon/);
     assert.match(read('src/lib/area-guide.ts'), /-foot gain/);
     assert.equal(read('src/lib/area-guide.ts').includes('ft gain'), false);
   });

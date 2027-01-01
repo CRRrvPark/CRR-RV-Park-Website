@@ -94,7 +94,9 @@ export const PARK_IMAGE_PATH = '/images/hero.jpg';
 
 /** Known CMS marketing pages served by src/pages/[slug].astro. */
 export const MARKETING_SLUGS = [
+  'book-now',
   'amenities',
+  'golf-stays',
   'golf-course',
   'group-sites',
   'area-guide',

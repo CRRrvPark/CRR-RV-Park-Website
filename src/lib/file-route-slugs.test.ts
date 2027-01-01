@@ -17,8 +17,9 @@ describe('file-route slugs', () => {
     assert.ok(slugs.includes('park-map'), slugs.join(','));
     assert.ok(slugs.includes('guest'), slugs.join(','));
     assert.ok(slugs.includes('faq'), slugs.join(','));
-    assert.ok(slugs.includes('book-now'), slugs.join(','));
-    assert.ok(slugs.includes('golf-stays'), slugs.join(','));
+    assert.ok(slugs.includes('park-policies'), slugs.join(','));
+    assert.equal(slugs.includes('book-now'), false, slugs.join(','));
+    assert.equal(slugs.includes('golf-stays'), false, slugs.join(','));
     assert.equal(slugs.includes('[slug]'), false);
     assert.equal(slugs.includes('admin'), false);
     assert.equal(slugs.includes('api'), false);

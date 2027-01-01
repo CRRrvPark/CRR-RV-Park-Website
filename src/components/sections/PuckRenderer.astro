@@ -529,7 +529,10 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
         const imgRight = p.imagePosition === 'right';
         const twoColChromeZone = getZone(puckData, p.id, 'section-chrome');
         const gorgeHeading = twoColumnHeadingText(p, twoColChromeZone).toLowerCase();
-        const replaceGorgeImage = pageSlug === 'golf-course' && gorgeHeading.includes('gorge');
+        const replaceGorgeImage = pageSlug === 'golf-course' && (
+          gorgeHeading.includes('gorge')
+          || String(p.image || '').includes('golf-on-the-gorge')
+        );
         const twoColImgStyle = [] as string[];
         if (replaceGorgeImage) {
           // Keep the photo inside the fixed section slot. Pixel width and height

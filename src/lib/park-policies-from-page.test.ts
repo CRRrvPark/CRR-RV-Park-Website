@@ -92,12 +92,13 @@ describe('published park-policies page source', () => {
     assert.equal(guest.body, parsed.policies[6].body);
   });
 
-  it('renders the approved public rules from the code-owned page', () => {
+  it('renders the approved public rules from park_policies', () => {
     const page = readFileSync('src/pages/park-policies.astro', 'utf8');
-    assert.match(page, /export const prerender = true/);
+    assert.match(page, /export const prerender = false/);
+    assert.match(page, /loadParkPolicies/);
     assert.match(page, /Crooked River Ranch RV Park rules/);
     assert.match(page, /Arrival and departure/);
-    assert.match(page, /Maximum two pets per site/);
+    assert.match(readFileSync('src/lib/park-policies-published.ts', 'utf8'), /Maximum two pets per site/);
     assert.match(page, /href="\/faq"/);
     assert.equal(page.includes('Call the office for <em>clarification'), false);
   });

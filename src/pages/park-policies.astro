@@ -2,14 +2,24 @@
 /**
  * /park-policies — public rules page.
  *
- * Code-owned for this copy release so the approved rules ship on the
- * deploy preview without writing park_policies in the database. Guest
- * Portal signatures still read the park_policies table.
+ * Server-rendered from park_policies so an Admin edit updates this page
+ * and the Guest Portal signature flow together. The approved layout stays:
+ * contents nav, office hours, and Things to know. If the table is missing
+ * or still holds PLACEHOLDER rows, the page falls back to the published
+ * wording parsed from src/content/park-policies-page-source.astro.
  */
-export const prerender = true;
+export const prerender = false;
 import Base from '@layouts/Base.astro';
 import DiscountDeadline from '@components/DiscountDeadline.astro';
 import OfficeHours from '@components/OfficeHours.astro';
+import { applyPublicCache } from '@lib/site';
+import { sortActivePolicies, type ParkPolicy } from '@lib/park-policies';
+import { loadParkPolicies } from '@lib/park-policies-server';
+import {
+  PUBLISHED_PARK_POLICIES,
+  PUBLISHED_POLICY_LABELS,
+} from '@lib/park-policies-published';
+import { policyBlocks, policySectionId } from '@lib/park-policies-public';
 
 const title = "Park Rules & Policies | Crooked River Ranch RV Park";
 const description = "Rules and regulations for Crooked River Ranch RV Park. Check-in/out times, fire policy, quiet hours, pet rules, cancellation policy, and dump station info.";
@@ -83,6 +93,26 @@ const schemas = [
       ]
     }
   ];
+
+applyPublicCache(Astro.response.headers, 60);
+
+function isPlaceholderPolicy(policy: { title: string; body: string }): boolean {
+  return /placeholder/i.test(policy.title) || /placeholder/i.test(policy.body);
+}
+
+const loaded = await loadParkPolicies({ activeOnly: true });
+const dbPolicies = loaded.ok ? sortActivePolicies(loaded.policies) : [];
+const usePublishedFallback =
+  dbPolicies.length === 0 || dbPolicies.some(isPlaceholderPolicy);
+if (usePublishedFallback) {
+  console.error(
+    '[park-policies] /park-policies is using the published page snapshot because park_policies is unavailable or still has PLACEHOLDER rows.',
+  );
+}
+
+const policies: Array<Pick<ParkPolicy, 'slug' | 'title' | 'body'>> = usePublishedFallback
+  ? PUBLISHED_PARK_POLICIES
+  : dbPolicies;
 ---
 <Base title={title} description={description} canonical={canonical} ogImage={ogImage} heroImagePreload={heroImagePreload} schemas={schemas}>
 <section class="page-hero">
@@ -119,151 +149,25 @@ const schemas = [
   </div>
 </nav>
 
-<section id="arrival-and-departure">
-  <div class="container">
-    <span class="section-label">Check-In &amp; Check-Out</span>
-    <h2 class="st">Arrival and departure</h2>
-    <p class="section-body"><strong>Check-in:</strong> 2:00 PM · <strong>Check-out:</strong> 12:00 Noon</p>
-    <p class="section-body"><strong>RV park:</strong> Open 365 days a year</p>
-    <OfficeHours />
-    <p class="section-body"><strong>Same-day arrivals:</strong> Same-day bookings and drop-ins are welcome 24/7, subject to availability.</p>
-    <p class="section-body"><strong>After-hours arrival:</strong> Scan the self-service QR code at the office to check in and pay your balance, or take an envelope from beside the office door, go to your site, and settle up later.</p>
-    <p class="section-body"><strong>Choosing a site after hours:</strong> The map on the board by the office door is updated daily and highlights available sites. Fill out an envelope and put it in the after-hours drop box; the office will handle it during office hours.</p>
-    <DiscountDeadline />
-    <p class="section-body">Property owners in good standing may use the RV Park at property owner rates.</p>
-    <p class="section-body">All persons must comply with seasons, overnight length-of-stay limits, and check-in/check-out times.</p>
-    <p class="section-body">All persons shall observe posted signs, posted notices, and instructions from RV park employees.</p>
-    <p class="section-body">The registered guest is financially responsible for all individuals and pets at their site and for any damage caused to the RV park.</p>
-  </div>
-</section>
-
-<section id="safety-liability">
-  <div class="container">
-    <span class="section-label">Safety &amp; Liability</span>
-    <h2 class="st">Use at your own risk.</h2>
-    <p class="section-body">All persons using the facilities do so at their own risk. The RV Park is not responsible for accidents due to wind, fire, theft, natural disasters, or personal negligence. The RV park is located adjacent to a golf course, and guests acknowledge the risk of golf balls entering the RV park with the potential of causing bodily injury or property damage. Guests assume such risks and agree to hold Crooked River Ranch C&amp;MA harmless.</p>
-  </div>
-</section>
-
-<section id="fire-rules">
-  <div class="container">
-    <span class="section-label">Fire Safety</span>
-    <h2 class="st">Fire rules: no wood or charcoal fires</h2>
-    <p class="section-body">Due to extreme fire danger, no wood or charcoal fires are allowed at any time.</p>
-    <p class="section-body">All BBQs must be propane or electric.</p>
-    <p class="section-body">Propane fire pits are permitted, but flames cannot exceed 4 inches.</p>
-    <p class="section-body">This rule is enforced year-round.</p>
-    <p class="section-body">The RV park doesn't sell propane.</p>
-  </div>
-</section>
-
-<section id="dump-station-and-trash">
-  <div class="container">
-    <span class="section-label">Dump Station</span>
-    <h2 class="st">Dump station and trash</h2>
-    <p class="section-body"><strong>Dump station:</strong> $15, paid by card reader. Open 24/7, with a clean-out hose.</p>
-    <p class="section-body">RV sewage and gray water must be disposed of at the designated dump station only.</p>
-    <p class="section-body">No dumping household garbage — violators will be prosecuted.</p>
-    <p class="section-body">No washing RVs at the RV park.</p>
-  </div>
-</section>
-
-<section id="deposits-and-cancellations">
-  <div class="container">
-    <span class="section-label">Reservations</span>
-    <h2 class="st">Deposits and cancellations</h2>
-    <p class="section-body">Every reservation has a $6 fee.</p>
-    <p class="section-body">Deposits are required for all reservations and are non-refundable.</p>
-    <p class="section-body"><strong>Payment:</strong> The full stay is charged at 11 AM the day after arrival.</p>
-    <p class="section-body"><strong>Saturday arrivals:</strong> Charged at 11 AM Monday in fall and winter. In busy season, the Monday charge applies only if you arrive after the office closes on Saturday (3 PM).</p>
-    <p class="section-body"><strong>Leaving before the charge:</strong> We'll charge the card on your envelope or on file at 11 AM on the next office day.</p>
-    <p class="section-body">If you cannot make a scheduled reservation, we will make every effort to reschedule within the calendar year.</p>
-    <p class="section-body">Requests to cancel with over 72 hours' notice will only lose the deposit.</p>
-    <p class="section-body">Canceling without 72 hours' notice requires full payment of the existing reservation.</p>
-    <p class="section-body">Requests to cancel reservations for a holiday weekend require 10 days' notice.</p>
-    <p class="section-body">Shortening days of a reservation can be made with 10 days' advance notice from the start of the reservation.</p>
-    <p class="section-body">No refunds for early departures for any reason.</p>
-    <DiscountDeadline />
-  </div>
-</section>
-
-<section id="reservation-changes">
-  <div class="container">
-    <span class="section-label">Reservations</span>
-    <h2 class="st">Reservation changes</h2>
-    <p class="section-body">To change your dates or vehicle, use the <a href="https://app.fireflyreservations.com/GuestPortal/Property/CROOKEDRIVERRANCHRVPARK">Firefly guest portal</a>, or email <a href="mailto:rvpark@crookedriverranch.com">rvpark@crookedriverranch.com</a> or call 541-923-1441.</p>
-    <p class="section-body">If the office makes the change, we'll send you a confirmation email.</p>
-  </div>
-</section>
-
-<section id="quiet-hours">
-  <div class="container">
-    <span class="section-label">Quiet Hours</span>
-    <h2 class="st">Quiet hours</h2>
-    <p class="section-body"><strong>Quiet hours:</strong> 10 PM to 7 AM. No loud noises or music.</p>
-    <p class="section-body">No generators at any time.</p>
-    <p class="section-body">Please be respectful of your neighbors.</p>
-  </div>
-</section>
-
-<section id="parking">
-  <div class="container">
-    <span class="section-label">Parking &amp; Vehicles</span>
-    <h2 class="st">Parking</h2>
-    <p class="section-body">Parking in the RV Park is for registered guests only.</p>
-    <p class="section-body">Abandoning a vehicle or leaving one unattended for 72 hours or more without permission from the RV park manager is prohibited.</p>
-    <p class="section-body">Vehicles abandoned for 72 hours or more, or vehicles owned by a person who has been excluded from RV park property or who is in violation of criminal trespass, may be towed at the owner's expense.</p>
-  </div>
-</section>
-
-<section id="tent-sites">
-  <div class="container">
-    <span class="section-label">Tent Sites</span>
-    <h2 class="st">Tent sites</h2>
-    <p class="section-body">More than one tent is allowed on a tent site. Most fit 2–3 small tents or one big tent; a couple fit up to four.</p>
-    <p class="section-body">Respect your neighbors and keep everything within your site.</p>
-    <p class="section-body">Tents that spill into a neighboring site must be moved or taken down, or the guest must pay for the extra site.</p>
-  </div>
-</section>
-
-<section id="bathhouse">
-  <div class="container">
-    <span class="section-label">Bathhouse</span>
-    <h2 class="st">Bathhouse</h2>
-    <p class="section-body">Open 24/7. A door code is provided with a reservation.</p>
-    <p class="section-body">Arriving after hours without a reservation? Contact the camp host at site C1A for the door code, at any hour.</p>
-  </div>
-</section>
-
-<section id="pets">
-  <div class="container">
-    <span class="section-label">Pet Policy</span>
-    <h2 class="st">Pets</h2>
-    <p class="section-body">A handler is responsible for the behavior of their domestic animal and must keep it under physical control at all times — either confined or on a leash no longer than six feet.</p>
-    <p class="section-body">Animals may not be left outside the RV unattended.</p>
-    <p class="section-body">Handlers must prevent barking, harassing, injuring, or intimidating people, wildlife, and other animals.</p>
-    <p class="section-body">Aggressive animals are not allowed.</p>
-    <p class="section-body">You must clean up after your pet immediately.</p>
-    <p class="section-body">Maximum two pets per site.</p>
-  </div>
-</section>
-
-<section id="rented-rvs">
-  <div class="container">
-    <span class="section-label">Rented RVs</span>
-    <h2 class="st">Rented RVs</h2>
-    <p class="section-body">Rented RVs require notice to the RV Park Office. Renters are subject to an additional night charge if the RV is not removed by the noon checkout time.</p>
-  </div>
-</section>
-
-<section id="enforcing-the-rules">
-  <div class="container">
-    <span class="section-label">Management Rights</span>
-    <h2 class="st">Enforcing the rules</h2>
-    <p class="section-body">Management has sole discretion for enforcing and interpreting all RV park rules. RV Park management reserves the right to eject anyone in violation of these rules and regulations, or if their behavior disrupts other guests or appears threatening to guests or staff.</p>
-    <p class="section-body">There are no refunds for voluntary departure, ejection, or acts of nature. Management reserves the right to amend, revise, or add to these rules at any time. An RV park manager or designated employee may take any action necessary to protect the safety or health of the public or to protect RV park resources.</p>
-  </div>
-</section>
+{policies.map((policy) => (
+  <section id={policySectionId(policy.slug)}>
+    <div class="container">
+      {PUBLISHED_POLICY_LABELS[policy.slug] ? (
+        <span class="section-label">{PUBLISHED_POLICY_LABELS[policy.slug]}</span>
+      ) : null}
+      <h2 class="st">{policy.title}</h2>
+      {policyBlocks(policy.body).map((block) => (
+        block.kind === 'hours' ? (
+          <OfficeHours />
+        ) : block.kind === 'discount' ? (
+          <DiscountDeadline />
+        ) : (
+          <p class="section-body" set:html={block.html} />
+        )
+      ))}
+    </div>
+  </section>
+))}
 
 <section class="sec-dark" id="questions">
   <div class="container">

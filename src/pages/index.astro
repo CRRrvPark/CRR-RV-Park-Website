@@ -7,6 +7,7 @@ export const prerender = true;
 import Base from '@layouts/Base.astro';
 import CheckAvailability from '@components/CheckAvailability.astro';
 import DiscountDeadline from '@components/DiscountDeadline.astro';
+import HomeBentoCard from '@components/HomeBentoCard.astro';
 import OfficeHours from '@components/OfficeHours.astro';
 import {
   absUrl,
@@ -90,9 +91,7 @@ const reviews = [
     <div class="container golf-home-inner">
       <div>
         <h2 class="st">Come for a round of golf</h2>
-        <p class="section-body">Walk to the first tee. RV park guests get discounted green fees. The course is independently managed.</p>
-        <p class="section-body">18 holes surrounding the RV park, along the edge of the canyon.</p>
-        <p class="section-body">Sites A1–A9 are right by the 10th hole, and several other sites are close to the course.</p>
+        <p class="section-body">Walk to the first tee.</p>
         <p class="section-body"><strong>Guest discounts:</strong> $10 off 18 holes · $5 off 9 holes, including for monthly guests.</p>
         <p class="rates-foot"><a href="/golf-stays">Golf stays at the RV park</a><span aria-hidden="true"> · </span><a href="/golf-course">About the golf course</a></p>
       </div>
@@ -108,7 +107,7 @@ const reviews = [
     <div class="container">
       <span class="section-label">Sites &amp; rates</span>
       <h2 class="st">RV or tent, hookups or dry camp — plan your stay</h2>
-      <p class="section-body">The RV park has 109 RV and tent sites. Nightly rates don't include tax, and there's a $6 fee for every reservation. Pull-through sites take RVs up to 65 feet. Good Sam members, military members and first responders, and Harvest Hosts members get 10% off nightly rates.</p>
+      <p class="section-body">109 RV and tent sites. Good Sam, military, first responders, and Harvest Hosts get 10% off nightly rates.</p>
       <DiscountDeadline />
       <div class="rate-cards">
         <article class="rate-card featured">
@@ -170,68 +169,58 @@ const reviews = [
       <span class="section-label">At the RV park</span>
       <h2 class="st">What's at the RV park</h2>
       <div class="bento">
-        <a class="bento-card" href="/trails">
-          <picture>
-            <source media="(max-width:768px)" srcset="/images/canyon_day-mobile.webp" type="image/webp" />
-            <source srcset="/images/canyon_day.webp" type="image/webp" />
-            <img src="/images/canyon_day.jpg" alt="Crooked River canyon below the rim near the RV park" width="1200" height="900" loading="lazy" />
-          </picture>
-          <div class="bento-copy">
-            <h3>Trails near the RV park</h3>
-            <p>There are walking trails near the RV park, including some along the Crooked River canyon. Smith Rock State Park has its own hiking trails and is about 15 minutes away by car.</p>
-          </div>
-        </a>
-        <a class="bento-card" href="/amenities">
-          <picture>
-            <source media="(max-width:768px)" srcset="/images/pool-mobile.webp" type="image/webp" />
-            <source srcset="/images/pool.webp" type="image/webp" />
-            <img src="/images/pool.jpg" alt="Seasonal swimming pool at Crooked River Ranch RV Park" width="1200" height="800" loading="lazy" />
-          </picture>
-          <div class="bento-copy">
-            <h3>Seasonal swimming pool</h3>
-            <p>Heated pool, usually May through September, included with your site.</p>
-          </div>
-        </a>
-        <a class="bento-card" href="/amenities">
-          <picture>
-            <source media="(max-width:768px)" srcset="/images/dog_welcome-mobile.webp" type="image/webp" />
-            <source srcset="/images/dog_welcome.webp" type="image/webp" />
-            <img src="/images/dog_welcome.jpg" alt="A dog visiting the Crooked River Ranch RV Park office" width="900" height="900" loading="lazy" />
-          </picture>
-          <div class="bento-copy">
-            <h3>Dog park &amp; pets</h3>
-            <p>Bring the dog. On-site dog run and paved paths for walks around the RV park.</p>
-          </div>
-        </a>
-        <a class="bento-card bento-text" href="/amenities">
-          <div class="bento-copy">
-            <h3>Bathhouse</h3>
-            <p>Hot showers, restrooms, and laundry. Open 24/7.</p>
-          </div>
-        </a>
-        <a class="bento-card bento-text" href="/amenities">
-          <div class="bento-copy">
-            <h3>Tennis &amp; pickleball</h3>
-            <p>Courts for both sports, with equipment available to rent.</p>
-          </div>
-        </a>
-        <a class="bento-card" href="/amenities">
-          <picture>
-            <source media="(max-width:768px)" srcset="/images/gazebo_fall-mobile.webp" type="image/webp" />
-            <source srcset="/images/gazebo_fall.webp" type="image/webp" />
-            <img src="/images/gazebo_fall.jpg" alt="Gazebo, lawn, and canyon backdrop at Crooked River Ranch RV Park" width="1200" height="900" loading="lazy" />
-          </picture>
-          <div class="bento-copy">
-            <h3>Gazebo</h3>
-            <p>$25 for 4 hours or $50 for 8 hours.</p>
-          </div>
-        </a>
-        <a class="bento-card bento-text bento-wide" href="/amenities">
-          <div class="bento-copy">
-            <h3>Camp store</h3>
-            <p>There's a small camp store in the RV park office lobby. We sell items there in person only, and we don't sell propane. The Crooked River Ranch Trading Post is a separate business about half a mile up the road.</p>
-          </div>
-        </a>
+        <HomeBentoCard
+          href="/trails"
+          title="Trails near the RV park"
+          body="Canyon walks nearby. Smith Rock is about 15 minutes away."
+          image="/images/canyon_day.jpg"
+          imageWebp="/images/canyon_day.webp"
+          imageMobile="/images/canyon_day-mobile.webp"
+          alt="Crooked River canyon below the rim near the RV park"
+        />
+        <HomeBentoCard
+          href="/amenities"
+          title="Seasonal swimming pool"
+          body="Heated pool, usually May through September, included with your site."
+          image="/images/pool.jpg"
+          imageWebp="/images/pool.webp"
+          imageMobile="/images/pool-mobile.webp"
+          alt="Seasonal swimming pool at Crooked River Ranch RV Park"
+        />
+        <HomeBentoCard
+          href="/amenities"
+          title="Dog park & pets"
+          body="Bring the dog. On-site dog run and paved paths for walks around the RV park."
+          image="/images/dog_welcome.jpg"
+          imageWebp="/images/dog_welcome.webp"
+          imageMobile="/images/dog_welcome-mobile.webp"
+          alt="A dog visiting the Crooked River Ranch RV Park office"
+        />
+        <HomeBentoCard
+          href="/amenities"
+          title="Bathhouse"
+          body="Hot showers, restrooms, and laundry. Open 24/7."
+        />
+        <HomeBentoCard
+          href="/amenities"
+          title="Tennis & pickleball"
+          body="Courts for both sports, with equipment available to rent."
+        />
+        <HomeBentoCard
+          href="/amenities"
+          title="Gazebo"
+          body="$25 for 4 hours or $50 for 8 hours."
+          image="/images/gazebo_fall.jpg"
+          imageWebp="/images/gazebo_fall.webp"
+          imageMobile="/images/gazebo_fall-mobile.webp"
+          alt="Gazebo, lawn, and canyon backdrop at Crooked River Ranch RV Park"
+        />
+        <HomeBentoCard
+          href="/amenities"
+          title="Camp store"
+          body="Small store in the office lobby. In person only. No propane."
+          wide
+        />
       </div>
       <p class="rates-foot"><a href="/trails">See nearby trails</a></p>
       <div class="home-cta-row">
@@ -305,7 +294,7 @@ const reviews = [
         <div>
           <span class="section-label">Google reviews</span>
           <h2 class="st">Reviews from guests</h2>
-          <p class="section-body">You can read more reviews of Crooked River Ranch RV Park on Google.</p>
+          <p class="section-body">More reviews are on Google.</p>
           <p class="section-body">A multi-generational family tradition. First time here? Make yourself at home.</p>
         </div>
         <div class="rev-overall">
@@ -333,7 +322,7 @@ const reviews = [
       <div>
         <span class="section-label">Reservations</span>
         <h2 class="st">Ready to book?</h2>
-        <p class="section-body">Book a site at Crooked River Ranch RV Park on Firefly, or call the office.</p>
+        <p class="section-body">Book on Firefly, or call the office.</p>
         <ul class="book-details">
           <li><strong>Address:</strong> 14875 Hays Rd, Terrebonne, OR 97760</li>
           <li><strong>Phone:</strong> 541-923-1441</li>
@@ -341,7 +330,7 @@ const reviews = [
             <strong>Office hours:</strong>
             <OfficeHours heading={false} />
           </li>
-          <li><strong>After-hours arrival:</strong> Self check-in by QR code at the office, or take an envelope from beside the office door. Drop-ins welcome 24/7, subject to availability. <a href="/faq#after-hours-arrival">After-hours details</a></li>
+          <li><strong>After-hours arrival:</strong> QR code at the office, or an envelope by the door. Drop-ins welcome 24/7. <a href="/faq#after-hours-arrival">After-hours details</a></li>
           <li><strong>Check-in / check-out:</strong> 2 PM / noon</li>
           <li><strong>RV park:</strong> Open 365 days a year</li>
         </ul>
@@ -360,7 +349,7 @@ const reviews = [
       <div>
         <span class="section-label">Guest App</span>
         <h2 class="st">Guest app</h2>
-        <p class="section-body">Once you’re booked, open the Guest App for directions, a local guide, and office requests. It runs in the browser and can be added to your home screen.</p>
+        <p class="section-body">Directions, a local guide, and office requests after you book.</p>
         <a class="btn-p" href="/guest">Open the Guest App</a>
       </div>
       <ul class="guest-points">

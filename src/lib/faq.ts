@@ -22,7 +22,7 @@ const HOURS_HTML = `<p><strong>Office hours</strong></p><ul><li>Busy season (May
 const HOURS_TEXT =
   'Office hours. Busy season (May 1 – Oct 1): Mon–Fri 9 AM–4 PM, Sat 9 AM–3 PM. Fall & winter: Mon–Fri 9 AM–3 PM, closed weekends.';
 
-const DISCOUNT_HTML = `<aside class="discount-deadline"><p><strong>Discount deadline:</strong> Call, text, email, or come by before <strong>11 AM the day after arrival</strong> for Good Sam, military/first responder, and Harvest Hosts discounts. <strong>Saturday arrivals:</strong> before <strong>11 AM Monday</strong> in fall and winter; in busy season, Monday applies only if you arrive after the office closes on Saturday (3 PM). Discounts can't be applied after payment is processed.</p></aside>`;
+const DISCOUNT_HTML = `<aside class="discount-deadline"><h3 class="discount-deadline-title">Things to know</h3><ul><li><strong>Discount deadline:</strong> Call, text, email, or come by before <strong>11 AM the day after arrival</strong> for Good Sam, military/first responder, and Harvest Hosts discounts.</li><li><strong>Saturday arrivals:</strong> before <strong>11 AM Monday</strong> in fall and winter. In busy season, Monday applies only if you arrive after the office closes on Saturday (3 PM).</li><li>Discounts can't be applied after payment is processed.</li></ul></aside>`;
 const DISCOUNT_TEXT =
   "Discount deadline: Call, text, email, or come by before 11 AM the day after arrival for Good Sam, military/first responder, and Harvest Hosts discounts. Saturday arrivals: before 11 AM Monday in fall and winter; in busy season, Monday applies only if you arrive after the office closes on Saturday (3 PM). Discounts can't be applied after payment is processed.";
 

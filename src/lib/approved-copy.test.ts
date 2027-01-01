@@ -16,6 +16,14 @@ describe('approved January 2027 website copy', () => {
     assert.match(home, /A Great Place to Hang Your Hat/);
     assert.match(home, /Crooked River Ranch RV Park · Terrebonne, Oregon/);
     assert.match(home, /Come for a round of golf/);
+    assert.match(home, /Walk to the first tee\./);
+    assert.match(home, /Guest discounts:<\/strong> \$10 off 18 holes · \$5 off 9 holes, including for monthly guests\./);
+    assert.equal(home.includes('The course is independently managed'), false);
+    assert.equal(home.includes("Nightly rates don't include tax"), false);
+    assert.equal(home.includes('Pull-through sites take RVs up to 65 feet'), false);
+    assert.match(read('src/components/DiscountDeadline.astro'), /Things to know/);
+    assert.match(read('src/components/HomeBentoCard.astro'), /image\?: string/);
+    assert.match(read('src/components/CampStore.astro'), /data-image-slot="camp-store"/);
     assert.match(home, /A multi-generational family tradition. First time here\? Make yourself at home./);
     assert.match(home, /href="\/faq"/);
     assert.equal(home.includes('ParkFaq'), false);

@@ -2,14 +2,37 @@
 /**
  * Code-owned camp store block for /amenities#camp-store.
  * Full store copy lives here so the amenities grid card can stay short.
+ * The image slot stays empty until the store photo is ready.
  */
 import { CAMP_STORE_CARD_NOTE, CAMP_STORE_FULL_DESC } from '@lib/public-copy-fixes';
+
+interface Props {
+  image?: string;
+  imageMobile?: string;
+  imageWebp?: string;
+  alt?: string;
+}
+
+const { image, imageMobile, imageWebp, alt = 'Camp store in the Crooked River Ranch RV Park office' } = Astro.props;
 ---
 <section id="camp-store" class="amenity-feature amenity-feature-store">
   <div class="container">
-    <span class="section-label">Camp store</span>
-    <h2 class="st">Camp Store in the <em>Office.</em></h2>
-    <p class="section-body amenity-feature-copy">{CAMP_STORE_FULL_DESC}</p>
-    <p class="section-body amenity-feature-note">{CAMP_STORE_CARD_NOTE}</p>
+    <div class="sl amenity-feature-split">
+      <div>
+        <span class="section-label">Camp store</span>
+        <h2 class="st">Camp Store in the <em>Office.</em></h2>
+        <p class="section-body amenity-feature-copy">{CAMP_STORE_FULL_DESC}</p>
+        <p class="section-body amenity-feature-note">{CAMP_STORE_CARD_NOTE}</p>
+      </div>
+      <div class="sv amenity-image-slot" data-image-slot="camp-store">
+        {image ? (
+          <picture>
+            {imageMobile && <source media="(max-width:768px)" srcset={imageMobile} type="image/webp" />}
+            {imageWebp && <source srcset={imageWebp} type="image/webp" />}
+            <img src={image} alt={alt} width="1400" height="1050" loading="lazy" />
+          </picture>
+        ) : null}
+      </div>
+    </div>
   </div>
 </section>

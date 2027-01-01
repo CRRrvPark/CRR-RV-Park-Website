@@ -16,8 +16,11 @@ describe('approved January 2027 website copy', () => {
     assert.match(home, /A Great Place to Hang Your <span class="hat-word">Ha<span class="hat-t">t<img src="\/images\/hat-on-t\.svg" alt="" aria-hidden="true" width="120" height="66"><\/span><\/span><\/h1>/);
     assert.equal(home.includes('hero-facts'), false);
     assert.equal(home.includes('18-hole golf course surrounding the RV park'), false);
-    assert.match(read('public/styles/global.css'), /\.hat-t\{position:relative;display:inline-block;\}/);
+    assert.match(read('public/styles/global.css'), /\.hat-t\{position:relative;display:inline-block;overflow:visible;\}/);
     assert.match(read('public/styles/global.css'), /\.hat-t img\{position:absolute;width:\.6em;height:auto;max-width:none;left:-.14em;top:\.07em;/);
+    assert.match(read('public/styles/global.css'), /\.home-hero\.page-hero,\n\.home-hero\.page-hero\.full\{overflow:visible;\}/);
+    assert.match(read('public/styles/global.css'), /\.hat-word\{white-space:nowrap;overflow:visible;\}/);
+    assert.match(read('public/styles/global.css'), /\.home-hero h1\.hero-hl\{[^}]*overflow:visible;\}/);
     assert.equal(read('public/styles/global.css').includes('.hero-facts'), false);
     assert.equal(read('public/styles/global.css').includes('.hat-slot'), false);
     assert.match(read('public/images/hat-on-t.svg'), /viewBox="0 0 120 66"/);

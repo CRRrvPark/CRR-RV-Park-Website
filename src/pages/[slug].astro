@@ -11,7 +11,6 @@
 
 import Base from '@layouts/Base.astro';
 import PageRenderer from '@components/PageRenderer.astro';
-import ParkFaq from '@components/ParkFaq.astro';
 import LocalBase from '@components/LocalBase.astro';
 import { serverClient } from '@lib/supabase';
 import {
@@ -24,14 +23,13 @@ import {
   nightlyRateOffers,
   RETIRED_PUBLIC_SLUGS,
 } from '@lib/site';
-import { faqPageSchema } from '@lib/faq';
 import { fixPublicCopy } from '@lib/public-copy-fixes';
 import { pageSeo } from '@lib/seo-copy';
 
 export const prerender = true;
 
 export async function getStaticPaths() {
-  const slugs = new Set<string>(MARKETING_SLUGS);
+  const slugs = new Set<string>(MARKETING_SLUGS.filter((slug) => !isFileRoutedSlug(slug)));
   const hasUrl = Boolean(
     import.meta.env.PUBLIC_SUPABASE_URL ??
       (typeof process !== 'undefined' ? process.env.PUBLIC_SUPABASE_URL : undefined),
@@ -124,9 +122,6 @@ if (page.slug in PAGE_SCHEMA_IMAGE && !schemas.some((schema) => schemaTypes(sche
     }),
   );
 }
-if (page.slug === 'book-now') {
-  schemas.push(faqPageSchema(canonical));
-}
 if (!schemas.some((schema) => schema['@type'] === 'BreadcrumbList')) {
   schemas.push(
     breadcrumbList([
@@ -151,15 +146,5 @@ const strongerDescription = fixPublicCopy(seo?.description ?? page.meta_descript
       <p>This page has no content yet.</p>
     </section>
   </PageRenderer>
-  {page.slug === 'book-now' && <ParkFaq />}
-  {page.slug === 'golf-stays' && (
-    <section style="padding:4.5rem 3rem;">
-      <div class="container" style="max-width:820px;">
-        <span class="section-label">Golf trip planning</span>
-        <h2 class="st">Plan the golf days from <em>your site.</em></h2>
-        <p class="section-body">Most sites are a short walk to the first tee, and park guests get $10 off 18 holes and $5 off 9 holes. If you are bringing a group, <a href="/group-sites">group sites</a> can keep everyone close together. Staying for the winter? Monthly guests can golf when the course is open — see <a href="/extended-stays">monthly stays</a> for the current winter rates.</p>
-      </div>
-    </section>
-  )}
   {page.slug === 'area-guide' && <LocalBase />}
 </Base>

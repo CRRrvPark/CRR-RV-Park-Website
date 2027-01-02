@@ -136,8 +136,97 @@ export function fixPublicCopy(input: string): string {
   s = rewriteBrandDefenseTieIns(s);
   s = rewriteRetiredTradingPostAmenityCopy(s);
   s = rewriteGroupSitesGazeboCopy(s);
+  s = rewriteGolfDistanceCopy(s);
+  s = rewriteSharedCourtCopy(s);
   s = stripInternalHtmlHref(s);
   return s;
+}
+
+/** Tennis and pickleball share one lined court. */
+function rewriteSharedCourtCopy(input: string): string {
+  let s = input;
+  s = s.replaceAll(
+    'Court space for both sports. Equipment rental available. Leagues and casual play throughout the year.',
+    'One court lined for both, with equipment to rent.',
+  );
+  s = s.replaceAll('Courts for both sports, with equipment available to rent.', 'One court lined for both, with equipment to rent.');
+  s = s.replaceAll('Tennis & Pickleball Courts', 'Tennis & Pickleball Court');
+  s = s.replaceAll('Tennis and pickleball courts', 'One tennis and pickleball court');
+  s = s.replaceAll('tennis and pickleball courts', 'one tennis and pickleball court');
+  s = s.replaceAll('Play tennis or pickleball at the park courts', 'Play tennis or pickleball on one park court');
+  s = s.replaceAll('On-site courts available to guests.', 'One court, lined for tennis and pickleball, is available to guests.');
+  s = s.replaceAll(
+    'Beyond the pool, the courts are busy most evenings. Tennis, pickleball, basketball, volleyball—all available.',
+    'Beyond the pool, evenings stay busy. One court is lined for tennis and pickleball. Basketball and volleyball are available too.',
+  );
+  return s;
+}
+
+const AMENITIES_GOLF_BODY_OLD =
+  `<p>The course sits within walking distance of every site—about 200 feet from some. It's routed through junipers and sage with views down into the Crooked River Gorge. Eighteen holes designed for challenge and beauty, not to punish.</p><p>Park guests get $10 off 18 holes and $5 off 9 holes on green fees. The pro shop handles reservations and cart rentals, and the practice green is available for warming up before your round. Visit <a href="https://www.crookedriverranchgc.com" target="_blank" rel="noopener noreferrer">crookedriverranchgc.com</a> for current rates and tee times.</p><p>In the off-season, you might have the course to yourself. Summer and weekends get busier, but nothing like a resort course. It's the kind of golf experience where you remember every hole.</p>`;
+
+const AMENITIES_GOLF_BODY_NEW =
+  `<p>The course is a short walk from every site. It runs through junipers and sage, with views into the Crooked River Gorge.</p><p>Park guests get $10 off 18 holes and $5 off 9 holes. The pro shop handles tee times and cart rentals.</p><p>Current rates and tee times: <a href="https://www.crookedriverranchgc.com" target="_blank" rel="noopener noreferrer">crookedriverranchgc.com</a>.</p>`;
+
+function rewriteGolfDistanceCopy(input: string): string {
+  let s = input;
+  s = s.replaceAll(AMENITIES_GOLF_BODY_OLD, AMENITIES_GOLF_BODY_NEW);
+  s = s.replaceAll(
+    'The course sits within walking distance of every site—a short walk from some sites.',
+    'The course is a short walk from every site.',
+  );
+  s = s.replaceAll('18 holes on the <em>canyon rim.</em>', '18 holes, a short walk from your site.');
+  s = s.replaceAll('Book your canyon rim golf stay.', 'Book your stay.');
+  s = s.replaceAll(
+    '200 feet from your RV site to the <em>first tee.</em>',
+    'A short walk from your RV to the <em>first tee.</em>',
+  );
+  s = s.replaceAll('200 feet from your RV site to the first tee.', 'A short walk from your RV to the first tee.');
+  s = s.replaceAll('a short walk from your RV site to the', 'A short walk from your RV to the');
+  s = s.replaceAll('Tee off 200 feet from your rig', 'Tee off a short walk from your rig');
+  s = s.replaceAll('about 200 feet from some', 'a short walk from some sites');
+  s = s.replaceAll("you're 200 feet above the gorge", "you're above the gorge");
+  s = s.replaceAll('200 feet above the gorge', 'above the gorge');
+  // Trail stats use "200 ft gain". That is elevation, not the golf-distance claim.
+  s = s.replace(/\b200\s*ft gain\b/gi, '200-foot gain');
+  s = s.replace(/\b200\s*feet\b/gi, 'a short walk');
+  s = s.replace(/\b200\s*ft\b/gi, 'a short walk');
+  return s;
+}
+
+function rewriteGolfHeadingFields(record: Record<string, unknown>): Record<string, unknown> {
+  const headline = typeof record.headline === 'string' ? record.headline : '';
+  const italic = typeof record.headlineItalic === 'string' ? record.headlineItalic : '';
+  if (headline === '18 holes on the' && /^canyon rim\.?$/i.test(italic)) {
+    return { ...record, headline: '18 holes, a short walk from your site.', headlineItalic: '' };
+  }
+  if (
+    /^(?:200 feet|a short walk) from your RV(?: site)? to the$/i.test(headline) &&
+    /^first tee\.?$/i.test(italic)
+  ) {
+    return {
+      ...record,
+      headline: 'A short walk from your RV to the',
+      headlineItalic: 'first tee.',
+    };
+  }
+  // V4 pages lift the same heading into an EditableHeading atom.
+  const text = typeof record.text === 'string' ? record.text : '';
+  const inlineItalic = typeof record.inlineItalic === 'string' ? record.inlineItalic : '';
+  if (text === '18 holes on the' && /^canyon rim\.?$/i.test(inlineItalic)) {
+    return { ...record, text: '18 holes, a short walk from your site.', inlineItalic: '' };
+  }
+  if (
+    /^(?:200 feet|a short walk) from your RV(?: site)? to the$/i.test(text) &&
+    /^first tee\.?$/i.test(inlineItalic)
+  ) {
+    return {
+      ...record,
+      text: 'A short walk from your RV to the',
+      inlineItalic: 'first tee.',
+    };
+  }
+  return record;
 }
 
 function rewriteBrandDefenseTieIns(input: string): string {
@@ -392,6 +481,19 @@ function preserveCopyCase(original: string, replacement: string): string {
 
 function rewriteRetiredSaltwaterPoolCopy(input: string): string {
   let s = input;
+  // Keep denials such as "It's not a saltwater pool." The FAQ answer uses
+  // that sentence, and rewriting it would claim the opposite of the page.
+  const held: string[] = [];
+  s = s.replace(
+    new RegExp(
+      String.raw`\b(?:not|isn't|is not)\s+(?:a\s+)?(?:seasonal\s+)?${SALTWATER}(?:\s+swimming)?\s+pool\b`,
+      'gi',
+    ),
+    (match) => {
+      held.push(match);
+      return `\u0000SALT${held.length - 1}\u0000`;
+    },
+  );
   s = s.replace(new RegExp(String.raw`\bseasonal\s+${SALTWATER}\s+swimming\s+pool\b`, 'gi'), (match) =>
     preserveCopyCase(match, 'seasonal swimming pool'),
   );
@@ -413,6 +515,7 @@ function rewriteRetiredSaltwaterPoolCopy(input: string): string {
   s = s.replace(/\bswimming\s+swimming\s+pool\b/gi, (match) =>
     preserveCopyCase(match, 'swimming pool'),
   );
+  s = s.replace(/\u0000SALT(\d+)\u0000/g, (_, index) => held[Number(index)] ?? '');
   return s;
 }
 
@@ -437,7 +540,7 @@ export function fixPublicCopyDeep<T>(value: T, key?: string): T {
     if (typeof out.desc === 'string' || typeof out.icon === 'string' || typeof out.note === 'string') {
       return rewriteAmenityCardObject(out) as T;
     }
-    return out as T;
+    return rewriteGolfHeadingFields(out) as T;
   }
   return value;
 }

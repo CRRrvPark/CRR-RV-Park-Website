@@ -301,4 +301,23 @@ describe('guest portal review integrity and address', () => {
     assert.match(book, /target="_blank"/);
     assert.match(book, /rel="noopener noreferrer"/);
   });
+
+  it('puts Read and sign park rules on the reservation card and not again in Stay essentials', () => {
+    const home = read('src/components/react/guest/HomeTab.tsx');
+    const reservation = home.slice(home.indexOf('Reservation &amp; stay'), home.indexOf('Quick actions'));
+    const essentials = home.slice(home.indexOf('Stay essentials'));
+    assert.match(reservation, /Read &amp; sign park rules/);
+    assert.match(reservation, /href="\/guest#policies"/);
+    assert.match(reservation, /data-cta="guest_home_read_sign_rules"/);
+    assert.match(reservation, /onTab\('policies'\)/);
+    assert.equal(reservation.includes('IconExternal'), true);
+    const rulesButton = reservation.slice(reservation.indexOf('guest_home_read_sign_rules'));
+    assert.equal(rulesButton.includes('IconExternal'), false);
+    assert.equal(essentials.includes('Read and sign park rules'), false);
+    assert.match(essentials, /Office hours &amp; check-in/);
+    assert.match(essentials, /Full park rules page/);
+    assert.match(essentials, /Call the office/);
+    assert.match(read('public/styles/guest.css'), /\.gp-card > \.gp-btn\{width:100%;\}/);
+    assert.match(read('src/layouts/GuestBase.astro'), /const CSS_VERSION = 11/);
+  });
 });

@@ -169,6 +169,7 @@ html.gp-standalone .gp-install-btn{display:none;}
 }
 @keyframes gp-spin{to{transform:rotate(360deg);}}
 .gp-btn-row{display:flex;gap:.6rem;}
+.gp-card > .gp-btn{width:100%;}
 .gp-card > .gp-btn + .gp-btn{margin-top:.55rem;}
 @media(max-width:420px){
   .gp-btn-row{flex-direction:column;}

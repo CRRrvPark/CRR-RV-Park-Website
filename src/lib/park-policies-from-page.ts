@@ -70,7 +70,7 @@ function firstMatch(source: string, pattern: RegExp): string {
 }
 
 function isClarificationHeading(title: string): boolean {
-  return /^call the office for clarification\.?$/i.test(title);
+  return /^call the office for clarification\.?$/i.test(title) || /^questions\.?$/i.test(title);
 }
 
 export function parseParkPoliciesPage(source: string): ParsedParkPoliciesPage {

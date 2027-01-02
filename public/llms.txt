@@ -4,7 +4,7 @@
 
 Website: https://crookedriverranchrv.com/
 Reservations (Firefly): https://app.fireflyreservations.com/reserve/property/CROOKEDRIVERRANCHRVPARK
-Phone: 541-923-1441 (office Monday–Friday, 9:00 AM – 3:00 PM; RV park open every day)
+Phone: 541-923-1441. Busy season (May 1 – Oct 1): Mon–Fri 9 AM–4 PM, Sat 9 AM–3 PM. Fall & winter: Mon–Fri 9 AM–3 PM, closed weekends. RV park open every day.
 Address: 14875 Hays Rd, Terrebonne, OR 97760
 Facebook: https://www.facebook.com/crr.rvpark
 Instagram: https://www.instagram.com/crookedriverranch/
@@ -24,6 +24,7 @@ This is the RV park, operated in the Crooked River Ranch community. The HOA comm
 - [Area guide](https://crookedriverranchrv.com/area-guide): Smith Rock, Redmond, Bend, Sisters, trails, and nearby activities. Notes on using the RV park as a base: Smith Rock State Park is about 15 minutes away and has no RV camping or hookups (walk-in tent camping only at the Bivy); Redmond is about 15 minutes for groceries, events, and Roberts Field; Bend is about 25 minutes and Sisters about 30 minutes.
 - [Trails](https://crookedriverranchrv.com/trails), [Things to do](https://crookedriverranchrv.com/things-to-do), [Dining](https://crookedriverranchrv.com/dining), [Events](https://crookedriverranchrv.com/events)
 - [Park policies](https://crookedriverranchrv.com/park-policies): Check-in, fires, pets, quiet hours, dump station, deposits.
+- [FAQ](https://crookedriverranchrv.com/faq): Booking, rates, check-in, pets, hookups, and amenities.
 - [Privacy](https://crookedriverranchrv.com/privacy) and [Terms](https://crookedriverranchrv.com/terms)
 
 ## Facts already published on the site (do not invent others)
@@ -36,7 +37,7 @@ This is the RV park, operated in the Crooked River Ranch community. The HOA comm
 - EV charging $15/night at 30/50 amp pedestals (guest brings adapter). Complimentary Wi-Fi for registered guests.
 - Camp store is in the RV park office lobby. It sells basics such as ice, ice cream, sewer hose connectors, toilet treatment, and jack pads, plus park souvenirs. Sold in person during office hours; store orders are not taken online. The RV park does not sell propane.
 - The Crooked River Ranch Trading Post is a separate community business about half a mile up the road. It is not part of the RV park. Guests who need propane, groceries, or a deli can go there.
-- Gazebo rental: 4 hours $25, or 8 hours $50. A site reservation is not required, and you do not need to be staying at the RV park. Call the RV park office at 541-923-1441 (Monday–Friday, 9:00 AM – 3:00 PM). See /amenities#gazebo.
+- Gazebo rental: 4 hours $25, or 8 hours $50. A site reservation is not required, and you do not need to be staying at the RV park. Call the RV park office at 541-923-1441 during office hours. Busy season (May 1 – Oct 1): Mon–Fri 9 AM–4 PM, Sat 9 AM–3 PM. Fall & winter: Mon–Fri 9 AM–3 PM, closed weekends. See /amenities#gazebo.
 - Smith Rock State Park does not permit RV camping; Crooked River Ranch RV Park is a full-hookup base about 15 minutes away.
 - Park guests receive discounted green fees at the adjacent course; golf operations are independent of the RV park office.
 - 109 RV sites across four loops.
@@ -48,4 +49,4 @@ This is the RV park, operated in the Crooked River Ranch community. The HOA comm
 
 ## Optional
 
-- [Park FAQ on the home page](https://crookedriverranchrv.com/#faq)
+- [FAQ](https://crookedriverranchrv.com/faq)

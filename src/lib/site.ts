@@ -64,12 +64,12 @@ export const PARK_SAME_AS = [
 ];
 
 export const CAMPGROUND_DESCRIPTION =
-  '109-site RV park on the canyon rim of the Crooked River Gorge in Central Oregon. Full hookups, pull-throughs to 65 feet, adjacent golf course, local dining nearby. 15 minutes from Smith Rock State Park. Open year-round.';
+  'RV park in Terrebonne, Oregon, open year-round, with 109 RV and tent sites. Full hookups, pull-throughs for RVs up to 65 feet, and an 18-hole golf course next door. About 15 minutes by car from Smith Rock State Park.';
 
-/** ~150–160 character guest meta descriptions (value prop + CTA, no truncation). */
-export const HOME_TITLE = 'Crooked River Ranch RV Park | Terrebonne, Oregon';
+export const HOME_TITLE =
+  'Crooked River Ranch RV Park | Terrebonne, Oregon — A Great Place to Hang Your Hat';
 export const HOME_META_DESCRIPTION =
-  'Official site of Crooked River Ranch RV Park in Terrebonne, Oregon — 15 minutes from Smith Rock. Full hookups, golf next door, monthly stays. Book direct.';
+  'An old-fashioned RV park where guests feel like family. Full hookups from $62, golf next door, and Smith Rock State Park about 15 minutes away.';
 export const AREA_GUIDE_META_DESCRIPTION =
   'Explore Smith Rock, Bend, Sisters, hiking, fishing, golf, and skiing from Crooked River Ranch RV Park, your canyon-rim basecamp in Terrebonne, Oregon.';
 export const SITE_ALTERNATE_NAMES = [
@@ -400,9 +400,7 @@ export function enhanceSchemas(
         }
         enhanced.image = absoluteImageUrl(enhanced.image);
         enhanced.numberOfRooms = SITE_COUNT;
-        if (typeof enhanced.description !== 'string' || !enhanced.description.trim()) {
-          enhanced.description = CAMPGROUND_DESCRIPTION;
-        }
+        enhanced.description = CAMPGROUND_DESCRIPTION;
         enhanced.amenityFeature = ensureGazeboAmenityFeature(enhanced.amenityFeature);
         enhanced.priceRange = enhanced.priceRange || '$36-$62/night';
         if (!enhanced.makesOffer) enhanced.makesOffer = nightlyRateOffers();

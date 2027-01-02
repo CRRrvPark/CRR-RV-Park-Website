@@ -19,7 +19,8 @@ export const prerender = true;
 import Base from '@layouts/Base.astro';
 import { EXTENDED_STAYS } from '@lib/availability';
 import { EXTENDED_STAY_FAQ, extendedStayFaqSchema } from '@lib/extended-stays-faq';
-import { absUrl, postalAddress } from '@lib/site';
+import { absUrl, CAMPGROUND_DESCRIPTION, postalAddress } from '@lib/site';
+import OfficeHours from '@components/OfficeHours.astro';
 
 const ES = EXTENDED_STAYS;
 
@@ -44,6 +45,7 @@ const schemas = [
     '@type': ['Campground', 'LodgingBusiness', 'RVPark'],
     '@id': 'https://crookedriverranchrv.com/#campground',
     name: 'Crooked River Ranch RV Park',
+    description: CAMPGROUND_DESCRIPTION,
     url: canonical,
     image: absUrl('/images/winter_sunset.jpg'),
     telephone: '+1-541-923-1441',
@@ -346,7 +348,8 @@ const schemas = [
 
         <button class="btn-sub" type="submit" id="monthly-submit">Submit Application</button>
         <p class="form-status" id="monthly-form-status" role="status" aria-live="polite" hidden></p>
-        <p class="form-disc">We'll respond within 1–2 business days. For faster response, call <a href="tel:5419231441">541-923-1441</a> (M–F, 9 AM – 3 PM).</p>
+        <p class="form-disc">We'll respond within 1–2 business days. For faster response, call <a href="tel:5419231441">541-923-1441</a> during office hours.</p>
+        <OfficeHours />
       </form>
     </div>
   </section>
@@ -373,7 +376,7 @@ const schemas = [
       </div>
     </div>
   </section>
-  <section style="padding:5rem 3rem;background:var(--deep);text-align:center"><div class="container" style="max-width:720px;"><h2 class="st" style="color:#fff;">{ctaHeadline}</h2><div class="section-body" style="max-width:none;margin:0 auto;color:rgba(255,255,255,.7);"><p>{ctaBody}</p></div><div class="hero-ctas" style="justify-content:center;margin-top:2rem;"><a class="btn-p" href="#monthly-form">Apply Now</a><a class="btn-g" href="tel:5419231441">Call the Office</a></div><p class="section-body" style="max-width:none;margin:1.25rem auto 0;color:rgba(255,255,255,.7);">Office hours are Monday–Friday, 9 AM–3 PM.</p></div></section>
+  <section style="padding:5rem 3rem;background:var(--deep);text-align:center"><div class="container" style="max-width:720px;"><h2 class="st" style="color:#fff;">{ctaHeadline}</h2><div class="section-body" style="max-width:none;margin:0 auto;color:rgba(255,255,255,.7);"><p>{ctaBody}</p></div><div class="hero-ctas" style="justify-content:center;margin-top:2rem;"><a class="btn-p" href="#monthly-form">Apply Now</a><a class="btn-g" href="tel:5419231441">Call the Office</a></div><div class="section-body" style="max-width:none;margin:1.25rem auto 0;color:rgba(255,255,255,.7);"><p><strong>Office hours</strong></p><OfficeHours heading={false} /></div></div></section>
   <script is:inline>
     /* Netlify Forms submit for the monthly application.
        The form POSTs to /__forms.html (the static stub Netlify scans at build
@@ -431,7 +434,7 @@ const schemas = [
           .catch(function () {
             if (btn) { btn.disabled = false; btn.textContent = original; }
             show(
-              "We couldn't send your application just now. Please call 541-923-1441 (M–F, 9 AM – 3 PM) and we'll take it over the phone — nothing you typed was lost.",
+              "We couldn't send your application just now. Please call 541-923-1441 during office hours and we'll take it over the phone — nothing you typed was lost.",
               false
             );
           });

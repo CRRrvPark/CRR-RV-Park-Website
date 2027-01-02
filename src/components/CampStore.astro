@@ -4,12 +4,48 @@
  * Full store copy lives here so the amenities grid card can stay short.
  */
 import { CAMP_STORE_CARD_NOTE, CAMP_STORE_FULL_DESC } from '@lib/public-copy-fixes';
+
+interface Props {
+  image?: string;
+  imageMobile?: string;
+  imageWebp?: string;
+  alt?: string;
+}
+
+const {
+  image = '/images/camp-store-amenities-1600.webp',
+  imageMobile = '/images/camp-store-amenities-800.webp',
+  imageWebp = '/images/camp-store-amenities-1600.webp',
+  alt = 'Tie-dye shirts, hoodies, and a hat hanging for sale beside a sticker display in the wood-paneled RV park office.',
+} = Astro.props;
 ---
 <section id="camp-store" class="amenity-feature amenity-feature-store">
   <div class="container">
-    <span class="section-label">Camp store</span>
-    <h2 class="st">Camp Store in the <em>Office.</em></h2>
-    <p class="section-body amenity-feature-copy">{CAMP_STORE_FULL_DESC}</p>
-    <p class="section-body amenity-feature-note">{CAMP_STORE_CARD_NOTE}</p>
+    <div class="sl amenity-feature-split">
+      <div>
+        <span class="section-label">Camp store</span>
+        <h2 class="st">Camp Store in the <em>Office.</em></h2>
+        <p class="section-body amenity-feature-copy">{CAMP_STORE_FULL_DESC}</p>
+        <p class="section-body amenity-feature-note">{CAMP_STORE_CARD_NOTE}</p>
+      </div>
+      <div class="sv amenity-image-slot" data-image-slot="camp-store">
+        {image ? (
+          <picture>
+            {imageMobile && <source media="(max-width:768px)" srcset={`${imageMobile} 800w`} type="image/webp" />}
+            {imageWebp && <source srcset={`${imageWebp} 1600w`} type="image/webp" />}
+            <img
+              src={image}
+              srcset={`${imageMobile} 800w, ${imageWebp} 1600w`}
+              sizes="(max-width: 900px) 100vw, 50vw"
+              alt={alt}
+              width="1600"
+              height="1200"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        ) : null}
+      </div>
+    </div>
   </div>
 </section>

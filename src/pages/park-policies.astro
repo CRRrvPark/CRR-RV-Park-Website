@@ -2,13 +2,16 @@
 /**
  * /park-policies — public rules page.
  *
- * Server-rendered from park_policies so an Admin → Park policies edit updates
- * this page and the Guest Portal signature flow together. If the table is
- * missing or still holds PLACEHOLDER rows, the page falls back to the
- * published wording parsed from src/content/park-policies-page-source.astro.
+ * Server-rendered from park_policies so an Admin edit updates this page
+ * and the Guest Portal signature flow together. The approved layout stays:
+ * contents nav, office hours, and Things to know. If the table is missing
+ * or still holds PLACEHOLDER rows, the page falls back to the published
+ * wording parsed from src/content/park-policies-page-source.astro.
  */
 export const prerender = false;
 import Base from '@layouts/Base.astro';
+import DiscountDeadline from '@components/DiscountDeadline.astro';
+import OfficeHours from '@components/OfficeHours.astro';
 import { applyPublicCache } from '@lib/site';
 import { sortActivePolicies, type ParkPolicy } from '@lib/park-policies';
 import { loadParkPolicies } from '@lib/park-policies-server';
@@ -16,6 +19,7 @@ import {
   PUBLISHED_PARK_POLICIES,
   PUBLISHED_POLICY_LABELS,
 } from '@lib/park-policies-published';
+import { policyBlocks, policySectionId } from '@lib/park-policies-public';
 
 const title = "Park Rules & Policies | Crooked River Ranch RV Park";
 const description = "Rules and regulations for Crooked River Ranch RV Park. Check-in/out times, fire policy, quiet hours, pet rules, cancellation policy, and dump station info.";
@@ -96,10 +100,6 @@ function isPlaceholderPolicy(policy: { title: string; body: string }): boolean {
   return /placeholder/i.test(policy.title) || /placeholder/i.test(policy.body);
 }
 
-function paragraphs(body: string): string[] {
-  return body.split(/\n\n+/).map((part) => part.trim()).filter(Boolean);
-}
-
 const loaded = await loadParkPolicies({ activeOnly: true });
 const dbPolicies = loaded.ok ? sortActivePolicies(loaded.policies) : [];
 const usePublishedFallback =
@@ -120,32 +120,64 @@ const policies: Array<Pick<ParkPolicy, 'slug' | 'title' | 'body'>> = usePublishe
   <div class="hero-overlay"></div>
   <div class="hero-content">
     <div class="hero-eyebrow">Park Policies</div>
-    <h1 class="hero-hl">Rules &amp; <em>regulations.</em></h1>
-    <p class="hero-sub">Everything you need to know for a safe, respectful stay on the canyon rim.</p>
+    <h1 class="hero-hl">Crooked River Ranch RV Park rules</h1>
+    <p class="hero-sub">Welcome, whether it's your first stay or your 30th year. Please read the rules before your stay.</p>
   </div>
 </section>
 
 <div class="breadcrumbs"><a href="/">Home</a><span>›</span> Park Policies</div>
 
+<nav class="policy-contents" aria-label="Rules contents">
+  <div class="container">
+    <p class="section-label">Contents</p>
+    <ol>
+      <li><a href="#arrival-and-departure">Arrival and departure</a></li>
+      <li><a href="#safety-liability">Safety &amp; liability</a></li>
+      <li><a href="#fire-rules">Fire rules</a></li>
+      <li><a href="#dump-station-and-trash">Dump station and trash</a></li>
+      <li><a href="#deposits-and-cancellations">Deposits and cancellations</a></li>
+      <li><a href="#reservation-changes">Reservation changes</a></li>
+      <li><a href="#quiet-hours">Quiet hours</a></li>
+      <li><a href="#parking">Parking</a></li>
+      <li><a href="#tent-sites">Tent sites</a></li>
+      <li><a href="#bathhouse">Bathhouse</a></li>
+      <li><a href="#pets">Pets</a></li>
+      <li><a href="#rented-rvs">Rented RVs</a></li>
+      <li><a href="#enforcing-the-rules">Enforcing the rules</a></li>
+      <li><a href="#questions">Questions</a></li>
+    </ol>
+  </div>
+</nav>
+
 {policies.map((policy) => (
-  <section>
+  <section id={policySectionId(policy.slug)}>
     <div class="container">
       {PUBLISHED_POLICY_LABELS[policy.slug] ? (
         <span class="section-label">{PUBLISHED_POLICY_LABELS[policy.slug]}</span>
       ) : null}
       <h2 class="st">{policy.title}</h2>
-      {paragraphs(policy.body).map((paragraph) => (
-        <p class="section-body">{paragraph}</p>
+      {policyBlocks(policy.body).map((block) => (
+        block.kind === 'hours' ? (
+          <OfficeHours />
+        ) : block.kind === 'discount' ? (
+          <DiscountDeadline />
+        ) : (
+          <p class="section-body" set:html={block.html} />
+        )
       ))}
     </div>
   </section>
 ))}
 
-<section class="sec-dark">
+<section class="sec-dark" id="questions">
   <div class="container">
     <span class="section-label">Questions?</span>
-    <h2 class="st">Call the office for <em>clarification.</em></h2>
-    <p class="section-body">If you have questions about any park policy, call us at <a href="tel:5419231441">541-923-1441</a> (Monday–Friday, 9 AM – 3 PM) or stop by the office.</p>
+    <h2 class="st">Questions</h2>
+    <p class="section-body">Call the office or stop by with any questions about these rules.</p>
+    <p class="section-body"><strong>Phone:</strong> <a href="tel:5419231441">541-923-1441</a></p>
+    <p class="section-body"><strong>Office:</strong> 14875 Hays Rd, Terrebonne, OR 97760</p>
+    <p class="section-body"><strong>FAQ:</strong> <a href="/faq">Common questions</a></p>
+    <OfficeHours />
     <div class="section-cta-center">
       <a href="/book-now" class="btn-p">Book Your Stay →</a>
     </div>

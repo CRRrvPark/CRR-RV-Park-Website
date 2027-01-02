@@ -5,6 +5,7 @@
  * and the office phone / hours already shown on the site.
  */
 import { PHONE_TEL } from '@lib/park-facts';
+import OfficeHours from '@components/OfficeHours.astro';
 ---
 <section id="gazebo" class="amenity-feature">
   <div class="container">
@@ -17,7 +18,8 @@ import { PHONE_TEL } from '@lib/park-facts';
           <span class="price-chip"><strong>4 hours</strong> $25</span>
           <span class="price-chip"><strong>8 hours</strong> $50</span>
         </div>
-        <p class="section-body amenity-feature-meta">Call 541-923-1441. Office hours Monday–Friday, 9:00 AM – 3:00 PM.</p>
+        <p class="section-body amenity-feature-meta">Call 541-923-1441 during office hours.</p>
+        <OfficeHours />
         <div class="section-cta">
           <a href={PHONE_TEL}>Call to reserve</a>
         </div>

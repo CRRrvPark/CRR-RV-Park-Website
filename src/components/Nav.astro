@@ -33,7 +33,7 @@ if (hasUrl && hasKey) {
       .order('nav_order', { ascending: true, nullsFirst: false })
       .order('title', { ascending: true });
     dynamicPages = (data ?? []).filter(p =>
-      !['index', 'golf-stays', 'golf-course', 'group-sites', 'extended-stays', 'amenities', 'area-guide', 'book-now'].includes(p.slug)
+      !['index', 'golf-stays', 'golf-course', 'group-sites', 'extended-stays', 'amenities', 'area-guide', 'book-now', 'faq', 'park-policies'].includes(p.slug)
     );
   } catch {
     dynamicPages = [];
@@ -55,6 +55,7 @@ if (hasUrl && hasKey) {
     <a href="/area-guide">Area Guide</a>
     {!hiddenSlugs.has('park-map') && <a href="/park-map">Park Map</a>}
     <a href="/guest">Guest App</a>
+    <a href="/faq">FAQ</a>
     <a href="/extended-stays" class="nav-extended nav-extended-mobile">Extended Stays{EXTENDED_STAYS.applicationsOpen && (
       <span class="nav-flag"><span class="nav-flag-text">{EXTENDED_STAYS.flagLabel}</span></span>
     )}</a>

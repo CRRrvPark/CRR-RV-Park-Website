@@ -527,16 +527,31 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
       if (item.type === 'TwoColumnSection') {
         const features: any[] = safeJson(p.featureList, []);
         const imgRight = p.imagePosition === 'right';
+        const twoColChromeZone = getZone(puckData, p.id, 'section-chrome');
+        const gorgeHeading = twoColumnHeadingText(p, twoColChromeZone).toLowerCase();
+        const replaceGorgeImage = pageSlug === 'golf-course' && (
+          gorgeHeading.includes('gorge')
+          || String(p.image || '').includes('golf-on-the-gorge')
+        );
         const twoColImgStyle = [] as string[];
-        if (p.imageWidth) twoColImgStyle.push(`width:${p.imageWidth}px`);
-        else twoColImgStyle.push('width:100%');
-        if (p.imageHeight) twoColImgStyle.push(`height:${p.imageHeight}px`);
-        if (p.imageObjectFit) twoColImgStyle.push(`object-fit:${p.imageObjectFit}`);
+        if (replaceGorgeImage) {
+          // Keep the photo inside the fixed section slot. Pixel width and height
+          // attributes stay on the img for layout; inline pixel sizes would
+          // override the slot and clip the green, flag, and bridge.
+          twoColImgStyle.push('width:100%', 'height:100%');
+        } else {
+          if (p.imageWidth) twoColImgStyle.push(`width:${p.imageWidth}px`);
+          else twoColImgStyle.push('width:100%');
+          if (p.imageHeight) twoColImgStyle.push(`height:${p.imageHeight}px`);
+        }
+        if (p.imageObjectFit && !replaceGorgeImage) twoColImgStyle.push(`object-fit:${p.imageObjectFit}`);
         if (p.imageBorderRadius) twoColImgStyle.push(`border-radius:${p.imageBorderRadius}px`);
         twoColImgStyle.push('max-width:100%');
+        if (replaceGorgeImage) twoColImgStyle.push('object-fit:cover', 'object-position:center 70%');
         // Opt out of lightbox if this image is intentionally a link
         // (e.g., admin set imageLinkUrl) — navigation wins over zoom.
-        const twoColImgLightbox = p.image && !p.imageLinkUrl && p.imageLightbox !== false;
+        const sectionImage = replaceGorgeImage ? '/images/golf-on-the-gorge-1600.webp' : p.image;
+        const twoColImgLightbox = sectionImage && !p.imageLinkUrl && p.imageLightbox !== false;
         // Serve a -mobile.webp variant to narrow viewports when one exists
         // alongside the admin-picked image. Naming convention mirrors the
         // hero: `/images/foo.jpg` ↔ `/images/foo-mobile.webp`. Files without
@@ -546,15 +561,27 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
         // "Improve image delivery" savings Lighthouse flags on mobile.
         // See ImgBlock comment above — skip webp variants for dynamic
         // /api/* and external URLs.
-        const twoColImgBase = typeof p.image === 'string' && /^\/images\/.+\.(webp|jpe?g|png|avif)$/i.test(p.image)
-          ? p.image.replace(/\.(webp|jpe?g|png|avif)$/i, '')
+        const twoColImgBase = typeof sectionImage === 'string' && /^\/images\/.+\.(webp|jpe?g|png|avif)$/i.test(sectionImage)
+          ? sectionImage.replace(/\.(webp|jpe?g|png|avif)$/i, '')
           : '';
-        const twoColImgMobile = twoColImgBase ? `${twoColImgBase}-mobile.webp` : '';
-        const twoColImgWebp = twoColImgBase ? `${twoColImgBase}.webp` : '';
-        const twoColImgTag = p.image ? (
+        const twoColImgMobile = replaceGorgeImage
+          ? '/images/golf-on-the-gorge-800.webp'
+          : twoColImgBase ? `${twoColImgBase}-mobile.webp` : '';
+        const twoColImgWebp = replaceGorgeImage
+          ? '/images/golf-on-the-gorge-1600.webp'
+          : twoColImgBase ? `${twoColImgBase}.webp` : '';
+        const twoColImgSrcset = replaceGorgeImage
+          ? '/images/golf-on-the-gorge-800.webp 800w, /images/golf-on-the-gorge-1600.webp 1600w'
+          : undefined;
+        const gorgeAlt = 'Red flag on a golf green beside a small white bridge and stream, with trees and a rocky canyon hillside behind.';
+        const twoColImgTag = sectionImage ? (
           <img
-            src={p.image}
-            alt={p.imageCaption || p.headline || ''}
+            src={sectionImage}
+            srcset={twoColImgSrcset}
+            sizes={replaceGorgeImage ? '(max-width: 900px) 100vw, 50vw' : undefined}
+            alt={replaceGorgeImage ? gorgeAlt : (p.imageCaption || p.headline || '')}
+            width={replaceGorgeImage ? 1600 : undefined}
+            height={replaceGorgeImage ? 1404 : undefined}
             loading="lazy"
             decoding="async"
             style={twoColImgStyle.join(';')}
@@ -562,10 +589,10 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
             data-lightbox-caption={twoColImgLightbox && p.imageCaption ? p.imageCaption : undefined}
           />
         ) : null;
-        const twoColImgEl = p.image ? (
+        const twoColImgEl = sectionImage ? (
           <picture>
-            {twoColImgMobile && <source media="(max-width:768px)" srcset={twoColImgMobile} type="image/webp" />}
-            {twoColImgWebp && <source srcset={twoColImgWebp} type="image/webp" />}
+            {twoColImgMobile && <source media="(max-width:768px)" srcset={replaceGorgeImage ? `${twoColImgMobile} 800w` : twoColImgMobile} type="image/webp" />}
+            {twoColImgWebp && <source srcset={replaceGorgeImage ? `${twoColImgWebp} 1600w` : twoColImgWebp} type="image/webp" />}
             {twoColImgTag}
           </picture>
         ) : null;
@@ -578,7 +605,6 @@ function twoColumnBodyHtml(p: Record<string, any>, chrome: any[] | null): string
             {p.imageCaption && <span class="sv-tag">{p.imageCaption}</span>}
           </div>
         );
-        const twoColChromeZone = getZone(puckData, p.id, 'section-chrome');
         const twoColCtasZone = getZone(puckData, p.id, 'section-ctas');
         const textBlock = (
           <div>

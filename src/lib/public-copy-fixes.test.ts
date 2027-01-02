@@ -149,6 +149,12 @@ describe('retired saltwater pool copy', () => {
     assert.equal(fixPublicCopy('walk to the saltwater'), 'walk to the swimming pool');
   });
 
+  it('leaves a denial that the pool is saltwater unchanged', () => {
+    const denial = "It's not a saltwater pool.";
+    assert.equal(fixPublicCopy(denial), denial);
+    assert.equal(fixPublicCopyDeep({ text: denial }).text, denial);
+  });
+
   it('rewrites amenity cards and JSON-LD names through fixPublicCopyDeep', () => {
     const cms = {
       cards: [{ name: 'Saltwater Pool', desc: 'Seasonal saltwater pool open for guests.' }],
@@ -257,6 +263,77 @@ describe('retired Trading Post / propane amenity card', () => {
     assert.equal(fixPublicCopy('Pick Your Site →'), 'Book on Firefly');
     assert.equal(fixPublicCopy('Reserve Your Site'), 'Book on Firefly');
     assert.equal(fixPublicCopy('Reserve Your Site →'), 'Book on Firefly');
+  });
+});
+
+describe('shared tennis and pickleball court copy', () => {
+  it('rewrites plural tennis and pickleball court claims to one shared court', () => {
+    assert.equal(
+      fixPublicCopy('Court space for both sports. Equipment rental available. Leagues and casual play throughout the year.'),
+      'One court lined for both, with equipment to rent.',
+    );
+    assert.equal(fixPublicCopy('Tennis and pickleball courts'), 'One tennis and pickleball court');
+    assert.equal(fixPublicCopy('Tennis & Pickleball Courts'), 'Tennis & Pickleball Court');
+    assert.equal(
+      fixPublicCopy('Play tennis or pickleball at the park courts'),
+      'Play tennis or pickleball on one park court',
+    );
+    assert.equal(
+      fixPublicCopy('On-site courts available to guests.'),
+      'One court, lined for tennis and pickleball, is available to guests.',
+    );
+    assert.equal(
+      fixPublicCopy('Beyond the pool, the courts are busy most evenings. Tennis, pickleball, basketball, volleyball—all available.'),
+      'Beyond the pool, evenings stay busy. One court is lined for tennis and pickleball. Basketball and volleyball are available too.',
+    );
+    assert.equal(
+      fixPublicCopy('Courts on property for pick-up games and organized play.'),
+      'Courts on property for pick-up games and organized play.',
+    );
+  });
+});
+
+describe('golf distance copy', () => {
+  it('replaces 200-feet golf claims and the amenities canyon-rim heading', () => {
+    const amenitiesBody =
+      `<p>The course sits within walking distance of every site—about 200 feet from some. It's routed through junipers and sage with views down into the Crooked River Gorge. Eighteen holes designed for challenge and beauty, not to punish.</p><p>Park guests get $10 off 18 holes and $5 off 9 holes on green fees. The pro shop handles reservations and cart rentals, and the practice green is available for warming up before your round. Visit <a href="https://www.crookedriverranchgc.com" target="_blank" rel="noopener noreferrer">crookedriverranchgc.com</a> for current rates and tee times.</p><p>In the off-season, you might have the course to yourself. Summer and weekends get busier, but nothing like a resort course. It's the kind of golf experience where you remember every hole.</p>`;
+    const out = fixPublicCopy(amenitiesBody);
+    assert.match(out, /The course is a short walk from every site\./);
+    assert.equal(/200\s*(feet|ft)/i.test(out), false);
+    assert.match(out, /\$10 off 18 holes and \$5 off 9 holes/);
+    const heading = fixPublicCopyDeep({
+      headline: '18 holes on the',
+      headlineItalic: 'canyon rim.',
+    });
+    assert.equal(heading.headline, '18 holes, a short walk from your site.');
+    assert.equal(heading.headlineItalic, '');
+    const migratedHeading = fixPublicCopyDeep({
+      text: '18 holes on the',
+      inlineItalic: 'canyon rim.',
+    });
+    assert.equal(migratedHeading.text, '18 holes, a short walk from your site.');
+    assert.equal(migratedHeading.inlineItalic, '');
+    const walk = fixPublicCopyDeep({
+      headline: '200 feet from your RV site to the',
+      headlineItalic: 'first tee.',
+    });
+    assert.equal(walk.headline, 'A short walk from your RV to the');
+    assert.equal(walk.headlineItalic, 'first tee.');
+    const migratedWalk = fixPublicCopyDeep({
+      text: '200 feet from your RV site to the',
+      inlineItalic: 'first tee.',
+    });
+    assert.equal(migratedWalk.text, 'A short walk from your RV to the');
+    assert.equal(migratedWalk.inlineItalic, 'first tee.');
+
+    assert.equal(fixPublicCopy('Book your canyon rim golf stay.'), 'Book your stay.');
+    assert.equal(
+      fixPublicCopy('200 feet from your RV site to the <em>first tee.</em>'),
+      'A short walk from your RV to the <em>first tee.</em>',
+    );
+    assert.equal(fixPublicCopy('Tee off 200 feet from your rig'), 'Tee off a short walk from your rig');
+    assert.equal(fixPublicCopy("Sunsets hit different when you're 200 feet above the gorge."), "Sunsets hit different when you're above the gorge.");
+    assert.equal(fixPublicCopy('3.4 mi 200 ft gain'), '3.4 mi 200-foot gain');
   });
 });
 

@@ -562,7 +562,7 @@ export default [
           props: {
             label: "What's Included",
             body:
-              '<h3 style="margin-bottom:1rem;">Full Hookup Sites</h3><p>50-amp and 30-amp power. Full water and sewer. Pull-throughs up to 65 feet. No separate fees for group sites—just book the nights you need.</p><h3 style="margin-top:2rem;margin-bottom:1rem;">Amenities for Groups</h3><ul style="margin-left:1.5rem;line-height:1.8;"><li>Swimming pool (seasonal)</li><li>Gazebo and picnic areas</li><li>Tennis and pickleball courts</li><li>Playground for kids</li><li>Golf course (group rates available)</li><li>Local restaurants for food and drinks</li><li>Dog run for pets</li></ul><h3 style="margin-top:2rem;margin-bottom:1rem;">Group Perks</h3><p>Discounted group rates on nightly hookup fees. Guaranteed adjacent site layout. Golf course green fee discounts for groups. Reserved amenity access during peak times.</p>',
+              '<h3 style="margin-bottom:1rem;">Full Hookup Sites</h3><p>50-amp and 30-amp power. Full water and sewer. Pull-throughs up to 65 feet. No separate fees for group sites—just book the nights you need.</p><h3 style="margin-top:2rem;margin-bottom:1rem;">Amenities for Groups</h3><ul style="margin-left:1.5rem;line-height:1.8;"><li>Swimming pool (seasonal)</li><li>Gazebo and picnic areas</li><li>One tennis and pickleball court</li><li>Playground for kids</li><li>Golf course (group rates available)</li><li>Local restaurants for food and drinks</li><li>Dog run for pets</li></ul><h3 style="margin-top:2rem;margin-bottom:1rem;">Group Perks</h3><p>Discounted group rates on nightly hookup fees. Guaranteed adjacent site layout. Golf course green fee discounts for groups. Reserved amenity access during peak times.</p>',
             image: '/images/pool_aerial.jpg',
             imagePosition: 'right',
             imageWidth: 1400,
@@ -629,7 +629,7 @@ export default [
         '@type': 'Campground',
         name: 'Crooked River Ranch RV Park',
         description:
-          'Full hookup RV sites with swimming pool, adjacent 18-hole golf course, local dining, tennis and pickleball courts, playground, and dog run at Crooked River Ranch.',
+          'Full hookup RV sites with swimming pool, adjacent 18-hole golf course, local dining, one tennis and pickleball court, playground, and dog run at Crooked River Ranch.',
         url: 'https://www.crookedriverranchrv.com/amenities',
         telephone: '+1-541-923-1441',
         address: {
@@ -647,7 +647,7 @@ export default [
           { '@type': 'LocationFeatureSpecification', name: 'Pull-Through Sites to 65 feet', value: true },
           { '@type': 'LocationFeatureSpecification', name: 'EV Charging Stations', value: true },
           { '@type': 'LocationFeatureSpecification', name: 'Pet Friendly with Dog Run', value: true },
-          { '@type': 'LocationFeatureSpecification', name: 'Tennis & Pickleball Courts', value: true },
+          { '@type': 'LocationFeatureSpecification', name: 'Tennis & Pickleball Court', value: true },
           { '@type': 'LocationFeatureSpecification', name: 'Playground', value: true },
           { '@type': 'LocationFeatureSpecification', name: 'Local Dining Nearby', value: true },
           { '@type': 'LocationFeatureSpecification', name: 'Dump Station', value: true },
@@ -692,7 +692,7 @@ export default [
               { icon: '⛳', name: 'Golf Course', desc: '18-hole course on the canyon rim, walking distance from your site. Discounted green fees for park guests. Practice green and pro shop on property.' },
               { icon: '🍺', name: 'Local Dining', desc: 'Restaurants and bars nearby within the community. Craft beer, food, and drinks. Open year-round for guests and the public.' },
               { icon: '🏊', name: 'Swimming Pool', desc: 'Seasonal swimming pool (May through September). Heated water, shallow area for kids, sun deck. Included with your site.' },
-              { icon: '🎾', name: 'Tennis & Pickleball', desc: 'Court space for both sports. Equipment rental available. Leagues and casual play throughout the year.' },
+              { icon: '🎾', name: 'Tennis & Pickleball', desc: 'One court lined for both, with equipment to rent.' },
               { icon: '🏀', name: 'Basketball & Volleyball', desc: 'Courts on property for pick-up games and organized play. Used year-round; most active in summer months.' },
               { icon: '🛝', name: 'Playground', desc: 'Equipment and open space for kids. Fenced area, shaded spots, within sight of most sites.' },
               { icon: '🚿', name: 'Renovated Bathhouse', desc: 'Modern facilities with hot showers, laundry, and restrooms. Accessible from all sites via paved paths.' },
@@ -726,7 +726,7 @@ export default [
             headline: 'Summer days and',
             headlineItalic: 'family fun.',
             body:
-              "<p>The swimming pool opens in May and stays warm through September. It's heated, which means comfortable swimming even on cool spring and fall days. The shallow end is perfect for kids; the deeper end is good for laps.</p><p>The sun deck and surrounding area give you space to relax between swims. Bring a book, watch the canyon, or talk with neighbors. It's the kind of amenity that brings people together—kids playing, adults catching up, everyone staying cool.</p><p>Beyond the pool, the courts are busy most evenings. Tennis, pickleball, basketball, volleyball—all available. The playground keeps kids occupied, and the dog run lets your pets burn off energy.</p>",
+              "<p>The swimming pool opens in May and stays warm through September. It's heated, which means comfortable swimming even on cool spring and fall days. The shallow end is perfect for kids; the deeper end is good for laps.</p><p>The sun deck and surrounding area give you space to relax between swims. Bring a book, watch the canyon, or talk with neighbors. It's the kind of amenity that brings people together—kids playing, adults catching up, everyone staying cool.</p><p>Beyond the pool, evenings stay busy. One court is lined for tennis and pickleball. Basketball and volleyball are available too. The playground keeps kids occupied, and the dog run lets your pets burn off energy.</p>",
             image: '/images/pool.jpg',
             imagePosition: 'left',
             imageWidth: 1400,

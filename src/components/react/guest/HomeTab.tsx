@@ -7,9 +7,9 @@ import {
   FULL_ADDRESS,
   GOOGLE_DIRECTIONS_URL,
   GOOGLE_REVIEWS_URL,
-  OFFICE_HOURS,
+  OFFICE_HOURS_BUSY,
+  OFFICE_HOURS_OFFSEASON,
   PARK_NAME,
-  PARK_OPEN,
   PHONE_DISPLAY,
   PHONE_TEL,
 } from '@lib/park-facts';
@@ -90,6 +90,17 @@ export function HomeTab({ onTab, staffToken }: Props) {
           Book or extend on Firefly
           <IconExternal size={16} />
         </a>
+        <a
+          className="gp-btn gp-btn-ghost"
+          href="/guest#policies"
+          data-cta="guest_home_read_sign_rules"
+          onClick={(event) => {
+            event.preventDefault();
+            onTab('policies');
+          }}
+        >
+          Read &amp; sign park rules
+        </a>
       </section>
 
       {guestSigninEnabled() ? <GuestStaysCard /> : null}
@@ -136,8 +147,11 @@ export function HomeTab({ onTab, staffToken }: Props) {
           </summary>
           <div>
             <p>
-              Office: {OFFICE_HOURS}. The park is {PARK_OPEN.toLowerCase()}.
+              <strong>Office hours</strong>
             </p>
+            <p>{OFFICE_HOURS_BUSY}</p>
+            <p>{OFFICE_HOURS_OFFSEASON}</p>
+            <p>The RV park is open 365 days a year.</p>
             <p>
               Check-in {CHECK_IN}. Check-out {CHECK_OUT}.
             </p>
@@ -146,11 +160,6 @@ export function HomeTab({ onTab, staffToken }: Props) {
             </p>
           </div>
         </details>
-        <button type="button" className="gp-row-link" onClick={() => onTab('policies')}>
-          <IconPolicy />
-          Read and sign park rules
-          <IconChevron />
-        </button>
         <a className="gp-row-link" href="/park-policies" target="_blank" rel="noopener noreferrer">
           <IconPolicy />
           Full park rules page

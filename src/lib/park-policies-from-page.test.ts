@@ -15,38 +15,44 @@ const source = readFileSync(PARK_POLICIES_PAGE_SOURCE, 'utf8');
 const parsed = parseParkPoliciesPage(source);
 
 describe('published park-policies page source', () => {
-  it('extracts the ten substantive sections and skips the clarification footer', () => {
-    assert.equal(parsed.policies.length, 10);
+  it('extracts the thirteen substantive sections and skips the questions footer', () => {
+    assert.equal(parsed.policies.length, 13);
     assert.deepEqual(
       parsed.policies.map((policy) => policy.title),
       [
-        'Arrival and departure times.',
+        'Arrival and departure',
         'Use at your own risk.',
-        'No wood or charcoal fires.',
-        'Waste disposal rules.',
-        'Deposits and cancellations.',
-        '10 PM to 7 AM.',
-        'Registered guests only.',
-        'Pets are welcome with conditions.',
-        'Rental units require notice.',
-        'Park management authority.',
+        'Fire rules: no wood or charcoal fires',
+        'Dump station and trash',
+        'Deposits and cancellations',
+        'Reservation changes',
+        'Quiet hours',
+        'Parking',
+        'Tent sites',
+        'Bathhouse',
+        'Pets',
+        'Rented RVs',
+        'Enforcing the rules',
       ],
     );
-    assert.equal(parsed.clarification.title, 'Call the office for clarification.');
+    assert.equal(parsed.clarification.title, 'Questions');
     assert.equal(
-      parsed.policies.some((policy) => /clarification/i.test(policy.title)),
+      parsed.policies.some((policy) => /^questions$/i.test(policy.title)),
       false,
     );
   });
 
   it('copies wording from the page markup, including entities and paragraph breaks', () => {
     const arrival = parsed.policies[0];
-    assert.match(arrival.body, /Check-in: 2:00 PM\. Check-out: 12:00 Noon\./);
-    assert.match(arrival.body, /\n\nProperty owners in good standing/);
+    assert.match(arrival.body, /Check-in: 2:00 PM/);
+    assert.match(arrival.body, /May 1 – Oct 1/);
     assert.match(parsed.policies[1].body, /Crooked River Ranch C&MA harmless/);
+    assert.match(parsed.policies[1].body, /The RV park is located adjacent to a golf course/);
     assert.match(parsed.policies[3].body, /household garbage — violators/);
     assert.match(parsed.policies[4].body, /72 hours' notice/);
+    assert.match(parsed.policies[5].body, /Firefly guest portal/);
     assert.equal(parsed.policies.some((policy) => /placeholder/i.test(policy.title + policy.body)), false);
+    assert.equal(source.includes('[Matt to'), false);
   });
 
   it('keeps the generated snapshot identical to a fresh parse of the page source', () => {
@@ -58,36 +64,42 @@ describe('published park-policies page source', () => {
     assert.deepEqual(
       parsed.policies.map((policy) => signatureFlowTitle(policy.title, policy.label)),
       [
-        'Check-In & Check-Out: Arrival and departure times',
+        'Check-In & Check-Out: Arrival and departure',
         'Safety & Liability: Use at your own risk',
-        'Fire Safety: No wood or charcoal fires',
-        'Dump Station: Waste disposal rules',
+        'Fire Safety: Fire rules: no wood or charcoal fires',
+        'Dump station and trash',
         'Reservations: Deposits and cancellations',
-        'Quiet Hours: 10 PM to 7 AM',
-        'Parking & Vehicles: Registered guests only',
-        'Pet Policy: Pets are welcome with conditions',
-        'Rented RVs: Rental units require notice',
-        'Management Rights: Park management authority',
+        'Reservations: Reservation changes',
+        'Quiet hours',
+        'Parking & Vehicles: Parking',
+        'Tent sites',
+        'Bathhouse',
+        'Pet Policy: Pets',
+        'Rented RVs',
+        'Management Rights: Enforcing the rules',
       ],
     );
     const guest = toGuestPolicy({
       id: '11111111-1111-4111-8111-111111111111',
-      slug: '10-pm-to-7-am',
-      title: '10 PM to 7 AM.',
-      body: parsed.policies[5].body,
+      slug: 'quiet-hours',
+      title: 'Quiet hours',
+      body: parsed.policies[6].body,
       version: 1,
       active: true,
-      sort_order: 60,
+      sort_order: 70,
     });
-    assert.equal(guest.title, 'Quiet Hours: 10 PM to 7 AM');
-    assert.equal(guest.body, parsed.policies[5].body);
+    assert.equal(guest.title, 'Quiet hours');
+    assert.equal(guest.body, parsed.policies[6].body);
   });
 
-  it('makes /park-policies read park_policies instead of hardcoded section copy', () => {
+  it('renders the approved public rules from park_policies', () => {
     const page = readFileSync('src/pages/park-policies.astro', 'utf8');
     assert.match(page, /export const prerender = false/);
     assert.match(page, /loadParkPolicies/);
-    assert.equal(page.includes('Check-in: 2:00 PM. Check-out: 12:00 Noon.'), false);
-    assert.match(page, /Call the office for <em>clarification/);
+    assert.match(page, /Crooked River Ranch RV Park rules/);
+    assert.match(page, /Arrival and departure/);
+    assert.match(readFileSync('src/lib/park-policies-published.ts', 'utf8'), /Maximum two pets per site/);
+    assert.match(page, /href="\/faq"/);
+    assert.equal(page.includes('Call the office for <em>clarification'), false);
   });
 });
